@@ -1,0 +1,6 @@
+{
+  "session_id": "2026-11-30_legacy",
+  "status": "legacy",
+  "note": "Imported from the first runs (2026-11-30). These were made with the first script version: no raw responses, errors or exact cost were saved. The openrouter/free rows came from an auto-router (8 different models) and are excluded by report.py.",
+  "variants": {"plain": null, "ste": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."}
+}

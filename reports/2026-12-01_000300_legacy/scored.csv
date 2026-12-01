@@ -1,0 +1,53 @@
+model,question_id,variant,run,valid,finish_reason,answer_tokens,reasoning_tokens,latency_s,words,ste_score,ste_issues,facts_kept,missing_facts
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,plain,1,True,stop,2168,327,58.05,507,84,8,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,ste,1,True,stop,151,1709,14.63,106,81,2,0.5,lock; cache
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,plain,1,True,stop,1755,254,19.06,834,80,17,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,ste,1,True,stop,232,2352,21.47,131,85,2,0.75,global interpreter lock
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,plain,1,True,stop,813,552,11.39,353,86,5,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,ste,1,True,stop,97,2178,23.17,63,100,0,0.25,--force-with-lease; shared; overwrite
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,plain,1,True,stop,2060,309,31.47,503,88,6,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,ste,1,True,stop,190,2599,43.15,125,92,1,0.6666666666666667,race
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,plain,1,True,stop,2538,452,61.08,452,89,5,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,ste,1,True,stop,214,1952,21.56,144,79,3,0.75,async
+openrouter/free,pip-ci,plain,1,True,stop,1140,854,19.42,305,90,3,1.0,
+openrouter/free,pip-ci,ste,1,True,stop,262,2034,18.73,199,95,1,1.0,
+openrouter/free,gil,plain,1,True,stop,698,619,10.33,512,80,10,1.0,
+openrouter/free,gil,ste,1,True,stop,168,3313,46.24,90,78,2,0.5,global interpreter lock; cpu
+openrouter/free,force-push,plain,1,False,length,0,8000,98.7,1,100,0,0.0,--force-with-lease; only; shared; overwrite
+openrouter/free,force-push,ste,1,True,stop,231,1296,9.74,133,85,2,1.0,
+openrouter/free,redis-stale,plain,1,True,stop,872,320,22.92,537,83,9,1.0,
+openrouter/free,redis-stale,ste,1,True,stop,237,997,27.22,174,94,1,0.33333333333333337,invalidat; race
+openrouter/free,fastapi-timeout,plain,1,True,stop,1191,625,23.56,489,92,4,0.75,async
+openrouter/free,fastapi-timeout,ste,1,True,stop,369,2714,36.63,181,89,2,0.75,async
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,plain,2,True,stop,2042,441,56.57,737,73,20,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,ste,2,True,stop,135,6704,75.09,105,81,2,0.75,lock
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,plain,2,True,stop,1368,950,21.5,553,73,15,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,ste,2,True,stop,119,2886,67.62,60,83,1,0.75,global interpreter lock
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,plain,2,True,stop,1028,513,17.7,365,84,6,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,ste,2,True,stop,89,910,10.58,59,100,0,0.5,shared; overwrite
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,plain,2,True,stop,1999,543,28.55,576,86,8,0.6666666666666667,race
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,ste,2,True,stop,94,1870,17.88,63,52,3,0.6666666666666667,race
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,plain,2,True,stop,929,1378,20.1,253,92,2,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,ste,2,True,stop,410,2358,25.69,237,79,5,1.0,
+openrouter/free,pip-ci,plain,2,True,stop,1721,64,49.35,572,90,6,1.0,
+openrouter/free,pip-ci,ste,2,True,stop,120,1293,4.42,86,88,1,1.0,
+openrouter/free,gil,plain,2,True,stop,773,1004,13.88,397,82,7,1.0,
+openrouter/free,gil,ste,2,True,stop,-137,3567,65.7,132,92,1,1.0,
+openrouter/free,force-push,plain,2,True,stop,419,1094,7.29,234,91,2,1.0,
+openrouter/free,force-push,ste,2,True,stop,68,1386,14.88,37,100,0,0.25,--force-with-lease; shared; overwrite
+openrouter/free,redis-stale,plain,2,True,stop,1091,459,53.45,607,85,9,1.0,
+openrouter/free,redis-stale,ste,2,True,stop,-135,2627,39.79,116,91,1,0.0,invalidat; ttl; race
+openrouter/free,fastapi-timeout,plain,2,True,stop,960,1125,30.72,335,94,2,1.0,
+openrouter/free,fastapi-timeout,ste,2,True,stop,370,181,13.27,170,41,10,0.75,async
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,plain,3,True,stop,1726,287,23.52,740,80,15,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,pip-ci,ste,3,True,stop,104,1927,35.54,75,87,1,0.5,lock; cache
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,plain,3,True,stop,2744,315,23.27,1111,69,34,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,gil,ste,3,True,stop,115,2586,19.07,67,55,3,0.75,global interpreter lock
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,plain,3,False,length,0,8000,66.19,1,100,0,0.0,--force-with-lease; only; shared; overwrite
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,force-push,ste,3,True,stop,126,2396,37.48,72,100,0,0.75,shared
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,plain,3,True,stop,2091,200,28.08,561,84,9,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,redis-stale,ste,3,True,stop,167,2981,42.03,109,82,2,0.6666666666666667,race
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,plain,3,True,stop,2458,332,35.02,855,84,14,1.0,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,fastapi-timeout,ste,3,True,stop,156,4299,54.61,89,78,2,0.75,async
+openrouter/free,pip-ci,plain,3,True,stop,1295,732,20.51,460,78,10,1.0,
+openrouter/free,pip-ci,ste,3,True,stop,351,1451,18.3,267,100,0,1.0,

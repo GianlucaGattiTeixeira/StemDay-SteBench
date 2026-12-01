@@ -1,0 +1,5 @@
+model,variant,n,invalid,answer_tokens,reasoning_tokens,words,latency_s,ste_score,facts_kept,tokens_vs_plain,facts_vs_plain
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,plain,15,1,1837.07,489.5,600,31.1,82.29,0.98,,
+nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free,ste,15,0,159.93,2647.13,100.33,33.97,82.27,0.67,-91%,-0.31
+openrouter/free,plain,11,1,1016,689.6,444.8,25.14,86.5,0.97,,
+openrouter/free,ste,11,0,173.09,1896.27,144.09,26.81,86.64,0.69,-83%,-0.28

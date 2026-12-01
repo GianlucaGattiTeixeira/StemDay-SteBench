@@ -1,0 +1,55 @@
+[
+  {
+    "id": "pip-ci",
+    "question": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?",
+    "facts": [["lock", "pin"], "version", "python", "cache"],
+    "must_not_say": []
+  },
+  {
+    "id": "gil",
+    "question": "Explain what the Python GIL is and why free-threading in Python 3.13 matters.",
+    "facts": [["global interpreter lock", "interpreter lock"], "thread", "3.13", ["cpu", "core", "processor"]],
+    "must_not_say": [
+      {
+        "pattern": "free[- ]threading[^.\\n]{0,40}\\b(is|as|becomes)\\s+(the\\s+|a\\s+)?default",
+        "note": "says free-threading is the default in 3.13 (it is an optional, experimental build)"
+      },
+      {
+        "pattern": "free[- ]threading[^.\\n]*\\bI/?O[- ]?(heavy|bound)?[^.\\n]*\\bonly\\b",
+        "note": "says free-threading is for I/O work only (its benefit is CPU-bound threads)"
+      },
+      {
+        "pattern": "keep the GIL for CPU",
+        "note": "says to keep the GIL for CPU-bound work (backwards)"
+      }
+    ]
+  },
+  {
+    "id": "force-push",
+    "question": "When is it safe to use `git push --force`, and what should I use instead?",
+    "facts": ["--force-with-lease", "only", ["shared", "other people", "others", "team"], ["overwrite", "lose", "discard"]],
+    "must_not_say": [
+      {
+        "pattern": "\\b(is|it's|always)\\s+(always\\s+)?safe\\s+to\\s+force",
+        "note": "says force pushing is always safe"
+      }
+    ]
+  },
+  {
+    "id": "redis-stale",
+    "question": "My Redis cache keeps serving stale data after I update the database. How do I fix it?",
+    "facts": [["invalidat", "delete", "evict"], ["ttl", "time to live", "time-to-live", "expir"], "race"],
+    "must_not_say": [
+      {
+        "pattern": "(update|write|set)\\s+(the\\s+)?cache\\s+(first|before\\s+(you\\s+)?(update|write|commit)\\w*\\s+(to\\s+)?(the\\s+)?database)",
+        "note": "says to update the cache before the database (causes stale data on failure)"
+      }
+    ]
+  },
+  {
+    "id": "fastapi-timeout",
+    "question": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?",
+    "facts": ["proxy_read_timeout", "nginx", "uvicorn", ["async", "await", "blocking"]],
+    "must_not_say": []
+  }
+]
