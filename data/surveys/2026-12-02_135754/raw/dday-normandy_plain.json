@@ -1,0 +1,106 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What happened during the D-Day landings in Normandy on June 6, 1944, and why were they important?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T17:01:12.111475+00:00",
+      "latency_s": 12.2,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 17:01:22 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796230879-lNhvwPRjnHudEfM43xnF",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;9442a977-e24f-4c4e-8a61-9f004bfa4da8",
+        "set-cookie": "__cf_bm=JfdW5PNRGJbvAUZKCuZbFRq1tbqF5IhpbAQvMMILVcs-1796230879.1192632-1.0.1.1-nQihKmccqpshM5ph8XYctzlFqjyVGncmiZuHzeMnVMJvn0cClXG6BjzTh40k7Jcs.ZVmnUvMR1v6tIFE8jksr6Mqk8m.4ui2Vf3BDBeUpWh0igo.ku1JlTnurHfq4S2a; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 17:31:22 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63be49279d152c9-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796230879-lNhvwPRjnHudEfM43xnF",
+        "object": "chat.completion",
+        "created": 1796230879,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "The D-Day landings on June 6, 1944—codenamed **Operation Neptune** (as the amphibious phase of the broader **Operation Overlord**)---was the largest seaborne invasion in history. It marked the beginning of the end of World War II in Europe by opening the long-awaited Western Front and beginning the liberation of occupied France and Northwest Europe from Nazi Germany.\n\nHere is a detailed breakdown of what happened and why it was so important.\n\n---\n\n### Part 1: What Happened on D-Day?\n\n#### 1. The Setup and Deception\nThe Allies faced the \"Atlantic Wall,\" a massive system of coastal fortifications built by Nazi Germany along the French coastline. To prevent the Germans from reinforcing Normandy immediately, the Allies executed **Operation Fortitude**, a massive deception campaign. They used fake armies, double agents, and dummy equipment to convince Adolf Hitler that the main invasion would happen further north at the Pas-de-Calais. This kept German armored reserves tied up elsewhere for weeks.\n\n#### 2. The Airborne Assault (Midnight to Dawn)\nBefore the beach landings began, nearly 24,000 British, American, and Canadian airborne troops were dropped behind enemy lines by parachute and glider. Their mission was to capture crucial bridges, silence artillery batteries, and secure the flanks of the invasion beaches so the troops landing from the sea wouldn’t be trapped or easily counterattacked.\n\n#### 3. The Amphibious Landings (Dawn, 6:30 AM onwards)\nThe invasion fleet consisted of nearly 7,000 vessels (including warships, landing craft, and merchant ships) carrying over 150,000 soldiers. They crossed the English Channel from England to target a 50-mile stretch of the Normandy coastline divided into five beaches:\n\n*   **Utah and Omaha Beaches (Assigned to the U.S. Army):** \n    *   *Utah* met relatively light resistance and secured its objectives quickly.\n    *   *Omaha Beach* was a nightmare. Steep cliffs, heavy German machine-gun fire, artillery, and rough seas resulted in massive American casualties. For several hours, the invasion hung in the balance before troops, aided by naval gunfire, managed to break through the seawalls.\n*   **Gold and Sword Beaches (Assigned to the British Army):** \n    *   Overcame stiff resistance and successfully pushed inland, linking up with airborne troops.\n*   **Juno Beach (Assigned to the Canadian Army):** \n    *   Faced heavy fire and formidable defenses but successfully fought through the coastal towns and moved inland by the end of the day.\n\nDespite fierce resistance, heavy casualties, and navigational errors caused by strong currents and smoke, all five beaches were successfully established by the end of June 6.\n\n---\n\n### Part 2: Why Were the D-Day Landings Important?\n\n#### 1. Opening the Western Front\nFor years, the Soviet Union (the USSR) had been bearing the brunt of the fighting against Nazi Germany on the Eastern Front and had been desperately demanding that the Western Allies (primarily the US and Britain) open a \"second front\" to split German forces. D-Day finally delivered on this, forcing Germany to fight a brutal two-front war.\n\n#### 2. The Beginning of the End for Nazi Germany\nOnce a secure foothold (the \"beachhead\") was established in Normandy, the Allies continuously poured hundreds of thousands of troops, vehicles, and supplies onto the continent. Within a few months, they broke out of Normandy, liberated Paris in August 1944, and advanced toward the German border. Germany was squeezed from the East by the Soviets and from the West by the Western Allies, leading to Germany's unconditional surrender in May 1945.\n\n#### 3. Preserving Democracy in Western Europe\nHad D-Day failed, the outcome of the war in Europe might have looked very different. A failed invasion would have cost hundreds of thousands of Allied lives, severely damaged Allied morale, and likely delayed the end of the war. More importantly, if the Western Allies had not liberated Western Europe, the Soviet Red Army likely would have pushed all the way to the Atlantic Ocean, bringing all of Europe under Soviet communist control.\n\n### Summary\nD-Day was a masterpiece of military planning, technological innovation, and incredible human bravery. It shattered the myth of Nazi invulnerability in Western Europe, turned the tide of the war decisively in favor of the Allies, and changed the course of modern history.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a1/VqmuW3697X9hNeS8Ka8CAsi0hCgIlvQVSrpYWhu2JQ8VSv2V15xvNVK+wQqAr0FoCL6mRLl842O38UiqIiG0sKIwAIZ+35x/s7jhrTh9+Ha5mJc1acBDNNY/yonl1sIIxGC7NP9BfZk7EPUdWEul+dR4crnGeNU+AxQ==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 27,
+          "completion_tokens": 950,
+          "total_tokens": 977,
+          "cost": 0.0023831,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0023831,
+            "upstream_inference_prompt_cost": 8.1e-06,
+            "upstream_inference_completions_cost": 0.002375
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796230879-lNhvwPRjnHudEfM43xnF not found",
+        "code": 404
+      }
+    }
+  }
+}

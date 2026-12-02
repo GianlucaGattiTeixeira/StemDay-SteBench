@@ -214,7 +214,8 @@ python survey.py                                            # default model: goo
 python survey.py --model google/gemini-3.5-flash-lite --seed 42
 ```
 
-- It reads `survey_questions.json`: 3 questions (SQL `NOT IN` with NULL, C# `IEnumerable` vs `IQueryable` in EF Core, and D-Day in Normandy). Each question has `id`, `topic` and `question`.
+- It reads `survey_questions.json`: 3 questions (.NET `HttpClient` per request, the arm's length principle in transfer pricing, and D-Day in Normandy). Each question has `id`, `topic` and `question`.
+- The first run (`data/surveys/2026-12-01_220213/`) used SQL `NOT IN` with NULL and C# `IEnumerable` vs `IQueryable` instead of the first two questions. Its email had about 2,600 words, which was too long for readers, so we changed to narrower questions. That run's questions are in its `results.jsonl` and in git history.
 - It asks each question **once per variant**, so there are 6 calls. Each call is a single request with no extra context. The variants are `plain` and `ste80`, with the same STE 80 prompt that `ask_openrouter.py` uses.
 - It costs less than $0.02 per run with the default model.
 - Each run writes a new folder `data/surveys/<YYYY-MM-DD_HHMMSS>/`:

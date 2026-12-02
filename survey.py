@@ -50,7 +50,7 @@ EMAIL_QUESTIONS = """\
 Your answers for question {n}:
   1. Which answer is easier to understand? (A / B):
   2. Which answer would you rather get? (A / B):
-  3. Did either answer leave out something important? (free text):
+  3. Optional: did either answer leave out something important? (one line):
 """
 
 EMAIL_OUTRO = """\

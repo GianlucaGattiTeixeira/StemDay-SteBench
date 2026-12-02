@@ -1,13 +1,13 @@
 [
   {
-    "id": "sql-not-in-null",
-    "topic": "SQL",
-    "question": "Why does my SQL query using `NOT IN (subquery)` return no rows when the subquery contains a NULL, and how should I write it instead?"
+    "id": "dotnet-httpclient",
+    "topic": ".NET",
+    "question": "In .NET, why is it a bad idea to create a new `HttpClient` for every request, and what should I do instead?"
   },
   {
-    "id": "csharp-iqueryable",
-    "topic": "C#",
-    "question": "In C# with Entity Framework Core, what is the difference between `IEnumerable<T>` and `IQueryable<T>`, and when does it matter for performance?"
+    "id": "transfer-pricing-arms-length",
+    "topic": "Transfer pricing",
+    "question": "In transfer pricing, what is the arm's length principle, and why do tax authorities use it?"
   },
   {
     "id": "dday-normandy",

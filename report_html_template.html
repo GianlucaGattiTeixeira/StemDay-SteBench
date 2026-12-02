@@ -12,6 +12,7 @@
   --s1: #257de0; --s2: #f47230; --s3: #00b894;
   --good-text: #006c10; --bad: #dc3c3d; --warn: #fbb315;
   --code-bg: #f3f3f3; --wash: rgba(37,125,224,0.06);
+  --tk-reason: #d6407f;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) {
@@ -20,6 +21,7 @@
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
     --s1: #338ced; --s2: #e76624; --s3: #00a888;
     --good-text: #53c556; --code-bg: #232323; --wash: rgba(51,140,237,0.10);
+    --tk-reason: #e0558f;
   }
 }
 :root[data-theme="dark"] {
@@ -28,6 +30,7 @@
   --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
   --s1: #338ced; --s2: #e76624; --s3: #00a888;
   --good-text: #53c556; --code-bg: #232323; --wash: rgba(51,140,237,0.10);
+    --tk-reason: #e0558f;
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink);
@@ -92,6 +95,10 @@ td.wrap { white-space: normal; min-width: 220px; text-align: left; color: var(--
 .heat td.sep, .heat th.sep { border-left: 2px solid var(--surface); }
 .flag { font-weight: 600; }
 .flag.bad { color: var(--bad); }
+.pill { font-size: 11px; border-radius: 999px; padding: 1px 8px; border: 1px solid var(--border); font-weight: 600; }
+.pill.yes { color: var(--tk-reason); border-color: var(--tk-reason); }
+.pill.some { color: var(--warn); border-color: var(--warn); }
+.pill.no { color: var(--ink-2); }
 
 /* explorer */
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 14px; }
@@ -171,21 +178,8 @@ details summary { cursor: pointer; color: var(--ink-2); }
   </section>
 
   <section>
-    <div class="card">
-      <div class="head-row"><div><h2>Facts kept, by question</h2>
-        <p class="sub">Mean share of the expected facts that each answer mentions (keyword check, from 0 to 1). Darker is better. Hover over a cell to see which facts were dropped.</p></div>
-        <div class="legend" id="heat-legend"></div></div>
-      <div class="table-wrap"><table class="heat" id="heat"></table></div>
-    </div>
-  </section>
-
-  <section>
-    <div class="grid2">
-      <div class="card"><h2>Facts dropped most often</h2><p class="sub">Number of valid answers that missed each fact, all models pooled.</p>
-        <div class="table-wrap"><table id="dropped"></table></div></div>
-      <div class="card"><h2>Problems</h2><p class="sub">Known wrong claims (<code>must_not_say</code> matches) and answers truncated at the token limit.</p>
-        <div id="problems"></div></div>
-    </div>
+    <div class="card"><h2>Problems</h2><p class="sub">Known wrong claims (<code>must_not_say</code> matches) and answers truncated at the token limit.</p>
+      <div id="problems"></div></div>
   </section>
 
   <section>
@@ -205,6 +199,20 @@ details summary { cursor: pointer; color: var(--ink-2); }
     </div>
     <div class="qbox" id="qbox"></div>
     <div class="answers" id="answers"></div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="head-row"><div><h2>Facts kept, by question</h2>
+        <p class="sub">Mean share of the expected facts that each answer mentions (keyword check, from 0 to 1). Darker is better. Hover over a cell to see which facts were dropped.</p></div>
+        <div class="legend" id="heat-legend"></div></div>
+      <div class="table-wrap"><table class="heat" id="heat"></table></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card"><h2>Facts dropped most often</h2><p class="sub">Number of valid answers that missed each fact, all models pooled.</p>
+      <div class="table-wrap"><table id="dropped"></table></div></div>
   </section>
 
   <section>
@@ -331,7 +339,8 @@ function groupedBars(id, key, fmt, axisFmt, deltaKey) {
   });
   M.forEach((m, i) => {
     const y0 = T + i * (gh + gp);
-    s += `<text x="${L - 10}" y="${y0 + gh / 2 + 4}" font-size="12" fill="var(--ink)" text-anchor="end">${esc(short(m))}</text>`;
+    s += `<text x="${L - 10}" y="${y0 + gh / 2 - 1}" font-size="12" fill="var(--ink)" text-anchor="end">${esc(short(m))}</text>`;
+    s += `<text x="${L - 10}" y="${y0 + gh / 2 + 11}" font-size="10" fill="${REASON[m].kind === "no" ? "var(--ink-2)" : "var(--tk-reason)"}" text-anchor="end">${REASON[m].kind === "some" ? `reasoning ${REASON[m].n}/${REASON[m].total}` : RK[REASON[m].kind]}</text>`;
     V.forEach((v, j) => {
       const r = S[m]?.[v], val = r?.[key], y = y0 + j * (bh + bg);
       const base = S[m]?.plain?.[key];
@@ -348,6 +357,14 @@ function groupedBars(id, key, fmt, axisFmt, deltaKey) {
   s += `<line x1="${x(0)}" x2="${x(0)}" y1="${T - 2}" y2="${plotB + 2}" stroke="var(--axis)"/>`;
   el.innerHTML = s + "</svg>";
 }
+
+/* ---------- reasoning per model (from the answers: did it return reasoning tokens?) ---------- */
+const RK = { yes: "reasoning", some: "reasoning on some answers", no: "no reasoning" };
+const REASON = {}; M.forEach(m => {
+  const as = D.answers.filter(a => a.model === m), n = as.filter(a => (a.reasoning || 0) > 0).length;
+  REASON[m] = { kind: n === 0 ? "no" : n === as.length ? "yes" : "some", n, total: as.length };
+});
+const rpill = m => { const r = REASON[m]; return `<span class="pill ${r.kind}">${r.kind === "yes" ? "Yes" : r.kind === "no" ? "No" : `Some (${r.n}/${r.total})`}</span>`; };
 
 /* ---------- scatter ---------- */
 let XMODE = "billed";
@@ -471,7 +488,7 @@ function heatColor(v) {
 
 /* ---------- summary table ---------- */
 (function summary() {
-  const cols = [["Model", r => esc(short(r.model)), "l"], ["Style", r => `<span style="display:inline-flex;align-items:center;gap:6px"><i class="sw ${r.variant}"></i>${VL[r.variant]}</span>`, "l"],
+  const cols = [["Model", r => esc(short(r.model)), "l"], ["Reasoning", r => rpill(r.model), "l"], ["Style", r => `<span style="display:inline-flex;align-items:center;gap:6px"><i class="sw ${r.variant}"></i>${VL[r.variant]}</span>`, "l"],
     ["n", r => r.n], ["Truncated", r => r.invalid || "·"], ["Wrong", r => r.wrong_answers ? `<span class="flag bad">${r.wrong_answers}</span>` : "·"],
     ["Cost", r => usd(r.cost_usd_total)], ["Billed (med)", r => int(r.billed_tokens_median)], ["vs Plain", r => r.billed_vs_plain || "·"],
     ["Answer (med)", r => int(r.answer_tokens_median)], ["vs Plain", r => r.answer_vs_plain || "·"],

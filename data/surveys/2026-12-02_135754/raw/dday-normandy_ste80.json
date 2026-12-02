@@ -1,0 +1,159 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+      },
+      {
+        "role": "user",
+        "content": "What happened during the D-Day landings in Normandy on June 6, 1944, and why were they important?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T17:02:01.863805+00:00",
+      "latency_s": 3.18,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 17:02:04 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=8,cfOrigin;dur=0,cfWorker;dur=2089",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796230922-cU4VdqoB7Zh3rpwrkqBb",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;9442a977-e24f-4c4e-8a61-9f004bfa4da8",
+        "set-cookie": "__cf_bm=5RtegUWkGpi0mRAQSxLgPjVN7XbM4tq0WpS2ocvmzsM-1796230922.8383183-1.0.1.1-z_CyaZHovldiQnof.1wre0.sOqCwKVCDUIaTfc00gz_pmazbyLETBHB2Ux3PQaQd4jBbBXzlpzXyS0l1UeuWp8gSNikCzAX5wpB.appFcTmVIK656zOODdv7KhIW4f1n; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 17:32:04 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63be5a3b8b1c803-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796230922-cU4VdqoB7Zh3rpwrkqBb",
+        "object": "chat.completion",
+        "created": 1796230922,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "On June 6, 1944, Allied forces invaded Normandy, France. This event was Operation Overlord. It was the largest seaborne invasion in history. \n\nAllied forces attacked five beaches. The beach code names were Utah, Omaha, Gold, Juno, and Sword. American forces attacked Utah and Omaha. British forces attacked Gold and Sword. Canadian forces attacked Juno. \n\nAirborne troops landed behind enemy lines before the sea invasion. They captured vital bridges and roads. Naval ships bombarded enemy defenses on the coast. Amphibious tanks, infantry soldiers, and engineers landed from the sea under heavy fire. \n\nThe fighting was severe, especially at Omaha Beach. However, the Allies secured all five beachheads by the end of the day. \n\nThese landings were important because they opened a Western Front in Europe. They forced Nazi Germany to fight a war on two fronts. This success allowed the Allies to liberate France and advance toward Germany. Ultimately, the D-Day landings led to the defeat of Nazi Germany in 1945.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a18+0D+ZK5nPPhNsXipnlmcVGUBWEACiqMaixn76w4eIiV30pRWmIWxz2aVqSGdYgiNcGsQThQf4wX2e7BCLORaJYgoSRPHv7C+I3WuKkppH8e3SEBgwgwGqJ0zb08Ay0IPn2VGqC8ROUbeNjdoIbxj/7hpXHCUNNtQ3jg==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 121,
+          "completion_tokens": 217,
+          "total_tokens": 338,
+          "cost": 0.0005788,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0005788,
+            "upstream_inference_prompt_cost": 3.63e-05,
+            "upstream_inference_completions_cost": 0.0005425
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T17:02:02.846Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1043,
+      "moderation_latency": null,
+      "generation_time": 1929,
+      "tokens_prompt": 127,
+      "tokens_completion": 256,
+      "native_tokens_prompt": 121,
+      "native_tokens_completion": 217,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0005788,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796230922-wW0BogjwRkSTMMG6HpIL",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796230922-cU4VdqoB7Zh3rpwrkqBb",
+      "upstream_id": "C08Qa6DKCZCHn_AP_-njcQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "C08Qa6DKCZCHn_AP_-njcQ",
+          "is_byok": false,
+          "latency": 1043,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0005788,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

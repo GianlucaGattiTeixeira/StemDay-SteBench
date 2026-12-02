@@ -1,0 +1,106 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "user",
+        "content": "In .NET, why is it a bad idea to create a new `HttpClient` for every request, and what should I do instead?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T16:57:54.715058+00:00",
+      "latency_s": 6.61,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 16:57:58 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3017",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796230675-GFr9iiqPDUXekBDq9Z1R",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;9442a977-e24f-4c4e-8a61-9f004bfa4da8",
+        "set-cookie": "__cf_bm=7BxJJqlbCbxkN8YZRYx9__KNRr5kU7zl6MwryWk8LUs-1796230675.7761915-1.0.1.1-x_qVnIehyMtZBHk_7suxIAgOrMNHk5d3uMoRpqNT99..CDNgewQ40HzcTbPJgGyvLWzodEp8cflBwue6NmkUvPwMdabnC15t4Umjcdl8mxJDb3Ok5EokXPKCrVR7Na9D; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 17:27:58 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63bdf9b98e29803-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796230675-GFr9iiqPDUXekBDq9Z1R",
+        "object": "chat.completion",
+        "created": 1796230675,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "In .NET, creating a new `HttpClient` instance for every request is a notorious anti-pattern. While it seems logical—create an object, use it, throw it away—doing this with `HttpClient` can lead to severe performance degradation and application failure under load.\n\nHere is why it is a bad idea, and what you should do instead.\n\n---\n\n### Why it is a bad idea\n\n#### 1. Socket Exhaustion (The \"TIME_WAIT\" Problem)\nWhen you dispose of an `HttpClient`, the underlying TCP socket isn't instantly closed and returned to the operating system. Instead, it enters a `TIME_WAIT` state for up to 4 minutes (by default, depending on the OS) to ensure any delayed packets can still be received. \n\nIf your application makes hundreds of requests per second, you will rapidly exhaust all available TCP ports on the machine. Once this happens, the application will throw exceptions when trying to make new connections:\n> `System.Net.Sockets.SocketException: Only one usage of each socket address (protocol/network address/port) is normally permitted.`\n\n#### 2. DNS Changes are Ignored\n`HttpClient` resolves DNS when a connection is opened. If you create a new `HttpClient` for every request, you aren't reusing connections, which is fine, but if you *do* reuse a single instance incorrectly (like wrapping it in a `using` block), it will stubbornly hold onto that IP address and ignore DNS updates. This breaks failover scenarios and modern cloud architectures (like Kubernetes or load balancers) where server IPs change frequently.\n\n---\n\n### What you should do instead\n\nDepending on your .NET version and architecture, you have two primary ways to solve this.\n\n#### Solution 1: Use `IHttpClientFactory` (Recommended for modern .NET)\nIntroduced in .NET Core 2.1, `IHttpClientFactory` is the official, best-practice way to manage `HttpClient` instances in .NET. It handles the pooling and lifetime management of the underlying handlers (and thus the sockets) for you.\n\n**How to use it:**\n\n1. Register it in `Program.cs`:\n```csharp\nbuilder.Services.AddHttpClient();\n```\n\n2. Inject it into your class via Dependency Injection:\n```csharp\npublic class MyService\n{\n    private readonly HttpClient _httpClient;\n\n    // IHttpClientFactory creates this instance behind the scenes\n    public MyService(HttpClient httpClient)\n    {\n        _httpClient = httpClient;\n    }\n\n    public async Task<string> GetDataAsync()\n    {\n        // Do NOT wrap this in a 'using' statement!\n        var response = await _httpClient.GetAsync(\"https://api.example.com/data\");\n        return await response.Content.ReadAsStringAsync();\n    }\n}\n```\n*Note: You can also use **Typed Clients**, which is an even cleaner pattern where you define a dedicated class that accepts a pre-configured `HttpClient` via its constructor.*\n\n#### Solution 2: Use a static/singleton `HttpClient`\nIf you are not using Dependency Injection (e.g., in a console app, a simple script, or older .NET Framework apps), you can make `HttpClient` static. Because `HttpClient` is thread-safe, a single instance can (and should) be reused for the entire lifespan of the application.\n\n```csharp\npublic class MyService\n{\n    // Make it static so it lives for the lifetime of the application\n    private static readonly HttpClient _httpClient = new HttpClient();\n\n    public async Task<string> GetDataAsync()\n    {\n        var response = await _httpClient.GetAsync(\"https://api.example.com/data\");\n        return await response.Content.ReadAsStringAsync();\n    }\n}\n```\n\n**The Catch with Static Clients:** \nAs mentioned earlier, a purely static `HttpClient` does not respect DNS updates. If your app runs for days or weeks and the target server's IP address changes, the static `HttpClient` will keep hitting the old IP. \n\n*Fix for .NET Core 2.1+ / .NET 5 / .NET 6 / .NET 8:* If you use a static client, you should configure the `SocketsHttpHandler` to recycle connections periodically:\n\n```csharp\n// Create a handler that recycles connections every 2 minutes\nvar handler = new SocketsHttpHandler\n{\n    PooledConnectionLifetime = TimeSpan.FromMinutes(2)\n};\n\nvar client = new HttpClient(handler);\n```\n\n### Summary\n* **Never** do `using (var client = new HttpClient()) { ... }` per request.\n* **Do** use `IHttpClientFactory` (Recommended).\n* **Or** use a `static` `HttpClient` instance with a configured `PooledConnectionLifetime` if DI is not available.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a18Mo9hmLzBGtKLA5UuuH2Oo/lII8worAvUiw/XH+hmBbql1PSlI+R5waJbklEh9qvKh1FXR7dZWUVB+UqCpJeiWkgMmSFWKu5RSH2UJ3ZqKqtkG04NNl2qyNqpOJw5etFqjZnJhN0HwXa2aTnsLM8UbAwQ4jnpD9cFNHA==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 1037,
+          "total_tokens": 1065,
+          "cost": 0.0026009,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0026009,
+            "upstream_inference_prompt_cost": 8.4e-06,
+            "upstream_inference_completions_cost": 0.0025925
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796230675-GFr9iiqPDUXekBDq9Z1R not found",
+        "code": 404
+      }
+    }
+  }
+}

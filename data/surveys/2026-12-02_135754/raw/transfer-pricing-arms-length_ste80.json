@@ -1,0 +1,159 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+      },
+      {
+        "role": "user",
+        "content": "In transfer pricing, what is the arm's length principle, and why do tax authorities use it?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T17:00:48.147877+00:00",
+      "latency_s": 2.33,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 17:00:50 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=2256",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796230848-FyiUnew8298GLpJMCzho",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;9442a977-e24f-4c4e-8a61-9f004bfa4da8",
+        "set-cookie": "__cf_bm=mdQmDXle7DOXIHwS3RF9OGlsFbu1LfWk8VDX9BpxJBw-1796230848.11138-1.0.1.1-BPbBjkr5tuiXcGRaN7_ST5cj6u5sNbRUngBXoKJ7cPv5z9Zi.79CrSIAI0zQ6zTbCfZFCZ6a4yZvNAL0xP3T880_th.b2aM05S4YJSMg_R27hAh.5Bns7sFuWyCI74wS; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 17:30:50 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63be3d0aa95c807-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796230848-FyiUnew8298GLpJMCzho",
+        "object": "chat.completion",
+        "created": 1796230848,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "The arm's length principle is the global standard for transfer pricing. \nIt requires related companies to set prices for cross-border transactions as if they were independent parties. \nIndependent parties negotiate transactions under competitive market conditions. \nTherefore, related companies must use conditions that unrelated parties would use. \n\nTax authorities use the arm's length principle to protect their national tax bases. \nMultinational companies can shift profits between different countries. \nThey can use artificially high or low prices for internal transactions to move profits to low-tax jurisdictions. \nIf companies use non-market prices, tax authorities cannot collect the correct tax revenue. \n\nTax authorities apply this principle to make sure that taxable profits reflect economic activity. \nThis method creates a fair tax system between countries. \nIt also prevents international double taxation because tax authorities in different countries follow the same valuation standard. \nHowever, applying this principle is difficult if unique assets or specialized services have no market comparables.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a1/wWRNX/pKFprFOtDvK9kuTxJCHQvB5ViHOl7rVaWar1K+Tt0XNikfWZgFORlupmxa70PD5a9su9B5oPafhx6XZLZ4H6VFGZu5KE1nu+uBIrWwJNm8GJc5UZ0NRGUJtiDDI9kLknv+QmKCXJhHdUTMxnB2obKyboxPBZg==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 115,
+          "completion_tokens": 203,
+          "total_tokens": 318,
+          "cost": 0.000542,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000542,
+            "upstream_inference_prompt_cost": 3.45e-05,
+            "upstream_inference_completions_cost": 0.0005075
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T17:00:48.117Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1019,
+      "moderation_latency": null,
+      "generation_time": 2050,
+      "tokens_prompt": 125,
+      "tokens_completion": 284,
+      "native_tokens_prompt": 115,
+      "native_tokens_completion": 203,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.000542,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796230848-KJcgEKSqoolxnIPdWuLE",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796230848-FyiUnew8298GLpJMCzho",
+      "upstream_id": "wE4Qa9SVFeyCn_AP_o6VsQY",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "wE4Qa9SVFeyCn_AP_o6VsQY",
+          "is_byok": false,
+          "latency": 1019,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000542,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}
