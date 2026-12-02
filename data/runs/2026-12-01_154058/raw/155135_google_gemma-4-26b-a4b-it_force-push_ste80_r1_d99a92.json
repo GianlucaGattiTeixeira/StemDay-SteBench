@@ -1,0 +1,164 @@
+{
+  "call_id": "155135_google_gemma-4-26b-a4b-it_force-push_ste80_r1_d99a92",
+  "session_id": "2026-12-01_154058",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:51:35.644970+00:00",
+  "finished_at": "2026-12-01T18:52:08.771661+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:51:35.644987+00:00",
+      "latency_s": 23.78,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:51:59 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1680",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151117-hYl8g70Cp3ki6kguqAPz",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=9k42zc76Mp8ctnpP4d.u4dHhIu7HVcjuwpT3TdLkYCo-1796151117.5195706-1.0.1.1-LVWjrcZ7SW9YEhl5NLbwYqByKfNLl.Z1zNQu44ZTui4c1E4jMhn5Uelexelk2F8tCFbhOnn7ORGZLobAmbp33GxVoiGmH1j.DVV4cNWOsszyDm_kjl327XbEYnxfqBh1; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:21:59 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63449447d62b27d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151117-hYl8g70Cp3ki6kguqAPz",
+        "object": "chat.completion",
+        "created": 1796151117,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "You can use `git push --force` only if you are the only person who uses the current branch. This command overwrites the history on the remote server. It can delete work from other people if they use the same branch.\n\nDo not use `git push --force` on main branches or shared development branches.\n\nUse `git push --force-with-lease` instead of `git push --force`.\n\n`git push --force-with-lease` checks the remote branch before it overwrites the history. It stops the push if another person has added new commits to the remote branch. This command protects your colleagues' work.\n\nFollow these steps to use the safer command:\n\n1. Run `git fetch` to update your local knowledge of the remote state.\n2. Run `git push --force-with-lease`.\n3. If the command fails, integrate the new remote changes into your local branch first.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 132,
+          "completion_tokens": 193,
+          "total_tokens": 325,
+          "cost": 6.399e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 6.399e-05,
+            "upstream_inference_prompt_cost": 1.188e-05,
+            "upstream_inference_completions_cost": 5.211e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:51:57.522Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 882,
+      "moderation_latency": null,
+      "generation_time": 1332,
+      "tokens_prompt": 121,
+      "tokens_completion": 208,
+      "native_tokens_prompt": 132,
+      "native_tokens_completion": 193,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 6.399e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151117-iltzAZk0mrytWZxObMt7",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151117-hYl8g70Cp3ki6kguqAPz",
+      "upstream_id": "chatcmpl-e6e875e0-b10d-4a77-a208-1fdb33a9359c",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-e6e875e0-b10d-4a77-a208-1fdb33a9359c",
+          "is_byok": false,
+          "latency": 838,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 6.399e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

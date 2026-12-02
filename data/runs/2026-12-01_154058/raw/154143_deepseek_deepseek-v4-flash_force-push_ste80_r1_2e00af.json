@@ -1,0 +1,164 @@
+{
+  "call_id": "154143_deepseek_deepseek-v4-flash_force-push_ste80_r1_2e00af",
+  "session_id": "2026-12-01_154058",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:41:43.225874+00:00",
+  "finished_at": "2026-12-01T18:42:22.154538+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:41:43.225888+00:00",
+      "latency_s": 25.96,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:42:08 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1830",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796150527-OitnL0ugVEGLAmwAbERu",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=LPeatKNFMTLUO0yZq_dbVo7P6OPsk30pmRmJCnYBHP4-1796150527.1174107-1.0.1.1-UhAbX8.RWun_WST71.7nQKQU5IWZ_CvMGJmLHr1A1VRdeNjJP7bLh8rD1Qza8dRE8SwrrEleG2_CvmesHs7qLyIylSn1eSS.GYbwAvvGVMMg6ZmcCgqpbLE2Gu42ZTcZ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:12:08 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6343ada783749a5-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796150527-OitnL0ugVEGLAmwAbERu",
+        "object": "chat.completion",
+        "created": 1796150527,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Use `git push --force` only when you are certain that no one else has based work on the remote branch you will overwrite.\n\nA safer alternative is `git push --force-with-lease`. This command checks if your remote-tracking branch still matches the remote. If a teammate has pushed new commits, the push is rejected.\n\nUse `git push --force-with-lease` as the default for rewriting history. Only fall back to `--force` if `--force-with-lease` fails for a known reason, such as a manual server-side change.\n\nNever use `--force` on shared branches like `main` or `develop`. Rewriting history on those branches disrupts the entire team. Instead, use `git revert` to undo changes without rewriting history.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 159,
+          "total_tokens": 272,
+          "cost": 3.879e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 3.879e-05,
+            "upstream_inference_prompt_cost": 1.017e-05,
+            "upstream_inference_completions_cost": 2.862e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:42:07.12Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 560,
+      "moderation_latency": null,
+      "generation_time": 1551,
+      "tokens_prompt": 121,
+      "tokens_completion": 176,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 159,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "default",
+      "usage": 3.879e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796150527-hVYEYDFpujcJvtqVNTjv",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796150527-OitnL0ugVEGLAmwAbERu",
+      "upstream_id": "chatcmpl-RaGtsNEcmDpIcUopldoEseNC",
+      "provider_responses": [
+        {
+          "endpoint_id": "934a69f9-bd54-474b-beca-24560f721e12",
+          "id": "chatcmpl-RaGtsNEcmDpIcUopldoEseNC",
+          "is_byok": false,
+          "latency": 560,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "DeepInfra",
+          "status": 200
+        }
+      ],
+      "total_cost": 3.879e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

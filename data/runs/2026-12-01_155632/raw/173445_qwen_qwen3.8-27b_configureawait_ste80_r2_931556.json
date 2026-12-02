@@ -1,0 +1,172 @@
+{
+  "call_id": "173445_qwen_qwen3.8-27b_configureawait_ste80_r2_931556",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:34:45.470122+00:00",
+  "finished_at": "2026-12-01T20:35:28.537986+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:34:45.470147+00:00",
+      "latency_s": 31.62,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:34:48 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=14,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796157285-e2PopUEWBGB5hyp8I76a",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=B4bN.lTnJJ3Mve2uiZD9ClLma9bDusA8Z84w0DIcrgE-1796157285.3301337-1.0.1.1-lr2Ov1EPqZeEGUEY.n4jLIh6ujZJYOZFjdmV6Tx0QMYtwqY6FKnI5.Hxe8Gy5n6Mo7AXrKWEANHYPFj0WlhHj86HvTtiAE2z64A_PWvwWzjn779Z749JU8CSSKUvOyfN; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:04:48 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634dfd94a2e90c1-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796157285-e2PopUEWBGB5hyp8I76a",
+        "object": "chat.completion",
+        "created": 1796157285,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Reka",
+        "system_fingerprint": "vllm-0.34.0-283fe3e5",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nUse `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\n\nUse it in libraries.\n\nUse it in console apps.\n\nUse it in `BackgroundService` code.\n\nDo not add it to `ASP.NET Core` code by default on `.NET 8`.\n\nIt usually does not matter in an `ASP.NET Core` app on `.NET 8`.\n\n`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\n\nAn `await` usually resumes on a thread pool thread.\n\nIt still matters when a `SynchronizationContext` exists.\n\nUse it when tests or hosts add a custom context.\n\nIt can prevent deadlocks there.\n\nIt can change behavior after `await`.\n\nDo not use `ConfigureAwait(false)` if code must use a UI context after `await`.\n\nIt does not make data safe for multiple threads.\n\nIt does not keep `HttpContext` valid after the request ends.\n\nIn `ASP.NET Core`, use it to avoid context capture.\n\nThe performance effect is small.",
+              "refusal": null,
+              "reasoning": "We need answer user's question. User asks English. We need write about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions. If tradeoff matters, one sentence. Do not claim formal compliance.\n\nNeed craft concise technical answer. Key points:\n- ConfigureAwait(false) tells async method to continue on thread pool, not captured SynchronizationContext.\n- Use in libraries and non-UI non-ASP.NET contexts where continuation need not post back to original context.\n- Avoid in ASP.NET MVC action results? Historically in ASP.NET Core, no SynchronizationContext by default. SynchronizationContext.SetSynchronizationContext(null) in GenericWebHostBuilder? In ASP.NET Core, captured context is usually null, so ConfigureAwait(false) generally unnecessary. But still matters if SynchronizationContext is present: tests using SynchronizationContext, WinUI/WPF hosts, custom context, maybe Minimal APIs? It can change behavior/exceptions? It doesn't affect async HTTP request lifetime? In ASP.NET Core, request processing not tied to context. It may matter for thread affinity, state? But ASP.NET Core no.\n- .NET 8? Still no SynchronizationContext in ASP.NET Core apps. ConfigureAwait(false) optional. It may be used for performance? It avoids context capture? But effect minimal. It can help prevent deadlocks when context exists. In libraries, good practice.\n- Caveat: If code uses ASP.NET Core [Authorize]? ClaimsPrincipal? With ConfigureAwait(false), HttpContext access after await? If you captured HttpContext earlier, can be issue? But not directly. In ASP.NET Core, accessing HttpContext after async? It can be problematic after response completed. Not due ConfigureAwait.\n- Tradeoff: It can make exceptions less tied? It can break expectation that continuation runs on original context. If library relies on context (WPF), ConfigureAwait(false) can cause exceptions if touching UI after await. But in library, usually not.\n- Mention default: ConfigureAwait(true) captures context if present. ASP.NET Core clears context, so no captured context.\n- Use when: general libraries, console, background services, workers, non-ASP.NET, unit tests that set context? Actually if you want avoid context in tests? It can avoid needing a SynchronizationContext.\n- Do not need: ASP.NET Core controllers/actions/minimal APIs on .NET 8 unless custom SynchronizationContext installed or running in UI host.\n- Keep identifiers exact: `ConfigureAwait(false)`, `SynchronizationContext`, `ASP.NET Core`, `.NET 8`, `HttpContext`, `await`, `Task`.\n- Need style: short sentences. Active voice. one instruction per sentence. Could use bullets. No filler.\n\nNeed ensure one instruction per sentence? The prompt says one instruction per sentence. We can make statements not instructions? Probably keep short. Maybe:\n\"Use `ConfigureAwait(false)` when a continuation should not capture the current `SynchronizationContext`.\"\n\"Do it in libraries.\"\n\"Do it in console apps.\"\n\"Do it in background services.\"\n\"Do not require it in ASP.NET Core apps on .NET 8.\"\n\"It is optional there.\"\n\"`ASP.NET Core` removes the default `SynchronizationContext` during request processing.\"\n\"So an `await` usually resumes on a thread pool thread.\"\n\"It still matters if a `SynchronizationContext` exists.\"\n\"Examples include WPF, WinUI, tests with a custom context, or code that sets one.\"\n\"It can prevent deadlocks in those contexts.\"\n\"It can also change behavior.\"\n\"If your code must touch UI after `await`, do not use `ConfigureAwait(false)`.\"\n\"In ASP.NET Core, it usually only avoids context capture overhead.\"\n\"The performance effect is small.\"\n\"Do not use it to make code thread safe.\"\n\"It does not change which data can cause races.\"\n\nNeed answer \"When should I use... and does it still matter in ASP.NET Core app on .NET 8?\" Could include code? Maybe no code. If code, keep exact? We can avoid.\n\nNeed 80% ASD-STE100: avoid words? ASD-STE100 restricted words? They ask not formal, 80% way. Keep short. Avoid \"should\"? It's fine? Could use \"Use\". Avoid \"it\"? ASD might limit pronouns? But 80%. Use active. Keep simple.\n\nNeed maybe mention `.NET 8` exact. `ASP.NET Core`. Good.\n\nPotential correctness: In ASP.NET Core, `SynchronizationContext.SetSynchronizationContext(null)` is done by `DefaultApplicationLifetime`? Actually `GenericWebHostBuilder`? Let's recall: ASP.NET Core uses `HostingEnvironment`? It sets synchronization context null via `HostingEnvironmentExtensions.StartAsync`? In GenericWebHostBuilder.Start, `SynchronizationContext.SetSynchronizationContext(null);` yes. So no context. Good.\n\nDoes it still matter? It can matter if SynchronizationContext reinstalled, or in non-ASP.NET parts of app (e.g., Worker Service, unit tests). In ASP.NET Core minimal APIs? same.\n\nNeed maybe mention `ConfigureAwait(false)` in top-level `Program.cs`? No.\n\nNeed mention exception behavior? It can affect stack traces? No need.\n\nPotential issue: In ASP.NET Core, using `ConfigureAwait(false)` in action filters or middleware can affect `HttpContext`? Not directly. But if using `HttpContext.Items`? It may be fine. But if after await the request is completed? not due. Could mention \"It does not make `HttpContext` safe after the request ends.\" Good.\n\nNeed keep every condition: if, unless, only, not. The user has conditions? \"When should... and does... if?\" We need keep. We can include \"Do not... if...\".\n\nLet's draft:\n\n\"Use `ConfigureAwait(false)` when the continuation must not capture the current `SynchronizationContext`.\"\n\"Do it in libraries.\"\n\"Do it in console apps.\"\n\"Do it in `BackgroundService` code.\"\n\"Do it when tests run without a `SynchronizationContext`.\"\n\"Do not require it in `ASP.NET Core` apps on `.NET 8`.\"\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\"\n\"So `await` usually resumes on a thread pool thread.\"\n\"`ConfigureAwait(false)` still matters when a `SynchronizationContext` exists.\"\n\"Examples are WPF, WinUI, tests with a custom context, or code that sets one.\"\n\"It can prevent deadlocks there.\"\n\"It can also change behavior after `await`.\"\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\"\n\"It does not make data safe for multiple threads.\"\n\"It does not keep `HttpContext` valid after the request ends.\"\n\"In `ASP.NET Core`, use it for style or to avoid context capture overhead.\"\n\"The performance effect is usually small.\"\n\nNeed one instruction per sentence. Some sentences have two clauses? \"Use it for style or to avoid...\" one instruction? Could be okay. \"It can prevent deadlocks there.\" fine. \"Examples are WPF...\" not instruction. Short.\n\nNeed active voice. Mostly. \"ASP.NET Core sets...\" active. \"await usually resumes\" active? \"an await\"? Maybe \"An `await` usually resumes on a thread pool thread.\" Good.\n\nNeed avoid \"usually\"? Fine.\n\nNeed exact identifiers. `ConfigureAwait(false)`, `SynchronizationContext`, `await`, `ASP.NET Core`, `.NET 8`, `HttpContext`, `BackgroundService`. Good.\n\nNeed maybe mention \"unless\"? We can include: \"Do not use it unless the caller needs context capture.\" But we have if. Keep conditions. Maybe:\n\"Use `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\"\n\"Use it in libraries.\"\n\"Use it in console apps.\"\n\"Use it in `BackgroundService` code.\"\n\"Do not require it in `ASP.NET Core` apps on `.NET 8`.\"\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\"\n\"So an `await` usually resumes on a thread pool thread.\"\n\"It still matters when a `SynchronizationContext` exists.\"\n\"Use it when tests or hosts add a custom context.\"\n\"It can prevent deadlocks there.\"\n\"It can also change behavior after `await`.\"\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\"\n\"It does not make data thread safe.\"\n\"It does not keep `HttpContext` valid after the request ends.\"\n\"In `ASP.NET Core`, use it to avoid context capture.\"\n\"The performance effect is small.\"\n\nNeed maybe \"does it still matter in an ASP.NET Core app on .NET 8?\" Answer direct: \"It usually does not matter there.\" Add.\n\nNeed ensure no filler. Good.\n\nCould include nuance: In ASP.NET Core, `ConfigureAwait(false)` may be used by analyzers (CA2007 ConfigureAwait) for libraries, not web. But not necessary.\n\nNeed maybe mention `ConfigureAwait(false)` in `IAsyncEnumerable`? no.\n\nNeed final only. Ensure short sentences. Maybe 10-15 lines.\n\nDouble-check ASD-STE100-ish: Avoid \"must\"? ASD uses \"Do not\" for prohibition? \"Use\" for action. \"Do not require it\" is not command? Could say \"Do not add it to `ASP.NET Core` code by default.\" Better.\n\n\"Use `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\" Good.\n\"Use it in libraries.\" Good.\n\"Use it in console apps.\" Good.\n\"Use it in `BackgroundService` code.\" Good.\n\"Do not add it to `ASP.NET Core` code by default on `.NET 8`.\" Good.\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\" Good.\n\"An `await` usually resumes on a thread pool thread.\" Good.\n\"It still matters when a `SynchronizationContext` exists.\" Good.\n\"Use it when tests or hosts add a custom context.\" Good.\n\"It can prevent deadlocks there.\" Good.\n\"It can change behavior after `await`.\" Good.\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\" Good.\n\"It does not make data safe for multiple threads.\" Good.\n\"It does not keep `HttpContext` valid after the request ends.\" Good.\n\"In `ASP.NET Core`, use it to avoid context capture.\" Good.\n\"The performance effect is small.\" Good.\n\nNeed maybe \"does it still matter\" answer: \"It usually does not matter in an `ASP.NET Core` app on `.NET 8`.\" Include.\n\nLet's refine:\n\nUse `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\nUse it in libraries.\nUse it in console apps.\nUse it in `BackgroundService` code.\nDo not add it to `ASP.NET Core` code by default on `.NET 8`.\nIt usually does not matter in an `ASP.NET Core` app on `.NET 8`.\n`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\nAn `await` usually resumes on a thread pool thread.\nIt still matters when a `SynchronizationContext` exists.\nUse it when tests or hosts add a custom context.\nIt can prevent deadlocks there.\nIt can change behavior after `await`.\nDo not use `ConfigureAwait(false)` if code must use a UI context after `await`.\nIt does not make data safe for multiple threads.\nIt does not keep `HttpContext` valid after the request ends.\nIn `ASP.NET Core`, use it to avoid context capture.\nThe performance effect is small.\n\nThis is concise. Is \"Use it when tests or hosts add a custom context\" maybe weird: if tests add context, you might use to avoid context? Yes.\n\nNeed maybe mention \"unless a custom SynchronizationContext is installed\" but we say still matters when exists. Good.\n\nPotential issue: \"Do not add it to ASP.NET Core code by default on .NET 8\" may be too prescriptive? It's okay.\n\nCould include \"unless you need to avoid context capture\"? We have In ASP.NET Core use to avoid context capture.\n\nNeed no formal compliance. Good.\n\nNeed final. Ensure no markdown? Can use plain. Bullets? Plain sentences fine. Maybe bullet list? ASD may prefer one item per line. Bullets okay. Let's final with line breaks.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user's question. User asks English. We need write about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions. If tradeoff matters, one sentence. Do not claim formal compliance.\n\nNeed craft concise technical answer. Key points:\n- ConfigureAwait(false) tells async method to continue on thread pool, not captured SynchronizationContext.\n- Use in libraries and non-UI non-ASP.NET contexts where continuation need not post back to original context.\n- Avoid in ASP.NET MVC action results? Historically in ASP.NET Core, no SynchronizationContext by default. SynchronizationContext.SetSynchronizationContext(null) in GenericWebHostBuilder? In ASP.NET Core, captured context is usually null, so ConfigureAwait(false) generally unnecessary. But still matters if SynchronizationContext is present: tests using SynchronizationContext, WinUI/WPF hosts, custom context, maybe Minimal APIs? It can change behavior/exceptions? It doesn't affect async HTTP request lifetime? In ASP.NET Core, request processing not tied to context. It may matter for thread affinity, state? But ASP.NET Core no.\n- .NET 8? Still no SynchronizationContext in ASP.NET Core apps. ConfigureAwait(false) optional. It may be used for performance? It avoids context capture? But effect minimal. It can help prevent deadlocks when context exists. In libraries, good practice.\n- Caveat: If code uses ASP.NET Core [Authorize]? ClaimsPrincipal? With ConfigureAwait(false), HttpContext access after await? If you captured HttpContext earlier, can be issue? But not directly. In ASP.NET Core, accessing HttpContext after async? It can be problematic after response completed. Not due ConfigureAwait.\n- Tradeoff: It can make exceptions less tied? It can break expectation that continuation runs on original context. If library relies on context (WPF), ConfigureAwait(false) can cause exceptions if touching UI after await. But in library, usually not.\n- Mention default: ConfigureAwait(true) captures context if present. ASP.NET Core clears context, so no captured context.\n- Use when: general libraries, console, background services, workers, non-ASP.NET, unit tests that set context? Actually if you want avoid context in tests? It can avoid needing a SynchronizationContext.\n- Do not need: ASP.NET Core controllers/actions/minimal APIs on .NET 8 unless custom SynchronizationContext installed or running in UI host.\n- Keep identifiers exact: `ConfigureAwait(false)`, `SynchronizationContext`, `ASP.NET Core`, `.NET 8`, `HttpContext`, `await`, `Task`.\n- Need style: short sentences. Active voice. one instruction per sentence. Could use bullets. No filler.\n\nNeed ensure one instruction per sentence? The prompt says one instruction per sentence. We can make statements not instructions? Probably keep short. Maybe:\n\"Use `ConfigureAwait(false)` when a continuation should not capture the current `SynchronizationContext`.\"\n\"Do it in libraries.\"\n\"Do it in console apps.\"\n\"Do it in background services.\"\n\"Do not require it in ASP.NET Core apps on .NET 8.\"\n\"It is optional there.\"\n\"`ASP.NET Core` removes the default `SynchronizationContext` during request processing.\"\n\"So an `await` usually resumes on a thread pool thread.\"\n\"It still matters if a `SynchronizationContext` exists.\"\n\"Examples include WPF, WinUI, tests with a custom context, or code that sets one.\"\n\"It can prevent deadlocks in those contexts.\"\n\"It can also change behavior.\"\n\"If your code must touch UI after `await`, do not use `ConfigureAwait(false)`.\"\n\"In ASP.NET Core, it usually only avoids context capture overhead.\"\n\"The performance effect is small.\"\n\"Do not use it to make code thread safe.\"\n\"It does not change which data can cause races.\"\n\nNeed answer \"When should I use... and does it still matter in ASP.NET Core app on .NET 8?\" Could include code? Maybe no code. If code, keep exact? We can avoid.\n\nNeed 80% ASD-STE100: avoid words? ASD-STE100 restricted words? They ask not formal, 80% way. Keep short. Avoid \"should\"? It's fine? Could use \"Use\". Avoid \"it\"? ASD might limit pronouns? But 80%. Use active. Keep simple.\n\nNeed maybe mention `.NET 8` exact. `ASP.NET Core`. Good.\n\nPotential correctness: In ASP.NET Core, `SynchronizationContext.SetSynchronizationContext(null)` is done by `DefaultApplicationLifetime`? Actually `GenericWebHostBuilder`? Let's recall: ASP.NET Core uses `HostingEnvironment`? It sets synchronization context null via `HostingEnvironmentExtensions.StartAsync`? In GenericWebHostBuilder.Start, `SynchronizationContext.SetSynchronizationContext(null);` yes. So no context. Good.\n\nDoes it still matter? It can matter if SynchronizationContext reinstalled, or in non-ASP.NET parts of app (e.g., Worker Service, unit tests). In ASP.NET Core minimal APIs? same.\n\nNeed maybe mention `ConfigureAwait(false)` in top-level `Program.cs`? No.\n\nNeed mention exception behavior? It can affect stack traces? No need.\n\nPotential issue: In ASP.NET Core, using `ConfigureAwait(false)` in action filters or middleware can affect `HttpContext`? Not directly. But if using `HttpContext.Items`? It may be fine. But if after await the request is completed? not due. Could mention \"It does not make `HttpContext` safe after the request ends.\" Good.\n\nNeed keep every condition: if, unless, only, not. The user has conditions? \"When should... and does... if?\" We need keep. We can include \"Do not... if...\".\n\nLet's draft:\n\n\"Use `ConfigureAwait(false)` when the continuation must not capture the current `SynchronizationContext`.\"\n\"Do it in libraries.\"\n\"Do it in console apps.\"\n\"Do it in `BackgroundService` code.\"\n\"Do it when tests run without a `SynchronizationContext`.\"\n\"Do not require it in `ASP.NET Core` apps on `.NET 8`.\"\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\"\n\"So `await` usually resumes on a thread pool thread.\"\n\"`ConfigureAwait(false)` still matters when a `SynchronizationContext` exists.\"\n\"Examples are WPF, WinUI, tests with a custom context, or code that sets one.\"\n\"It can prevent deadlocks there.\"\n\"It can also change behavior after `await`.\"\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\"\n\"It does not make data safe for multiple threads.\"\n\"It does not keep `HttpContext` valid after the request ends.\"\n\"In `ASP.NET Core`, use it for style or to avoid context capture overhead.\"\n\"The performance effect is usually small.\"\n\nNeed one instruction per sentence. Some sentences have two clauses? \"Use it for style or to avoid...\" one instruction? Could be okay. \"It can prevent deadlocks there.\" fine. \"Examples are WPF...\" not instruction. Short.\n\nNeed active voice. Mostly. \"ASP.NET Core sets...\" active. \"await usually resumes\" active? \"an await\"? Maybe \"An `await` usually resumes on a thread pool thread.\" Good.\n\nNeed avoid \"usually\"? Fine.\n\nNeed exact identifiers. `ConfigureAwait(false)`, `SynchronizationContext`, `await`, `ASP.NET Core`, `.NET 8`, `HttpContext`, `BackgroundService`. Good.\n\nNeed maybe mention \"unless\"? We can include: \"Do not use it unless the caller needs context capture.\" But we have if. Keep conditions. Maybe:\n\"Use `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\"\n\"Use it in libraries.\"\n\"Use it in console apps.\"\n\"Use it in `BackgroundService` code.\"\n\"Do not require it in `ASP.NET Core` apps on `.NET 8`.\"\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\"\n\"So an `await` usually resumes on a thread pool thread.\"\n\"It still matters when a `SynchronizationContext` exists.\"\n\"Use it when tests or hosts add a custom context.\"\n\"It can prevent deadlocks there.\"\n\"It can also change behavior after `await`.\"\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\"\n\"It does not make data thread safe.\"\n\"It does not keep `HttpContext` valid after the request ends.\"\n\"In `ASP.NET Core`, use it to avoid context capture.\"\n\"The performance effect is small.\"\n\nNeed maybe \"does it still matter in an ASP.NET Core app on .NET 8?\" Answer direct: \"It usually does not matter there.\" Add.\n\nNeed ensure no filler. Good.\n\nCould include nuance: In ASP.NET Core, `ConfigureAwait(false)` may be used by analyzers (CA2007 ConfigureAwait) for libraries, not web. But not necessary.\n\nNeed maybe mention `ConfigureAwait(false)` in `IAsyncEnumerable`? no.\n\nNeed final only. Ensure short sentences. Maybe 10-15 lines.\n\nDouble-check ASD-STE100-ish: Avoid \"must\"? ASD uses \"Do not\" for prohibition? \"Use\" for action. \"Do not require it\" is not command? Could say \"Do not add it to `ASP.NET Core` code by default.\" Better.\n\n\"Use `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\" Good.\n\"Use it in libraries.\" Good.\n\"Use it in console apps.\" Good.\n\"Use it in `BackgroundService` code.\" Good.\n\"Do not add it to `ASP.NET Core` code by default on `.NET 8`.\" Good.\n\"`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\" Good.\n\"An `await` usually resumes on a thread pool thread.\" Good.\n\"It still matters when a `SynchronizationContext` exists.\" Good.\n\"Use it when tests or hosts add a custom context.\" Good.\n\"It can prevent deadlocks there.\" Good.\n\"It can change behavior after `await`.\" Good.\n\"Do not use `ConfigureAwait(false)` if code must use a UI context after `await`.\" Good.\n\"It does not make data safe for multiple threads.\" Good.\n\"It does not keep `HttpContext` valid after the request ends.\" Good.\n\"In `ASP.NET Core`, use it to avoid context capture.\" Good.\n\"The performance effect is small.\" Good.\n\nNeed maybe \"does it still matter\" answer: \"It usually does not matter in an `ASP.NET Core` app on `.NET 8`.\" Include.\n\nLet's refine:\n\nUse `ConfigureAwait(false)` when a continuation must not capture the current `SynchronizationContext`.\nUse it in libraries.\nUse it in console apps.\nUse it in `BackgroundService` code.\nDo not add it to `ASP.NET Core` code by default on `.NET 8`.\nIt usually does not matter in an `ASP.NET Core` app on `.NET 8`.\n`ASP.NET Core` sets the current `SynchronizationContext` to null during request processing.\nAn `await` usually resumes on a thread pool thread.\nIt still matters when a `SynchronizationContext` exists.\nUse it when tests or hosts add a custom context.\nIt can prevent deadlocks there.\nIt can change behavior after `await`.\nDo not use `ConfigureAwait(false)` if code must use a UI context after `await`.\nIt does not make data safe for multiple threads.\nIt does not keep `HttpContext` valid after the request ends.\nIn `ASP.NET Core`, use it to avoid context capture.\nThe performance effect is small.\n\nThis is concise. Is \"Use it when tests or hosts add a custom context\" maybe weird: if tests add context, you might use to avoid context? Yes.\n\nNeed maybe mention \"unless a custom SynchronizationContext is installed\" but we say still matters when exists. Good.\n\nPotential issue: \"Do not add it to ASP.NET Core code by default on .NET 8\" may be too prescriptive? It's okay.\n\nCould include \"unless you need to avoid context capture\"? We have In ASP.NET Core use to avoid context capture.\n\nNeed no formal compliance. Good.\n\nNeed final. Ensure no markdown? Can use plain. Bullets? Plain sentences fine. Maybe bullet list? ASD may prefer one item per line. Bullets okay. Let's final with line breaks.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 177,
+          "completion_tokens": 2916,
+          "total_tokens": 3093,
+          "cost": 0.0044094,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0044094,
+            "upstream_inference_prompt_cost": 3.54e-05,
+            "upstream_inference_completions_cost": 0.004374
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2692,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:34:45.343Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 497,
+      "moderation_latency": null,
+      "generation_time": 31110,
+      "tokens_prompt": 129,
+      "tokens_completion": 3124,
+      "native_tokens_prompt": 177,
+      "native_tokens_completion": 2916,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2692,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0044094,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796157285-1InCqysDUcNWdi2LtmOk",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796157285-e2PopUEWBGB5hyp8I76a",
+      "upstream_id": "chatcmpl-2a50d752-1d07-47f3-9071-93354fdcb004",
+      "provider_responses": [
+        {
+          "endpoint_id": "15086968-df2f-4d69-86bb-c74c31644bb6",
+          "id": "chatcmpl-2a50d752-1d07-47f3-9071-93354fdcb004",
+          "is_byok": false,
+          "latency": 497,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Reka",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0044094,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Reka",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

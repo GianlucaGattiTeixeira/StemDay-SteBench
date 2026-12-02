@@ -1,0 +1,172 @@
+{
+  "call_id": "163522_qwen_qwen3.8-27b_fastapi-timeout_ste100_r1_611b1a",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:35:22.893489+00:00",
+  "finished_at": "2026-12-01T19:36:00.625252+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:35:22.893510+00:00",
+      "latency_s": 14.84,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:35:25 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3130",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796153722-RhHn4JzbwOkR41ZtKqfA",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=PFAA7uONJ9pq16_GO5NbK3Cj6PwNdee7P1ucZ0DEwUM-1796153722.792134-1.0.1.1-deTXy3Mp1UnqWf5dBcAXRDC_1hqMo_r7QwN6aSACpCgCRv2H99RKdSRtx653dFOHCwfAT9LFIPPu8C.kI2.t15UvHsNvEcLQ31GCrH6Q3DNCKyNQN.wZe5xyLGy_O9Gr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:05:25 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63488df6d16a77c-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796153722-RhHn4JzbwOkR41ZtKqfA",
+        "object": "chat.completion",
+        "created": 1796153722,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Reka",
+        "system_fingerprint": "vllm-0.34.0-283fe3e5",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nCheck Nginx timeout settings.\n\nThe common cause is `proxy_read_timeout`.\nThe default value is `60s`.\nNginx waits 60 seconds for data from uvicorn.\nIf uvicorn is still working, Nginx stops the request.\n\nSet longer values in the Nginx location block.\n\n```nginx\nlocation /api/ {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_connect_timeout 120s;\n    proxy_send_timeout 120s;\n    proxy_read_timeout 120s;\n}\n```\n\nTest the file.\nReload Nginx.\n\n```bash\nnginx -t\nsystemctl reload nginx\n```\n\nTest uvicorn directly.\n\n```bash\ncurl -v --max-time 120 http://127.0.0.1:8000/path\n```\n\nTest the same path through Nginx.\n\n```bash\ncurl -v --max-time 120 https://host/path\n```\n\nIf the direct test works and the Nginx test fails, Nginx causes the timeout.\n\nCheck Nginx logs.\n\n```bash\ntail -f /var/log/nginx/error.log\n```\n\nLook for `upstream timed out`.\nLook for `read timed out`.\n\nCheck uvicorn logs.\nAdd start and end logs in the endpoint.\nCheck if the code waits on a database, file, lock, or external service.\n\nCheck the endpoint code.\nDo not block the event loop.\nUse `async` calls for slow work.\nMove long work to a task queue.\nReturn a job id.\nLet the client poll for status.\n\nCheck other layers.\nCheck the CDN, load balancer, and cloud firewall.\nCheck the browser and client timeout.\nEach layer can stop a request after 60 seconds.\n\nUse a background job for work that takes more than 60 seconds.",
+              "refusal": null,
+              "reasoning": "We need answer user's question in strict ASD-STE100 Simplified Technical English. Need think in same language as user? User English. We need produce final in ST English. Need likely explain checks: nginx proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, keepalive, upstream? FastAPI endpoint maybe long-running. Need ST: simple words, short sentences, active voice, one idea per sentence, no idioms, no contractions? Need strict ASD-STE100. We can provide checklist. Need ensure terms allowed? Technical terms okay? ST allows technical terms if needed? We can use endpoint, nginx, uvicorn, FastAPI, proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, keepalive, worker. Maybe list. Need maybe mention check server logs: nginx error/access, FastAPI logs. Need ask to add timeouts: location { proxy_pass http://127.0.0.1:8000; proxy_connect_timeout 120s; proxy_send_timeout 120s; proxy_read_timeout 120s; } and nginx -t && reload. Also check endpoint duration: local works but behind nginx times out after 60 seconds likely default proxy_read_timeout? Nginx default proxy_read_timeout is 60s. Need mention if endpoint takes >60s, increase timeout or move to background job. Need maybe check that request is not blocked by client inactivity, keepalive. Also check nginx worker_connections? Not likely. Need include ST strict: Avoid \"what should I check?\" We can answer: \"Check these items.\" Each sentence simple. Use no \"you may\"? ST allows? Need avoid complex passive? Use active: \"Set these directives\". Use present tense. Use \"use\". Need maybe not use \"you\". Could: \"Check the Nginx timeout settings. The default proxy_read_timeout is 60 seconds. If the endpoint runs longer, the proxy stops the response.\" Good.\n\nNeed maybe ensure all words allowed? Hard. We can approximate strict. Need maybe use simple vocabulary. Avoid \"behind\"? Use \"in front of nginx\". The user used behind. We can use \"Nginx sends the request to uvicorn\".\n\nNeed final only. Need perhaps structure:\nCheck Nginx timeouts\n- proxy_connect_timeout\n- proxy_send_timeout\n- proxy_read_timeout\nThe common timeout is proxy_read_timeout = 60s.\nSet longer values in server or location block.\nExample:\nlocation /api/ {\n  proxy_pass http://127.0.0.1:8000;\n  proxy_connect_timeout 120s;\n  proxy_send_timeout 120s;\n  proxy_read_timeout 120s;\n}\nAfter changes, test and reload:\nnginx -t\nsystemctl reload nginx\n\nCheck request flow:\ncurl -I http://localhost:8000/endpoint (or full POST) from same host.\ncurl -I https://domain/endpoint through nginx.\nIf local curl succeeds and nginx curl fails, Nginx is the cause.\n\nCheck Nginx logs:\ntail -f /var/log/nginx/error.log\ntail -f /var/log/nginx/access.log\nLook for timeout, upstream timed out.\n\nCheck FastAPI/uvicorn logs:\nRun uvicorn with --log-level info.\nAdd request start and end logs.\nCheck if the endpoint stops, crashes, waits, or blocks.\n\nCheck blocking work:\nDo not block the event loop.\nUse async endpoints for slow calls.\nUse a background task or queue for work longer than a few seconds.\n\nCheck proxy settings:\nproxy_http_version 1.1;\nproxy_set_header Host $host;\nproxy_set_header Connection \"\";\nkeepalive 32; maybe not necessary.\n\nCheck timeouts on other layers:\nload balancer, CDN, cloud load balancer, browser, client, reverse proxy. Each layer can have 60 second timeout.\n\nNeed maybe avoid too much. Strict ST? Need maybe each sentence one action. Use bullets with short commands. But commands okay. Could be too many. Need ensure no complex words: \"directives\" maybe technical but okay? Could use \"settings\". Use \"timeout settings\". Use \"proxy_read_timeout\" is exact setting. Need define? ST may not need.\n\nNeed maybe \"If the endpoint takes more than 60 seconds, do not only increase timeouts. Move the work to a background task.\" Good.\n\nNeed maybe use \"Nginx\" capitalized? okay. \"uvicorn\" lower. \"FastAPI\".\n\nST constraints: one idea per sentence. Active voice. Simple words. Short. Avoid \"behind\". Use \"in front of\". Avoid \"what\". We can provide.\n\nPotential issue: \"endpoint\" not simple? Technical term acceptable. \"proxy\" technical. Need okay.\n\nNeed final in ST English. Let's craft.\n\nCheck Nginx timeout settings first.\nThe common cause is proxy_read_timeout. The default value is 60 seconds.\nNginx waits 60 seconds for the next byte from uvicorn. If uvicorn is still working, Nginx stops the request.\n\nSet longer values in your Nginx location or server block.\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_connect_timeout 120s;\n    proxy_send_timeout 120s;\n    proxy_read_timeout 120s;\n}\n\nCheck the config, then reload Nginx.\nnginx -t\nsystemctl reload nginx\n\nTest the app directly.\ncurl http://127.0.0.1:8000/your/path\nTest the app through Nginx.\ncurl http://your-host/your/path\nIf the direct test works and the Nginx test fails, Nginx is the cause.\n\nCheck Nginx logs.\ntail -f /var/log/nginx/error.log\nLook for \"upstream timed out\".\nLook for \"read timed out\".\n\nCheck FastAPI and uvicorn logs.\nRun uvicorn with info logging.\nAdd start and end logs in the endpoint.\nCheck if the code waits on a lock, database, external service, or file.\n\nCheck the code for blocking work.\nDo not block the event loop.\nUse async calls for slow work.\nMove long work to a task queue.\nReturn a job id. Let the client poll for status.\n\nCheck all proxy layers.\nCheck CDN, load balancer, and cloud firewall.\nCheck browser and client timeout.\nEach layer can stop a request after 60 seconds.\n\nIf the endpoint needs more than 60 seconds, increase timeouts only if that is safe. A better design is a background job.\n\nNeed maybe \"your\" allowed? ST? \"your\" is okay? Maybe avoid second person? \"the user\" instead. Use \"the path\". Avoid \"your\". Let's adjust.\n\n\"Test the app directly.\" okay.\n\"curl http://127.0.0.1:8000/path\" not your.\n\"Test the app through Nginx.\"\n\"If the direct test works and the Nginx test fails, Nginx is the cause.\" Good.\n\n\"Check the code for blocking work.\" Good.\n\nNeed maybe \"do not\" okay. \"better\" maybe comparative. Use \"A good design is a background job.\" ST likes no comparisons? Use \"Use a background job.\"\n\nNeed perhaps avoid \"first\"? okay? \"Check Nginx timeout settings.\" enough.\n\nNeed maybe \"default value\" okay. \"next byte\" okay.\n\nNeed ensure sentence \"Nginx waits 60 seconds for the next byte from uvicorn.\" Good.\n\nNeed \"If uvicorn is still working, Nginx stops the request.\" Good.\n\nNeed commands exact. Maybe \"systemctl reload nginx\" might not be on all systems. \"or use the reload command for the service.\" But ST? Could say \"Reload the service.\" But command okay. We can include \"Use the reload command for Nginx.\" Then example.\n\nNeed maybe \"location /\" can conflict. Use \"location /api/\". Good.\n\nNeed include \"proxy_http_version 1.1;\" and \"proxy_set_header Connection \"\";\"? Optional. If streaming? Not necessary. Could include if using keepalive. But question times out after 60 sec, main is read timeout.\n\nNeed maybe \"uvicorn\" behind nginx times out after 60 sec could be due to FastAPI streaming? If streaming, need proxy_buffering off? But 60 seconds likely timeout. Maybe include \"If the endpoint streams, set proxy_buffering off and check time between chunks.\" But maybe too much.\n\nST strict: no \"first\", \"only\"? \"only\" is simple but ST? maybe okay. Avoid \"also\". Could say \"Check all proxy layers.\" Good.\n\nNeed maybe final as bullet list. Strict ST can use bullets? Yes.\n\nNeed final:\nCheck Nginx timeout settings.\n... Each bullet short.\n\nNeed maybe include \"The setting proxy_read_timeout waits for data from the upstream server.\" Good.\n\nLet's ensure no \"what should I check\" echo.\n\nFinal:\n\nCheck Nginx timeout settings.\nThe common cause is `proxy_read_timeout`.\nThe default value is `60s`.\nNginx waits 60 seconds for data from uvicorn.\nIf uvicorn is still working, Nginx stops the request.\n\nSet longer values in the Nginx location block.\n...\n\nCheck the config.\nReload Nginx.\n\nTest uvicorn directly.\n...\n\nTest through Nginx.\n...\n\nIf direct test works and Nginx test fails, the problem is in Nginx.\n\nCheck Nginx logs.\n...\n\nCheck uvicorn logs.\n...\n\nCheck the endpoint code.\n...\n\nCheck other layers.\n...\n\nUse a background job for long work.\n\nNeed maybe \"problem is in Nginx\" passive? \"the problem is in\" okay? Active? \"Nginx causes the problem.\" Better.\n\nNeed maybe \"common cause\" okay.\n\nNeed maybe include exact command to test: `curl -v --max-time 120`. But ST? Good.\n\nPotential issue: \"uvicorn\" might be service running behind gunicorn? Not needed.\n\nNeed final with code blocks? Code okay.\n\nNeed maybe \"systemctl reload nginx\" may be privileged. okay.\n\nLet's produce final with concise. Ensure no contractions. Use simple words.\n\nDouble-check ST:\n- \"Check Nginx timeout settings.\" good.\n- \"The common cause is `proxy_read_timeout`.\" technical term.\n- \"The default value is `60s`.\" good.\n- \"Nginx waits 60 seconds for data from uvicorn.\" good.\n- \"If uvicorn is still working, Nginx stops the request.\" good.\n- \"Set longer values in the Nginx location block.\" good.\nCode.\n- \"Check the config.\" maybe \"config\" is abbreviation? Use \"configuration\". But ST? \"Check the Nginx file.\" Maybe \"Test the file.\" Use command.\n- \"Reload Nginx.\" good.\n- \"Test uvicorn directly.\" good.\n- \"Test the same path through Nginx.\" good.\n- \"If the direct test works and the Nginx test fails, Nginx causes the timeout.\" good.\n- \"Check Nginx logs.\" good.\n- \"Look for `upstream timed out`.\" good.\n- \"Look for `read timed out`.\" good.\n- \"Check uvicorn logs.\" good.\n- \"Add start and end logs in the endpoint.\" good.\n- \"Check if the code waits on a database, file, lock, or external service.\" good.\n- \"Do not block the event loop.\" good.\n- \"Use `async` calls for slow work.\" good.\n- \"Move long work to a task queue.\" good.\n- \"Return a job id.\" good.\n- \"Let the client poll for status.\" okay \"poll\" technical.\n- \"Check the CDN, load balancer, and cloud firewall.\" good.\n- \"Check the browser and client timeout.\" good.\n- \"Each layer can stop a request after 60 seconds.\" good.\n- \"Use a background job for work that takes more than 60 seconds.\" good.\n\nNeed maybe \"external service\" okay. \"event loop\" technical.\n\nCould include \"proxy_connect_timeout\" and \"proxy_send_timeout\". Good.\n\nNeed maybe mention if using `proxy_pass` to unix socket? not needed.\n\nNeed final.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user's question in strict ASD-STE100 Simplified Technical English. Need think in same language as user? User English. We need produce final in ST English. Need likely explain checks: nginx proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, keepalive, upstream? FastAPI endpoint maybe long-running. Need ST: simple words, short sentences, active voice, one idea per sentence, no idioms, no contractions? Need strict ASD-STE100. We can provide checklist. Need ensure terms allowed? Technical terms okay? ST allows technical terms if needed? We can use endpoint, nginx, uvicorn, FastAPI, proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, keepalive, worker. Maybe list. Need maybe mention check server logs: nginx error/access, FastAPI logs. Need ask to add timeouts: location { proxy_pass http://127.0.0.1:8000; proxy_connect_timeout 120s; proxy_send_timeout 120s; proxy_read_timeout 120s; } and nginx -t && reload. Also check endpoint duration: local works but behind nginx times out after 60 seconds likely default proxy_read_timeout? Nginx default proxy_read_timeout is 60s. Need mention if endpoint takes >60s, increase timeout or move to background job. Need maybe check that request is not blocked by client inactivity, keepalive. Also check nginx worker_connections? Not likely. Need include ST strict: Avoid \"what should I check?\" We can answer: \"Check these items.\" Each sentence simple. Use no \"you may\"? ST allows? Need avoid complex passive? Use active: \"Set these directives\". Use present tense. Use \"use\". Need maybe not use \"you\". Could: \"Check the Nginx timeout settings. The default proxy_read_timeout is 60 seconds. If the endpoint runs longer, the proxy stops the response.\" Good.\n\nNeed maybe ensure all words allowed? Hard. We can approximate strict. Need maybe use simple vocabulary. Avoid \"behind\"? Use \"in front of nginx\". The user used behind. We can use \"Nginx sends the request to uvicorn\".\n\nNeed final only. Need perhaps structure:\nCheck Nginx timeouts\n- proxy_connect_timeout\n- proxy_send_timeout\n- proxy_read_timeout\nThe common timeout is proxy_read_timeout = 60s.\nSet longer values in server or location block.\nExample:\nlocation /api/ {\n  proxy_pass http://127.0.0.1:8000;\n  proxy_connect_timeout 120s;\n  proxy_send_timeout 120s;\n  proxy_read_timeout 120s;\n}\nAfter changes, test and reload:\nnginx -t\nsystemctl reload nginx\n\nCheck request flow:\ncurl -I http://localhost:8000/endpoint (or full POST) from same host.\ncurl -I https://domain/endpoint through nginx.\nIf local curl succeeds and nginx curl fails, Nginx is the cause.\n\nCheck Nginx logs:\ntail -f /var/log/nginx/error.log\ntail -f /var/log/nginx/access.log\nLook for timeout, upstream timed out.\n\nCheck FastAPI/uvicorn logs:\nRun uvicorn with --log-level info.\nAdd request start and end logs.\nCheck if the endpoint stops, crashes, waits, or blocks.\n\nCheck blocking work:\nDo not block the event loop.\nUse async endpoints for slow calls.\nUse a background task or queue for work longer than a few seconds.\n\nCheck proxy settings:\nproxy_http_version 1.1;\nproxy_set_header Host $host;\nproxy_set_header Connection \"\";\nkeepalive 32; maybe not necessary.\n\nCheck timeouts on other layers:\nload balancer, CDN, cloud load balancer, browser, client, reverse proxy. Each layer can have 60 second timeout.\n\nNeed maybe avoid too much. Strict ST? Need maybe each sentence one action. Use bullets with short commands. But commands okay. Could be too many. Need ensure no complex words: \"directives\" maybe technical but okay? Could use \"settings\". Use \"timeout settings\". Use \"proxy_read_timeout\" is exact setting. Need define? ST may not need.\n\nNeed maybe \"If the endpoint takes more than 60 seconds, do not only increase timeouts. Move the work to a background task.\" Good.\n\nNeed maybe use \"Nginx\" capitalized? okay. \"uvicorn\" lower. \"FastAPI\".\n\nST constraints: one idea per sentence. Active voice. Simple words. Short. Avoid \"behind\". Use \"in front of\". Avoid \"what\". We can provide.\n\nPotential issue: \"endpoint\" not simple? Technical term acceptable. \"proxy\" technical. Need okay.\n\nNeed final in ST English. Let's craft.\n\nCheck Nginx timeout settings first.\nThe common cause is proxy_read_timeout. The default value is 60 seconds.\nNginx waits 60 seconds for the next byte from uvicorn. If uvicorn is still working, Nginx stops the request.\n\nSet longer values in your Nginx location or server block.\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_connect_timeout 120s;\n    proxy_send_timeout 120s;\n    proxy_read_timeout 120s;\n}\n\nCheck the config, then reload Nginx.\nnginx -t\nsystemctl reload nginx\n\nTest the app directly.\ncurl http://127.0.0.1:8000/your/path\nTest the app through Nginx.\ncurl http://your-host/your/path\nIf the direct test works and the Nginx test fails, Nginx is the cause.\n\nCheck Nginx logs.\ntail -f /var/log/nginx/error.log\nLook for \"upstream timed out\".\nLook for \"read timed out\".\n\nCheck FastAPI and uvicorn logs.\nRun uvicorn with info logging.\nAdd start and end logs in the endpoint.\nCheck if the code waits on a lock, database, external service, or file.\n\nCheck the code for blocking work.\nDo not block the event loop.\nUse async calls for slow work.\nMove long work to a task queue.\nReturn a job id. Let the client poll for status.\n\nCheck all proxy layers.\nCheck CDN, load balancer, and cloud firewall.\nCheck browser and client timeout.\nEach layer can stop a request after 60 seconds.\n\nIf the endpoint needs more than 60 seconds, increase timeouts only if that is safe. A better design is a background job.\n\nNeed maybe \"your\" allowed? ST? \"your\" is okay? Maybe avoid second person? \"the user\" instead. Use \"the path\". Avoid \"your\". Let's adjust.\n\n\"Test the app directly.\" okay.\n\"curl http://127.0.0.1:8000/path\" not your.\n\"Test the app through Nginx.\"\n\"If the direct test works and the Nginx test fails, Nginx is the cause.\" Good.\n\n\"Check the code for blocking work.\" Good.\n\nNeed maybe \"do not\" okay. \"better\" maybe comparative. Use \"A good design is a background job.\" ST likes no comparisons? Use \"Use a background job.\"\n\nNeed perhaps avoid \"first\"? okay? \"Check Nginx timeout settings.\" enough.\n\nNeed maybe \"default value\" okay. \"next byte\" okay.\n\nNeed ensure sentence \"Nginx waits 60 seconds for the next byte from uvicorn.\" Good.\n\nNeed \"If uvicorn is still working, Nginx stops the request.\" Good.\n\nNeed commands exact. Maybe \"systemctl reload nginx\" might not be on all systems. \"or use the reload command for the service.\" But ST? Could say \"Reload the service.\" But command okay. We can include \"Use the reload command for Nginx.\" Then example.\n\nNeed maybe \"location /\" can conflict. Use \"location /api/\". Good.\n\nNeed include \"proxy_http_version 1.1;\" and \"proxy_set_header Connection \"\";\"? Optional. If streaming? Not necessary. Could include if using keepalive. But question times out after 60 sec, main is read timeout.\n\nNeed maybe \"uvicorn\" behind nginx times out after 60 sec could be due to FastAPI streaming? If streaming, need proxy_buffering off? But 60 seconds likely timeout. Maybe include \"If the endpoint streams, set proxy_buffering off and check time between chunks.\" But maybe too much.\n\nST strict: no \"first\", \"only\"? \"only\" is simple but ST? maybe okay. Avoid \"also\". Could say \"Check all proxy layers.\" Good.\n\nNeed maybe final as bullet list. Strict ST can use bullets? Yes.\n\nNeed final:\nCheck Nginx timeout settings.\n... Each bullet short.\n\nNeed maybe include \"The setting proxy_read_timeout waits for data from the upstream server.\" Good.\n\nLet's ensure no \"what should I check\" echo.\n\nFinal:\n\nCheck Nginx timeout settings.\nThe common cause is `proxy_read_timeout`.\nThe default value is `60s`.\nNginx waits 60 seconds for data from uvicorn.\nIf uvicorn is still working, Nginx stops the request.\n\nSet longer values in the Nginx location block.\n...\n\nCheck the config.\nReload Nginx.\n\nTest uvicorn directly.\n...\n\nTest through Nginx.\n...\n\nIf direct test works and Nginx test fails, the problem is in Nginx.\n\nCheck Nginx logs.\n...\n\nCheck uvicorn logs.\n...\n\nCheck the endpoint code.\n...\n\nCheck other layers.\n...\n\nUse a background job for long work.\n\nNeed maybe \"problem is in Nginx\" passive? \"the problem is in\" okay? Active? \"Nginx causes the problem.\" Better.\n\nNeed maybe \"common cause\" okay.\n\nNeed maybe include exact command to test: `curl -v --max-time 120`. But ST? Good.\n\nPotential issue: \"uvicorn\" might be service running behind gunicorn? Not needed.\n\nNeed final with code blocks? Code okay.\n\nNeed maybe \"systemctl reload nginx\" may be privileged. okay.\n\nLet's produce final with concise. Ensure no contractions. Use simple words.\n\nDouble-check ST:\n- \"Check Nginx timeout settings.\" good.\n- \"The common cause is `proxy_read_timeout`.\" technical term.\n- \"The default value is `60s`.\" good.\n- \"Nginx waits 60 seconds for data from uvicorn.\" good.\n- \"If uvicorn is still working, Nginx stops the request.\" good.\n- \"Set longer values in the Nginx location block.\" good.\nCode.\n- \"Check the config.\" maybe \"config\" is abbreviation? Use \"configuration\". But ST? \"Check the Nginx file.\" Maybe \"Test the file.\" Use command.\n- \"Reload Nginx.\" good.\n- \"Test uvicorn directly.\" good.\n- \"Test the same path through Nginx.\" good.\n- \"If the direct test works and the Nginx test fails, Nginx causes the timeout.\" good.\n- \"Check Nginx logs.\" good.\n- \"Look for `upstream timed out`.\" good.\n- \"Look for `read timed out`.\" good.\n- \"Check uvicorn logs.\" good.\n- \"Add start and end logs in the endpoint.\" good.\n- \"Check if the code waits on a database, file, lock, or external service.\" good.\n- \"Do not block the event loop.\" good.\n- \"Use `async` calls for slow work.\" good.\n- \"Move long work to a task queue.\" good.\n- \"Return a job id.\" good.\n- \"Let the client poll for status.\" okay \"poll\" technical.\n- \"Check the CDN, load balancer, and cloud firewall.\" good.\n- \"Check the browser and client timeout.\" good.\n- \"Each layer can stop a request after 60 seconds.\" good.\n- \"Use a background job for work that takes more than 60 seconds.\" good.\n\nNeed maybe \"external service\" okay. \"event loop\" technical.\n\nCould include \"proxy_connect_timeout\" and \"proxy_send_timeout\". Good.\n\nNeed maybe mention if using `proxy_pass` to unix socket? not needed.\n\nNeed final.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 3169,
+          "total_tokens": 3261,
+          "cost": 0.0047719,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0047719,
+            "upstream_inference_prompt_cost": 1.84e-05,
+            "upstream_inference_completions_cost": 0.0047535
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2740,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:35:22.797Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 418,
+      "moderation_latency": null,
+      "generation_time": 14557,
+      "tokens_prompt": 43,
+      "tokens_completion": 2974,
+      "native_tokens_prompt": 92,
+      "native_tokens_completion": 3169,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2740,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0047719,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796153722-NWahndAVh1mR6eh1NYZP",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796153722-RhHn4JzbwOkR41ZtKqfA",
+      "upstream_id": "chatcmpl-a52db6c6-df13-4793-941e-8dba338ba9f2",
+      "provider_responses": [
+        {
+          "endpoint_id": "15086968-df2f-4d69-86bb-c74c31644bb6",
+          "id": "chatcmpl-a52db6c6-df13-4793-941e-8dba338ba9f2",
+          "is_byok": false,
+          "latency": 418,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Reka",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0047719,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Reka",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

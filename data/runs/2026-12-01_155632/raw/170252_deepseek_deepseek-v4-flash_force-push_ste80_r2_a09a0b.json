@@ -1,0 +1,164 @@
+{
+  "call_id": "170252_deepseek_deepseek-v4-flash_force-push_ste80_r2_a09a0b",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:02:52.613213+00:00",
+  "finished_at": "2026-12-01T20:03:12.425105+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:02:52.613234+00:00",
+      "latency_s": 9.8,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:03:02 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=7,cfOrigin;dur=0,cfWorker;dur=2692",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155379-gY1ImJV2v0Ct7HqS6ifp",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=IfecIYLrfWb0NUrcJ8Prf8_V0bYcwPspN__5tlKlfbA-1796155379.5140448-1.0.1.1-gbnap8eEi3CPumcdeOVNr.hWlCCPRLOOcRcItX7qYVgX3HSr2CtN3PsDr85L7buwGeCS1GhK31DwZFD5W4rE8ZTG1mbUnafwEdh3GcxfyBWp6MaOaNQs.aOt9u5UK25Q; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:33:02 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634b151fe991ea3-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155379-gY1ImJV2v0Ct7HqS6ifp",
+        "object": "chat.completion",
+        "created": 1796155379,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Only use `git push --force` on a branch that nobody else uses. The command overwrites the remote history. If others have pulled the old history, their work will break.\n\nInstead, use `git push --force-with-lease`. This command fails if the remote branch has commits that you do not have locally. It protects against accidentally overwriting someone else's work.\n\nIf you must rewrite shared history, you must:\n\n1. Warn all collaborators before you act.\n2. Do the operation in a quiet period.\n3. Have everyone fetch and rebase after the push.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 118,
+          "total_tokens": 231,
+          "cost": 3.141e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 3.141e-05,
+            "upstream_inference_prompt_cost": 1.017e-05,
+            "upstream_inference_completions_cost": 2.124e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:02:59.52Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 672,
+      "moderation_latency": null,
+      "generation_time": 1839,
+      "tokens_prompt": 121,
+      "tokens_completion": 137,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 118,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "default",
+      "usage": 3.141e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155379-WOXOscLbNcID0u1nswBw",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155379-gY1ImJV2v0Ct7HqS6ifp",
+      "upstream_id": "chatcmpl-RPfsjVoTTLqGWrZpAFrKFOdt",
+      "provider_responses": [
+        {
+          "endpoint_id": "934a69f9-bd54-474b-beca-24560f721e12",
+          "id": "chatcmpl-RPfsjVoTTLqGWrZpAFrKFOdt",
+          "is_byok": false,
+          "latency": 672,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "DeepInfra",
+          "status": 200
+        }
+      ],
+      "total_cost": 3.141e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "call_id": "170410_deepseek_deepseek-v4-flash_redis-stale_plain_r2_ce4418",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:04:10.351796+00:00",
+  "finished_at": "2026-12-01T20:05:01.311711+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:04:10.351821+00:00",
+      "latency_s": 27.34,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:04:28 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3023",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155465-vSGwCwJQj3By5v7FDVd3",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=luqA82pNXn5of4hFejXa6EN5yE6Sl29oyYJN5zKgXd0-1796155465.2661796-1.0.1.1-UaQPHep06rgD1wXl3Qzs3Gxe05yKS6qJ7rSw1UQyMOJyVqtbHz.UV56sdsJeMDTEpMX.OvcQNMm.TVrBP3boWmYsNg1bnACj_HxTdziGF1B21O0pSvzeZmsBUOw7bJ8o; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:34:28 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634b369ebf945d6-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155465-vSGwCwJQj3By5v7FDVd3",
+        "object": "chat.completion",
+        "created": 1796155465,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "This is a classic cache invalidation problem. Here are the most effective solutions:\n\n## 1. **Cache-Aside with Invalidation** (Most Common)\nInvalidate the cache entry immediately after database updates:\n\n```python\ndef update_user(user_id, new_data):\n    # Update database first\n    db.users.update(user_id, new_data)\n    \n    # Then invalidate cache\n    redis_client.delete(f\"user:{user_id}\")\n```\n\n**When reading:**\n```python\ndef get_user(user_id):\n    # Try cache first\n    cached = redis_client.get(f\"user:{user_id}\")\n    if cached:\n        return cached\n    \n    # Cache miss - get from DB and update cache\n    user = db.users.get(user_id)\n    redis_client.setex(f\"user:{user_id}\", 3600, user)  # TTL of 1 hour\n    return user\n```\n\n## 2. **Write-Through Cache**\nUpdate cache alongside database in a single operation:\n\n```python\ndef update_user(user_id, new_data):\n    # Update both atomically\n    db.users.update(user_id, new_data)\n    redis_client.setex(f\"user:{user_id}\", 3600, new_data)\n```\n\n## 3. **Implement TTLs (Time-To-Live)**\nAlways set expiration on cached data:\n\n```python\n# Bad - no expiration\nredis_client.set(f\"user:{user_id}\", data)\n\n# Good - expires in 5 minutes\nredis_client.setex(f\"user:{user_id}\", 300, data)\n```\n\n## 4. **Use Redis Transactions/Batches**\nEnsure atomic updates when invalidating multiple keys:\n\n```python\ndef update_product(product_id, category_id):\n    pipe = redis_client.pipeline()\n    \n    # Update database\n    db.products.update(product_id, {...})\n    \n    # Invalidate all related cache keys\n    pipe.delete(f\"product:{product_id}\")\n    pipe.delete(f\"category:{category_id}:products\")\n    pipe.execute()\n```\n\n## 5. **Pattern-Based Invalidation**\nFor complex caching patterns:\n\n```python\ndef update_user_profile(user_id):\n    db.users.update(user_id, {...})\n    \n    # Invalidate all profile-related caches\n    for cache_key in [\n        f\"user:{user_id}\",\n        f\"user:{user_id}:profile\",\n        f\"user:{user_id}:friends\",\n        \"top-users\"\n    ]:\n        redis_client.delete(cache_key)\n```\n\n## 6. **Version Key Strategy**\nAdd a version to cache keys and increment on updates:\n\n```python\n# Store version counter\nversion = redis_client.incr(\"user:version\")\ncache_key = f\"user:{user_id}:v{version}\"\n\n# When updating\nredis_client.incr(\"user:version\")  # Increments version for all queries\n```\n\n## **Debugging Steps**\n\n1. **Check your TTL:**\n```bash\nredis-cli TTL user:123  # Returns -1 if no expiration set\n```\n\n2. **Inspect what's actually in cache:**\n```bash\nredis-cli GET user:123\n```\n\n3. **Monitor cache hits/misses:**\n```python\ncache_hit = redis_client.get(key)\nif cache_hit:\n    print(\"Cache HIT - potential stale data\")\nelse:\n    print(\"Cache MISS - fresh from DB\")\n```\n\n## **Pro Tips**\n\n- **Consider using `setex()` over `set()`** to always enforce TTLs\n- **Don't just update cache - invalidate it** and let the next read rebuild it\n- **Use database triggers or event hooks** (like PostgreSQL LISTEN/NOTIFY) for automatic invalidation\n- **For high-traffic systems**, consider using a message queue for async invalidation\n\nThe simplest fix is usually adding `redis_client.delete(key)` right after your database update, combined with TTLs on all cached data.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 23,
+          "completion_tokens": 821,
+          "total_tokens": 844,
+          "cost": 0.00014985,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00014985,
+            "upstream_inference_prompt_cost": 2.07e-06,
+            "upstream_inference_completions_cost": 0.00014778
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:04:25.269Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 550,
+      "moderation_latency": null,
+      "generation_time": 12092,
+      "tokens_prompt": 22,
+      "tokens_completion": 834,
+      "native_tokens_prompt": 23,
+      "native_tokens_completion": 821,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "default",
+      "usage": 0.00014985,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155465-Xc5eXJyY2PBV6jqGdrDX",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155465-vSGwCwJQj3By5v7FDVd3",
+      "upstream_id": "chatcmpl-R7kX7bFGcAjdTFcnqXm4EveC",
+      "provider_responses": [
+        {
+          "endpoint_id": "934a69f9-bd54-474b-beca-24560f721e12",
+          "id": "chatcmpl-R7kX7bFGcAjdTFcnqXm4EveC",
+          "is_byok": false,
+          "latency": 550,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "DeepInfra",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00014985,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

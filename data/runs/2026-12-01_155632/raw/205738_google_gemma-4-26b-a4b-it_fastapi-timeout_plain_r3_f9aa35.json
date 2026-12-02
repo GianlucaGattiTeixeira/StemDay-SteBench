@@ -1,0 +1,111 @@
+{
+  "call_id": "205738_google_gemma-4-26b-a4b-it_fastapi-timeout_plain_r3_f9aa35",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:57:38.619604+00:00",
+  "finished_at": "2026-12-01T23:58:35.083504+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:57:38.619624+00:00",
+      "latency_s": 39.43,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:58:02 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796169479-Wtjoei7PnAnLFusVdnCx",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=fi1V0kgKDhvdKi3KaSAPfqG.ls7uucStmMLhNy_Nbr4-1796169479.4023619-1.0.1.1-L_IHEnrjf4R2qG3it0e94fh8wpzqL8Ek8mDd78BQs9RlyJ2JdvN2BuXUeQcsYbTYGY6y1d43Vr_jpNOIHx0LkMFURqwlVM.Ouyw0zhSw4VszwbXUeIJHHiV92itVXrFA; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:28:02 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a636098e3d081e7e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796169479-Wtjoei7PnAnLFusVdnCx",
+        "object": "chat.completion",
+        "created": 1796169479,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Darkbloom",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "When a FastAPI application works locally but times out behind Nginx, the issue is almost certainly a **configuration mismatch** between the proxy (Nginx) and the backend (Uvicorn/Gunicorn).\n\nBy default, many Nginx installations have a 60-second timeout for proxy connections. If your FastAPI process takes 61 seconds to finish a request, Nginx will cut the connection and return a `504 Gateway Timeout`.\n\nHere is the checklist to resolve this, ordered from most likely to least likely.\n\n---\n\n### 1. Increase Nginx Proxy Timeouts (Most Likely)\nNginx has three specific timeout settings that govern how long it will wait for a response from your FastAPI backend. You need to increase these in your `location` block.\n\nAdd these lines to your Nginx configuration file (usually in `/etc/nginx/sites-available/`):\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    \n    # Increase timeouts for long-running requests\n    proxy_connect_timeout       600s;\n    proxy_send_timeout          600s;\n    proxy_read_timeout          600s;\n    \n    # Optional: ensure headers are passed correctly\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n}\n```\n\n*   **`proxy_read_timeout`**: The time Nginx waits to receive a response from FastAPI after a connection is established. **This is usually the culprit.**\n*   **`proxy_connect_timeout`**: The time Nginx spends trying to establish the initial connection to Uvicorn.\n*   **`proxy_send_timeout`**: The time Nginx waits to send a request to FastAPI.\n\n**After changing this, always test and reload:**\n```bash\nsudo nginx -t\nsudo systemctl reload nginx\n```\n\n---\n\n### 2. Check your Worker Type (Uvicorn/Gunicorn)\nIf you are using **Gunicorn** with the **Uvicorn worker class** (the industry standard for production), Gunicorn has its own internal timeout.\n\nGunicorn’s default timeout is **30 seconds**. If your task takes longer, Gunicorn will kill the worker process and restart it, causing Nginx to return a `502 Bad Gateway` or `504 Gateway Timeout`.\n\nIf you use Gunicorn, increase the `--timeout` flag:\n\n```bash\n# Increase Gunicorn timeout to 600 seconds\ngunicorn -w 4 -k uvicorn.workers.UvicornWorker --timeout 600 main:app\n```\n\n---\n\n### 3. Identify \"Blocking\" Code in FastAPI\nSince it works locally, it means your logic is correct, but you might be hitting a bottleneck when Nginx introduces real-world network overhead or concurrency.\n\n*   **Are you using `def` instead of `async def`?**\n    If you define a long-running route with `def`, FastAPI runs it in a **separate thread pool**. If your application is under heavy load, the thread pool might be exhausted, causing requests to wait until they timeout before they even start processing.\n    *   *Fix:* If the function performs I/O (DB calls, API calls), use `async def` and `await`.\n*   **Are you performing heavy CPU tasks?**\n    If you are doing heavy image processing or data science calculations in the main thread, it blocks the event loop.\n    *   *Fix:* Offload heavy tasks to a background worker like **Celery** or **ARQ**.\n\n---\n\n### 4. Check Cloud/Load Balancer Timeouts (If applicable)\nIf your Nginx is running on an EC2 instance behind an **AWS ALB (Application Load Balancer)** or behind **Cloudflare**, there is another layer of timeouts.\n\n*   **AWS ALB:** The default idle timeout is 60 seconds. You must increase this in the AWS Console under \"Load Balancers\" -> \"Attributes\".\n*   **Cloudflare:** The default timeout for a response is **100 seconds** on the free tier. If your task takes longer than that, Cloudflare will return a 504 regardless of your Nginx settings.\n\n---\n\n### Summary Checklist\n| Layer | Setting to change | Command/Location |\n| :--- | :--- | :--- |\n| **Nginx** | `proxy_read_timeout` | `/etc/nginx/sites-available/...` |\n| **Gunicorn** | `--timeout` | CLI argument |\n| **Cloud (AWS/CF)** | Idle Timeout | Cloud Console |\n| **FastAPI Logic** | `async def` / Celery | Your Python Code |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 38,
+          "completion_tokens": 1078,
+          "total_tokens": 1116,
+          "cost": 0.00018455164,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00018455164,
+            "upstream_inference_prompt_cost": 1.78752e-06,
+            "upstream_inference_completions_cost": 0.00018276412
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796169479-Wtjoei7PnAnLFusVdnCx not found",
+        "code": 404
+      }
+    }
+  }
+}

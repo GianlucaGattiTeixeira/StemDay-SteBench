@@ -1,0 +1,164 @@
+{
+  "call_id": "170054_deepseek_deepseek-v4-flash_configureawait_ste100_r2_8f36cb",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:00:54.544123+00:00",
+  "finished_at": "2026-12-01T20:01:51.521694+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:00:54.544142+00:00",
+      "latency_s": 27.6,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:01:21 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155278-eG6JvhM0S3D3uhEXfhtM",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=cNyVPod1CrBK0EQ3fR_FEFA5drh18cuN_FsJA2JGEBI-1796155278.4546773-1.0.1.1-2N_es61bGCw8oT7bBuOK.o_fI59oB4DsmFkxMLHB4jK.MgfrLcP8lfwzDMzRC0yI_Y3lmYmHmXz5hbm3khRL5W1KOupHYA6I.681HDOe4UGctKqrTWLSETFqN.gMBkoH; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:31:21 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634aeda5d84ca16-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155278-eG6JvhM0S3D3uhEXfhtM",
+        "object": "chat.completion",
+        "created": 1796155278,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "USE `ConfigureAwait(false)` IN C# WHEN YOU WRITE LIBRARY CODE OR CODE THAT DOES NOT NEED TO RETURN TO THE ORIGINAL CONTEXT. THIS CONTEXT IS USUALLY THE USER INTERFACE THREAD OR THE HTTP REQUEST CONTEXT.\n\nIN AN ASP.NET CORE APP ON .NET 8, `ConfigureAwait(false)` STILL MATTERS FOR LIBRARY CODE. FOR APPLICATION CODE, IT IS USUALLY NOT NECESSARY. ASP.NET CORE NO LONGER HAS A SYNCHRONIZATION CONTEXT. THIS MEANS THAT AFTER AN AWAIT, THE CODE CONTINUES ON A THREAD POOL THREAD. IT DOES NOT TRY TO RETURN TO THE ORIGINAL HTTP REQUEST CONTEXT.\n\nHERE IS THE SIMPLIFIED RULE:\n\n- **USE** `ConfigureAwait(false)` FOR LIBRARY CODE. THIS PREVENTS DEADLOCKS IF THE CALLER USES `.Result` OR `.Wait()`. IT ALSO IMPROVES PERFORMANCE.\n- **DO NOT USE** `ConfigureAwait(false)` FOR APPLICATION CODE IN ASP.NET CORE. IT ADDS NO BENEFIT AND MAKES THE CODE HARDER TO READ.\n\nEXAMPLE FOR LIBRARY CODE:\n\n```\npublic async Task<string> ReadDataAsync()\n{\n    using var stream = new StreamReader(\"file.txt\");\n    string content = await stream.ReadToEndAsync().ConfigureAwait(false);\n    return content;\n}\n```\n\nEXAMPLE FOR APPLICATION CODE IN ASP.NET CORE:\n\n```\npublic async Task<IActionResult> GetData()\n{\n    string data = await _service.GetDataAsync(); // No ConfigureAwait(false) needed\n    return Ok(data);\n}\n```",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 45,
+          "completion_tokens": 356,
+          "total_tokens": 401,
+          "cost": 6.592e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 6.592e-05,
+            "upstream_inference_prompt_cost": 5.4e-06,
+            "upstream_inference_completions_cost": 6.052e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:01:18.458Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 510,
+      "moderation_latency": null,
+      "generation_time": 3320,
+      "tokens_prompt": 42,
+      "tokens_completion": 329,
+      "native_tokens_prompt": 45,
+      "native_tokens_completion": 356,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 6.592e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155278-tIbb2J89lxujbfy4M6N8",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155278-eG6JvhM0S3D3uhEXfhtM",
+      "upstream_id": "3a85a0c5f1d24a3d8f13b0c6dfc15dff",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "3a85a0c5f1d24a3d8f13b0c6dfc15dff",
+          "is_byok": false,
+          "latency": 510,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 6.592e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

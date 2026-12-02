@@ -1,0 +1,155 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "user",
+        "content": "In C# with Entity Framework Core, what is the difference between `IEnumerable<T>` and `IQueryable<T>`, and when does it matter for performance?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T01:03:31.582530+00:00",
+      "latency_s": 4.34,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 01:03:34 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3010",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796173411-U913SC8NQeYkBWSCPjss",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;8eb3352c-a8b1-4b14-80fc-c25563801883",
+        "set-cookie": "__cf_bm=r_LeYsX8JsxesIKYBdyj8J9DYLCzUMkEZ_55NYLZUQ0-1796173411.257788-1.0.1.1-qbExFIgCKgE2s6.0zA7tojJ8_lC1CjDBDCHj1ADxhTZ9dxD1.X4k7VmEg4HF6wseW1g2OtLhr.2finHu2orEanqV6SCJCwSWf4hXmJMGo2DY3Xn0qk_e95fj68_FPNP_; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 01:33:34 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a636698c58f6c6eb-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796173411-U913SC8NQeYkBWSCPjss",
+        "object": "chat.completion",
+        "created": 1796173411,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "In C# with Entity Framework Core (EF Core), both `IEnumerable<T>` and `IQueryable<T>` represent collections of data that you can query using LINQ. However, **where** and **when** the data is processed is fundamentally different.\n\nHere is the breakdown of the differences and why it critically matters for performance.\n\n---\n\n### 1. The Core Differences\n\n| Feature | `IQueryable<T>` | `IEnumerable<T>` |\n| :--- | :--- | :--- |\n| **Execution** | **Deferred / Remote:** Executes on the database server. | **Immediate / Local:** Executes in memory (Client-side / .NET application). |\n| **Translation** | Translates C# LINQ expressions into SQL queries. | Operates on C# objects using delegates (Funcs). |\n| **Best For** | Querying databases (fetching only the data you need). | Processing in-memory collections (lists, arrays, etc.). |\n| **Namespace** | `System.Linq` | `System.Collections.Generic` |\n\n---\n\n### 2. How It Works Under the Hood\n\n#### `IQueryable<T>` (The Database Worker)\nWhen you use `IQueryable<T>`, EF Core does not immediately hit the database. Instead, it builds an **Expression Tree**. \n* When you call methods like `.Where()`, `.OrderBy()`, or `.Select()`, you are just appending rules to that expression tree.\n* The SQL query is only generated and sent to the database when you iterate over the results (e.g., `.ToList()`, `.Count()`, `foreach`, or `.FirstOrDefault()`).\n\n#### `IEnumerable<T>` (The In-Memory Worker)\nWhen a query is cast to `IEnumerable<T>` *before* filtering or sorting, **all data is fetched from the database into the application's RAM first**, and then the filtering happens in memory.\n* If you write `context.Users.AsEnumerable().Where(u => u.IsActive)`, EF Core translates to `SELECT * FROM Users`, pulls *every* user into memory, and then filters them using C#.\n\n---\n\n### 3. When It Matters for Performance (Code Examples)\n\n#### Scenario A: The Performance Disaster (Accidental `IEnumerable`)\nImagine you have a table with 1,000,000 users, but you only want active ones.\n\n```csharp\n// BAD PERFORMANCE\nIQueryable<User> query = _context.Users.AsEnumerable(); // <-- Database hit happens HERE! All 1 million rows loaded into RAM.\nvar activeUsers = query.Where(u => u.IsActive).ToList(); // Filtered in C# memory.\n```\n* **What happens:** EF Core executes `SELECT * FROM Users`. 1 million rows travel across the network from the database server to your web server, consuming massive amounts of memory and bandwidth. Then C# filters them.\n\n#### Scenario B: The Performant Approach (`IQueryable`)\n```csharp\n// GOOD PERFORMANCE\nIQueryable<User> query = _context.Users; \nvar activeUsers = query.Where(u => u.IsActive).ToList(); // <-- Database hit happens HERE!\n```\n* **What happens:** EF Core translates this into SQL: `SELECT * FROM Users WHERE IsActive = 1`. Only the relevant rows travel across the network and are loaded into memory.\n\n---\n\n### 4. When Should You Use `IEnumerable<T>`?\n\nYou should switch from `IQueryable<T>` to `IEnumerable<T>` when you want to transition from **database operations** to **in-memory operations**.\n\n1. **Calling Custom C# Methods:** \n   Entity Framework cannot translate every C# method into SQL. If you have a complex C# helper function, you must bring the data into memory first.\n   ```csharp\n   // 1. Fetch data from DB\n   var users = _context.Users.ToList(); \n\n   // 2. Process using C# method (IEnumerable)\n   var filtered = users.Where(u => MyComplexValidator(u)); \n   ```\n\n2. **Unit Testing:**\n   `IEnumerable<T>` is much easier to mock in unit tests than `IQueryable<T>`, which requires setting up a mock provider (though tools like `Moq.EntityFrameworkCore` have made this easier).\n\n---\n\n### Summary Checklist for Performance\n\n* **Keep it as `IQueryable<T>`** as long as possible while building your database query (filtering, sorting, projecting with `.Select()`).\n* **Materialize the query** at the very end using `.ToList()`, `.ToArray()`, or `.FirstOrDefault()`. This converts the result to an `IEnumerable<T>` (or a concrete list) right as the data enters your application memory.\n* **Never** call `.AsEnumerable()`, `.ToList()`, or `.Cast<T>()` *before* applying `.Where()`, `.Take()`, or `.Skip()` unless you intentionally want to query the entire table.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a18VgMny5D/NA8nzhHjHLun2svcwn11m5YO299JM7g3+F7t4G9B8uPtIUmqB+Fh/TeGZKYFS/FBBi13Ph3t3FlYjOQEoUdjQeurIggc+ZIZCttWJvotH7TmW1Gw7hZ3oppweNPkAytw62SxMrYdr3+PAiQNDgGn/YFvOsw==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 34,
+          "completion_tokens": 1086,
+          "total_tokens": 1120,
+          "cost": 0.0027252,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0027252,
+            "upstream_inference_prompt_cost": 1.02e-05,
+            "upstream_inference_completions_cost": 0.002715
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T01:03:31.26Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 810,
+      "moderation_latency": null,
+      "generation_time": 4096,
+      "tokens_prompt": 36,
+      "tokens_completion": 1080,
+      "native_tokens_prompt": 34,
+      "native_tokens_completion": 1086,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0027252,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796173411-xXAwEFbvHXYfAXyOmK2e",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796173411-U913SC8NQeYkBWSCPjss",
+      "upstream_id": "Y24Pa83HHfqXwrcP6MrW0QQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "Y24Pa83HHfqXwrcP6MrW0QQ",
+          "is_byok": false,
+          "latency": 810,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0027252,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "call_id": "174029_qwen_qwen3.8-27b_redis-stale_plain_r2_301796",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:40:29.417184+00:00",
+  "finished_at": "2026-12-01T20:41:33.765262+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:40:29.417209+00:00",
+      "latency_s": 34.97,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:40:53 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3014",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796157650-NunwjS4Q1Ajl1RnNtWzY",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=cOpiCN2NYKEAJHFc4oQX1ctRCbzg1gixlwTUd5dyW3U-1796157650.3229518-1.0.1.1-z7SAvU.9L_j1sMtmclDzlLd7if97ecSy1BbqS.1NVMFzAA6lPlU.0fTsbxWos7N86VhpppL2qvx9MWHF.ZtFHaAR0aTO4Qi6s1t.FFdbMsKqk44bu7q2NzcWRTuIBRH4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:10:53 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634e8c27dcba7a5-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796157650-NunwjS4Q1Ajl1RnNtWzY",
+        "object": "chat.completion",
+        "created": 1796157650,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Modal",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\n# Fixing stale Redis cache after DB updates\n\nThe canonical fix is the **cache-aside pattern with invalidation on write**:\n\n```python\n# READ\ndef get_user(id):\n    key = f\"user:{id}\"\n    value = redis.get(key)\n    if value is None:\n        value = db.query_user(id)\n        redis.setex(key, 300, serialize(value))  # TTL as safety net\n    return value\n\n# WRITE\ndef update_user(id, new_data):\n    db.update_user(id, new_data)\n    redis.delete(f\"user:{id}\")   # delete — don't set\n```\n\nIf you're already doing something like this and it's *still* stale, one of these is almost certainly the culprit:\n\n## 1. Key mismatch (the #1 real-world cause)\nThe read path and the invalidation path build the key slightly differently — different prefix, casing, ID format, or query params included/excluded. Log both keys and diff them. This is the most common \"we're definitely invalidating but it's stale\" bug.\n\n## 2. Updating the cache on write instead of deleting\nIf you `SET` the new value on write instead of `DEL`, two concurrent writes can interleave (A reads old, B reads, B writes, A writes) and leave the cache holding A's stale payload while the DB is correct. Always delete on write.\n\n## 3. Deleting *before* the DB write commits\nThis reintroduces staleness:\n\n```\nt1: you delete the cache key\nt2: a concurrent read misses → loads OLD value from DB\nt3: your write commits\nt4: the read SETs the OLD value into the cache  ← stale until TTL\n```\n\nDelete **after** the commit. If this race is a problem in your workload, see the safety nets below.\n\n## 4. Not invalidating all affected keys\nA single-row update often needs to invalidate more than the entity key: list pages, search results, denormalized views, aggregates. If you don't want to track every derived key, use a version scheme (`user:{id}` → check `version:{id}`) or tag-based invalidation.\n\n## 5. Something else is caching in front of Redis\n- An in-app LRU / ORM identity map / HTTP cache\n- Reads hitting a **DB replica** with replication lag, so the cache gets re-populated from the replica\n- A Redis replica (primary/replica topology) serving reads briefly\n- Wrong Redis DB index / environment (staging vs prod)\n\n## Safety nets\n\n- **TTL on everything.** Any missed invalidation self-heals. Choose it based on how much staleness is tolerable (e.g., 5–60s).\n- **Double-delete:** delete → write → delete again after ~500ms. Cheap mitigation for the race in #3.\n- **Version/ETag in the cached value:** store the row's version; on populate, check the version still matches, so stale re-population is rejected.\n- **CDC / binlog invalidation:** subscribe to the database change stream (Debezium, Canal, Postgres logical replication, etc.) and invalidate from committed changes. This is the most robust option at scale and eliminates all the app-level ordering issues.\n\n---\n\nIf you share your read/write code, your stack (language/ORM/framework), and whether you use replicas or clustering, I can likely pinpoint exactly which one is biting you.",
+              "refusal": null,
+              "reasoning": "User's question: \"I keep getting stale data from my Redis cache after updating the database. How do I fix it?\"\n\nThis is a general software engineering question with no specific code attached. The user is describing the classic cache invalidation problem. I should provide a comprehensive and practical answer about the cache invalidation strategies people use, including:\n\n1. **Cache-aside (lazy loading) pattern**: Read from cache, if miss then load from DB and set in cache. On write, delete the cache entry (don't update it).\n2. **Write-through / write-behind patterns**\n3. **TTL (time to live) expiration** as a safety net\n4. **Common pitfalls**:\n   - Race condition: a read that misses the cache can populate the cache with a stale value after the write (e.g., the read fetches the old DB value, the write happens, then the read sets the old value into the cache — the \"stale data repopulation\" race)\n   - Updating the cache on write rather than deleting (two concurrent writes can interleave and leave the cache with the old value)\n   - Deleting the cache before the DB write commits (the delete happens, then the read repopulates from the DB with stale data, then the write commits)\n   - Using the wrong cache key (key mismatch means you're not invalidating the entry you think you are)\n   - Not invalidating all related entries (e.g., lists, aggregations that include the updated row)\n   - Propagation delay in Redis Cluster / replicas\n   - Application-level caches (in-memory) sitting in front of Redis\n   - Connection / serialization issues\n\nBest practices:\n- Delete on write (invalidate), rather than updating the cache on write\n- TTL as a safety net\n- Handling the read-repopulation race: double-delete (delete before the write, then delete again after a short delay), or versioning, or leveraging DB binlog / change data capture (e.g., Debezium, Canal, Redis's own streams, or pub/sub on DB events), or writing a \"tombstone\" / version\n- Ensure cache key consistency\n- Ordering: write to DB first, then delete the cache (for cache-aside)\n- Idempotency and consistency checks\n\nThe answer should be structured, practical, and probably in Markdown format. Since the user is asking a fairly open question without code, I can present the standard fix (invalidate on write + TTL) and then cover the classic pitfalls that cause persistent staleness even after doing that.\n\nFormatting considerations: This deserves a structured response with headings or bold sections and some code examples. Medium length — comprehensive but not verbose. What I should do:\n\n1. State the standard pattern (cache-aside with invalidation on write)\n2. Common causes of persistent staleness (key mismatch, update instead of delete, delete ordering, read repopulation race, related entries)\n3. Concrete fixes, possibly a short code snippet\n4. Safety nets: TTL, versioning / double-delete\n5. Ask for more details (language/framework, topology) if needed\n\nSince I don't know the stack, keep code snippets generic (pseudo-code-ish, or pick Python/Node examples). Short code snippets help.\n\nLength: medium to long, structured with headings/bullets. Avoid being overly long. Let me draft.\n\nDraft:\n\n## Standard pattern: invalidate on write\n\n```\nRead:\n  value = cache.get(key)\n  if value is None:\n      value = db.query(id)\n      cache.set(key, value, ttl=...)\n  return value\n\nWrite:\n  db.update(id, new)\n  cache.delete(key)          # delete, not set\n```\n\nKey points:\n1. **Delete the cache entry on write. Do not update it.** If two writes interleave, updating the cache on write can leave the stale value in place (A reads, B reads, B writes, A writes — the cache ends up with A's stale payload, even though the DB is correct).\n2. **Delete *after* the DB write commits.** If you delete before the write, a concurrent read can miss, load the old value from the DB, and write it to the cache after your delete — reintroducing staleness.\n3. **Make sure the key matches exactly.** The most common \"it's still stale\" bug: the read path builds the key one way and the invalidation path builds it a slightly different way (different prefixes, serialized ID, case, query params). Log both and compare.\n4. **Invalidate *every* key affected by the write.** Not just the entity key but lists, search results, denormalized views that include the row. If you don't, consider key patterns (scan with a tag/prefix) or a versioned key scheme.\n\n## Safety net\n\n- **Set a TTL on everything** so that any missed invalidation self-heals. Pick a TTL that matches how much staleness is tolerable.\n- If the delete-after-write race matters (delete gets lost, or a read repopulates with the old value), options:\n  - **Double delete**: delete, write, then delete again ~500ms later.\n  - **Version / ETag**: store a version in the cache value. Bump the version on update. Reject stale repopulation.\n  - **CDC / binlog**: subscribe to the DB's change stream (Debezium, Canal, PostgreSQL logical replication) and invalidate based on the committed changes. Most robust at scale.\n\n## Other things to check\n\n- **App-level in-memory cache** in front of Redis (HTTP cache, ORM first-level cache, local LRU) — you may be reading the app's own cache, not Redis.\n- **Read replica lag**: if the read path hits a DB replica, the cache can be repopulated from the replica with stale data.\n- **Redis topology**: writes to a primary with reads from a replica can also serve stale reads briefly.\n- **Serialization round-trip**: an old object serialized under a different shape can deserialization silently fail and fall back to something else.\n- **Are you really invalidating the environment you're reading from?** (staging vs. production Redis DB numbers, different hash slots in cluster mode.)\n\nAnd finally: if you share the read/write code + stack, I can pinpoint it.\n\nThat's a solid structure. Keep it concise. Maybe include a short race-condition timeline to explain why ordering matters. Let me tighten it up.\n\nI think a good format is: a brief intro sentence, then a section on the correct pattern with code, then a bulleted list of \"why it's probably still stale\" with the common pitfalls in order of likelihood, then a section on safety nets, then a short offer to dig in if they share the code.\n\nI'll go with headings and bullets. Include one short code snippet. Avoid a huge amount of code.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "User's question: \"I keep getting stale data from my Redis cache after updating the database. How do I fix it?\"\n\nThis is a general software engineering question with no specific code attached. The user is describing the classic cache invalidation problem. I should provide a comprehensive and practical answer about the cache invalidation strategies people use, including:\n\n1. **Cache-aside (lazy loading) pattern**: Read from cache, if miss then load from DB and set in cache. On write, delete the cache entry (don't update it).\n2. **Write-through / write-behind patterns**\n3. **TTL (time to live) expiration** as a safety net\n4. **Common pitfalls**:\n   - Race condition: a read that misses the cache can populate the cache with a stale value after the write (e.g., the read fetches the old DB value, the write happens, then the read sets the old value into the cache — the \"stale data repopulation\" race)\n   - Updating the cache on write rather than deleting (two concurrent writes can interleave and leave the cache with the old value)\n   - Deleting the cache before the DB write commits (the delete happens, then the read repopulates from the DB with stale data, then the write commits)\n   - Using the wrong cache key (key mismatch means you're not invalidating the entry you think you are)\n   - Not invalidating all related entries (e.g., lists, aggregations that include the updated row)\n   - Propagation delay in Redis Cluster / replicas\n   - Application-level caches (in-memory) sitting in front of Redis\n   - Connection / serialization issues\n\nBest practices:\n- Delete on write (invalidate), rather than updating the cache on write\n- TTL as a safety net\n- Handling the read-repopulation race: double-delete (delete before the write, then delete again after a short delay), or versioning, or leveraging DB binlog / change data capture (e.g., Debezium, Canal, Redis's own streams, or pub/sub on DB events), or writing a \"tombstone\" / version\n- Ensure cache key consistency\n- Ordering: write to DB first, then delete the cache (for cache-aside)\n- Idempotency and consistency checks\n\nThe answer should be structured, practical, and probably in Markdown format. Since the user is asking a fairly open question without code, I can present the standard fix (invalidate on write + TTL) and then cover the classic pitfalls that cause persistent staleness even after doing that.\n\nFormatting considerations: This deserves a structured response with headings or bold sections and some code examples. Medium length — comprehensive but not verbose. What I should do:\n\n1. State the standard pattern (cache-aside with invalidation on write)\n2. Common causes of persistent staleness (key mismatch, update instead of delete, delete ordering, read repopulation race, related entries)\n3. Concrete fixes, possibly a short code snippet\n4. Safety nets: TTL, versioning / double-delete\n5. Ask for more details (language/framework, topology) if needed\n\nSince I don't know the stack, keep code snippets generic (pseudo-code-ish, or pick Python/Node examples). Short code snippets help.\n\nLength: medium to long, structured with headings/bullets. Avoid being overly long. Let me draft.\n\nDraft:\n\n## Standard pattern: invalidate on write\n\n```\nRead:\n  value = cache.get(key)\n  if value is None:\n      value = db.query(id)\n      cache.set(key, value, ttl=...)\n  return value\n\nWrite:\n  db.update(id, new)\n  cache.delete(key)          # delete, not set\n```\n\nKey points:\n1. **Delete the cache entry on write. Do not update it.** If two writes interleave, updating the cache on write can leave the stale value in place (A reads, B reads, B writes, A writes — the cache ends up with A's stale payload, even though the DB is correct).\n2. **Delete *after* the DB write commits.** If you delete before the write, a concurrent read can miss, load the old value from the DB, and write it to the cache after your delete — reintroducing staleness.\n3. **Make sure the key matches exactly.** The most common \"it's still stale\" bug: the read path builds the key one way and the invalidation path builds it a slightly different way (different prefixes, serialized ID, case, query params). Log both and compare.\n4. **Invalidate *every* key affected by the write.** Not just the entity key but lists, search results, denormalized views that include the row. If you don't, consider key patterns (scan with a tag/prefix) or a versioned key scheme.\n\n## Safety net\n\n- **Set a TTL on everything** so that any missed invalidation self-heals. Pick a TTL that matches how much staleness is tolerable.\n- If the delete-after-write race matters (delete gets lost, or a read repopulates with the old value), options:\n  - **Double delete**: delete, write, then delete again ~500ms later.\n  - **Version / ETag**: store a version in the cache value. Bump the version on update. Reject stale repopulation.\n  - **CDC / binlog**: subscribe to the DB's change stream (Debezium, Canal, PostgreSQL logical replication) and invalidate based on the committed changes. Most robust at scale.\n\n## Other things to check\n\n- **App-level in-memory cache** in front of Redis (HTTP cache, ORM first-level cache, local LRU) — you may be reading the app's own cache, not Redis.\n- **Read replica lag**: if the read path hits a DB replica, the cache can be repopulated from the replica with stale data.\n- **Redis topology**: writes to a primary with reads from a replica can also serve stale reads briefly.\n- **Serialization round-trip**: an old object serialized under a different shape can deserialization silently fail and fall back to something else.\n- **Are you really invalidating the environment you're reading from?** (staging vs. production Redis DB numbers, different hash slots in cluster mode.)\n\nAnd finally: if you share the read/write code + stack, I can pinpoint it.\n\nThat's a solid structure. Keep it concise. Maybe include a short race-condition timeline to explain why ordering matters. Let me tighten it up.\n\nI think a good format is: a brief intro sentence, then a section on the correct pattern with code, then a bulleted list of \"why it's probably still stale\" with the common pitfalls in order of likelihood, then a section on safety nets, then a short offer to dig in if they share the code.\n\nI'll go with headings and bullets. Include one short code snippet. Avoid a huge amount of code.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 2217,
+          "total_tokens": 2288,
+          "cost": 0.00510194,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00510194,
+            "upstream_inference_prompt_cost": 2.84e-06,
+            "upstream_inference_completions_cost": 0.0050991
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1610,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:40:50.325Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 935,
+      "moderation_latency": null,
+      "generation_time": 13630,
+      "tokens_prompt": 22,
+      "tokens_completion": 2380,
+      "native_tokens_prompt": 71,
+      "native_tokens_completion": 2217,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1610,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00510194,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796157650-0cXM9fSC6nGezjdTGenM",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796157650-NunwjS4Q1Ajl1RnNtWzY",
+      "upstream_id": "7ff541e9b2a243ddbf61a19afd6c75c3",
+      "provider_responses": [
+        {
+          "endpoint_id": "efcd1b24-5dbe-40ac-afdd-270a04040bc2",
+          "id": "7ff541e9b2a243ddbf61a19afd6c75c3",
+          "is_byok": false,
+          "latency": 935,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Modal",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00510194,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Modal",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

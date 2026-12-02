@@ -1,0 +1,174 @@
+{
+  "call_id": "203506_google_gemini-3.7-flash_pip-ci_plain_r3_e36c6a",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:35:06.651646+00:00",
+  "finished_at": "2026-12-01T23:36:08.866630+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:35:06.651664+00:00",
+      "latency_s": 13.51,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:35:10 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796168107-eEZJ3ITocYKwVrKU1IHt",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=gwJyfvP5R2xZEqcDgv6cVmDNi8RitEVEpHOLvaamQTg-1796168107.427555-1.0.1.1-exPIe1vCKi0viySX1SWD2x.tvYfmGBSCh8zWLCkUg55dF3aZB3SsGOPXAIbqVkCARQcv4rACwOABF0Kwg8NoZhCgoAq.km8b34BM3oxITxoE5eDtyqKYZNlhy0IAh0zV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:05:10 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635e80f6887c807-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796168107-eEZJ3ITocYKwVrKU1IHt",
+        "object": "chat.completion",
+        "created": 1796168107,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "provisioned",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "Running `pip install -r requirements.txt` producing different results on your local machine versus your CI environment is a classic \"works on my machine\" problem. \n\nHere are the most common reasons why this happens, followed by how to fix it permanently.\n\n---\n\n### 1. Unpinned Transitive Dependencies (The #1 Culprit)\nEven if you strictly pin top-level packages (e.g., `requests==2.31.0`), those packages have their own dependencies (**transitive dependencies**) which may only have minimum version constraints (e.g., `urllib3>=1.21.1`).\n\n* **Your laptop:** Might have installed dependencies months ago, getting `urllib3==1.26.18`.\n* **Your CI:** Pulls a fresh build today, resolving the newest compatible version, e.g., `urllib3==2.2.0`.\n* **Result:** Subtle breaking changes, different behaviors, or missing sub-modules.\n\n### 2. Operating System and CPU Architecture Differences\n* **Your laptop:** Likely macOS (Apple Silicon `arm64` or Intel) or Windows.\n* **Your CI:** Typically runs on Linux (`x86_64` / `amd64`), often Ubuntu.\n* **Why it matters:** \n  * Some packages publish pre-compiled binaries (wheels) for Linux but not macOS, or vice versa.\n  * If no wheel exists, `pip` tries to compile from source. If the CI runner lacks specific C/C++ libraries (like `gcc`, `libpq-dev`, `python3-dev`), the build will fail.\n\n### 3. Different Python Versions\n* If your laptop runs **Python 3.11.4** and your CI runner defaults to **Python 3.12.1**:\n  * Pip will resolve different wheel tags (e.g., `cp311` vs `cp312`).\n  * Python 3.12 dropped deprecated standard libraries (like `distutils` or `imp`) that older dependencies might still rely on.\n\n### 4. Cache vs. Fresh Install\n* **Your laptop:** Reuses cached wheels, source archives, or previously compiled builds from `~/.cache/pip`.\n* **Your CI:** Frequently starts with an empty cache (unless you explicitly set up CI caching actions). It downloads everything from scratch, exposing newer minor/patch releases of unpinned packages.\n\n### 5. Different Versions of `pip` or Build Tools\n* Old versions of `pip` (pre-20.3) used a naive dependency resolver, while newer versions use a stricter **backtracking resolver**.\n* If your local `pip` is v24.0 and CI is running an outdated v20.x provided by the OS package manager, they will resolve dependency trees differently.\n\n### 6. Contaminated Local Environment\n* If you run `pip install` on your laptop outside of a dedicated `venv` (or inside an old `venv` where you previously installed packages manually), leftover packages can satisfy dependencies or shadow imports without you realizing it.\n\n---\n\n### How to Fix It\n\n#### 1. Use a Modern Lockfile (Recommended)\n`requirements.txt` is meant for *abstract* requirements. You should use a tool that generates a deterministic **lockfile** (which locks both top-level and transitive dependencies, including hashes).\n\n* **Using `uv` (Fastest and modern standard):**\n  ```bash\n  # Compile requirements into a deterministic lock\n  uv pip compile requirements.in -o requirements.txt\n  # Install strictly according to the lockfile\n  uv pip sync requirements.txt\n  ```\n* **Using `pip-tools`:**\n  ```bash\n  pip-compile requirements.in  # Generates requirements.txt with all sub-dependencies locked\n  pip-sync requirements.txt\n  ```\n* **Using Poetry or Pipenv:** These tools handle lockfiles (`poetry.lock`, `Pipfile.lock`) automatically.\n\n#### 2. Explicitly Pin the Python Version in CI\nEnsure your CI environment specifies the exact Python version you use locally. \n* **Example (GitHub Actions):**\n  ```yaml\n  - uses: actions/setup-python@v5\n    with:\n      python-version: '3.11.8'  # Match your local version\n      cache: 'pip'\n  ```\n\n#### 3. Upgrade `pip` in CI Before Installing\nEnsure `pip`, `setuptools`, and `wheel` are identical:\n```bash\npython -m pip install --upgrade pip setuptools wheel\npip install -r requirements.txt\n```",
+              "refusal": null,
+              "reasoning": "**Refining Dependency Resolution**\n\nI'm currently focusing on pinpointing the exact divergence in dependency resolution between my local environment and the CI runner. My current hypothesis centers on subtle differences in `pip` versions or underlying system libraries, which could be leading to unexpected package installations or version conflicts.\n\n**Investigating Resolution Discrepancies**\n\nI'm currently examining how Python and OS variations, alongside pinning strategies in my requirements, might be causing `pip` to resolve dependencies differently. The build tools and caching mechanisms also appear to be contributing factors to this puzzle.\n\n**Analyzing Environment Divergence**\n\nI'm currently investigating how differences in base images, particularly whether they're clean containers or have pre-installed packages, could be impacting dependency resolution. The distinction between local and CI index mirrors is also a key area of focus.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Refining Dependency Resolution**\n\nI'm currently focusing on pinpointing the exact divergence in dependency resolution between my local environment and the CI runner. My current hypothesis centers on subtle differences in `pip` versions or underlying system libraries, which could be leading to unexpected package installations or version conflicts.\n\n**Investigating Resolution Discrepancies**\n\nI'm currently examining how Python and OS variations, alongside pinning strategies in my requirements, might be causing `pip` to resolve dependencies differently. The build tools and caching mechanisms also appear to be contributing factors to this puzzle.\n\n**Analyzing Environment Divergence**\n\nI'm currently investigating how differences in base images, particularly whether they're clean containers or have pre-installed packages, could be impacting dependency resolution. The distinction between local and CI index mirrors is also a key area of focus.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 23,
+          "completion_tokens": 1847,
+          "total_tokens": 1870,
+          "cost": 0.0069435,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0069435,
+            "upstream_inference_prompt_cost": 1.725e-05,
+            "upstream_inference_completions_cost": 0.00692625
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 842,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:35:07.43Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2098,
+      "moderation_latency": null,
+      "generation_time": 12243,
+      "tokens_prompt": 24,
+      "tokens_completion": 1229,
+      "native_tokens_prompt": 23,
+      "native_tokens_completion": 1847,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 842,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "provisioned",
+      "usage": 0.0069435,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796168107-lKnOiB1NhbLwwj1OuBBf",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796168107-eEZJ3ITocYKwVrKU1IHt",
+      "upstream_id": "q1kPa_esKLGCn_APocHwoAE",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "q1kPa_esKLGCn_APocHwoAE",
+          "is_byok": false,
+          "latency": 2098,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0069435,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

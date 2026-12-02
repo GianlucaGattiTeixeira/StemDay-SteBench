@@ -1,0 +1,165 @@
+{
+  "call_id": "170546_deepseek_deepseek-v4-flash_redis-stale_ste100_r2_1dd64c",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:05:46.079975+00:00",
+  "finished_at": "2026-12-01T20:06:49.603810+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:05:46.080001+00:00",
+      "latency_s": 19.39,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:06:04 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155560-SnfPlEQY27e0HhI1wuuB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=IK6ITT.fNcEdA7oH6X0kIwL3Ro9Or06BOLi_sa5dqxM-1796155560.9888275-1.0.1.1-2oz_aMYZedvL6AyzYDI8isBedX_LQt8_w6ZvF5Wiih8obQSdVXvZpDjVggNqWWvo.rId9akpE6l7lRz_vfDss2xhGMp.zwuC1DO4N339.Sg6ZjBqOwq3Sgn5N4SmjpbM; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:36:03 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634b5c02b6f52c9-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155560-SnfPlEQY27e0HhI1wuuB",
+        "object": "chat.completion",
+        "created": 1796155560,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "priority",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Your Redis cache serves old data after you update the database. To fix this problem, complete these steps:\n\n1. Delete the old cache keys:\n   Use the DEL command to remove the cached data that matches your database key.\n   Example: DEL user:1234\n\n2. Set a time-to-live (TTL) for each cache entry:\n   When you create a cache entry, use the EXPIRE command to set a time limit.\n   Example: EXPIRE user:1234 3600 (this removes the entry after 1 hour)\n\n3. Delete or update the cache during database write operations:\n   In your application code, after you update the database, immediately delete or refresh the related cache keys.\n\n4. Use cache-aside pattern:\n   Your application must:\n   - Check the cache first.\n   - If the cache has no data, read the database.\n   - Write the database result back to the cache.\n   - Set a TTL for the new cache entry.\n\n5. Clear all cache if you cannot find the exact keys:\n   Use the FLUSHDB command to delete all keys in the current database.\n   WARNING: This deletes all cached data.\n\nIf you followed these steps and the problem continues, check for these causes:\n- You changed the database but used a different cache key.\n- Another process or application writes old data to the cache.\n- The cache entry has a very long TTL or no TTL.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 34,
+          "completion_tokens": 298,
+          "total_tokens": 332,
+          "cost": 8.505e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 8.505e-05,
+            "upstream_inference_prompt_cost": 4.59e-06,
+            "upstream_inference_completions_cost": 8.046e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:06:00.992Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1127,
+      "moderation_latency": null,
+      "generation_time": 4076,
+      "tokens_prompt": 37,
+      "tokens_completion": 324,
+      "native_tokens_prompt": 34,
+      "native_tokens_completion": 298,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "priority",
+      "usage": 8.505e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155560-2N9Sc5ktzCQIQL1P5jnK",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155560-SnfPlEQY27e0HhI1wuuB",
+      "upstream_id": "chatcmpl-RG5Tjp2kKXsxA6NsiuGVlHj1",
+      "provider_responses": [
+        {
+          "endpoint_id": "6f98ee37-bfe4-4953-94f5-4601905adabc",
+          "id": "chatcmpl-RG5Tjp2kKXsxA6NsiuGVlHj1",
+          "is_byok": false,
+          "latency": 1127,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "DeepInfra",
+          "routed_service_tier": "priority",
+          "status": 200
+        }
+      ],
+      "total_cost": 8.505e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

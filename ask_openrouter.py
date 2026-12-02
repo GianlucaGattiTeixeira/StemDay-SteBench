@@ -192,13 +192,20 @@ def list_free_models():
 
 # ---------- storage ----------
 
-def load_questions(path):
+def load_questions(path, only=None):
+    if not os.path.exists(path):
+        sys.exit(f"Questions file not found: {path}")
     with open(path, encoding="utf-8") as f:
         questions = json.load(f)
     ids = [q["id"] for q in questions]
     dupes = {i for i in ids if ids.count(i) > 1}
     if dupes:
         sys.exit(f"Duplicate question ids in {path}: {sorted(dupes)}")
+    if only:
+        unknown = [i for i in only if i not in ids]
+        if unknown:
+            sys.exit(f"Unknown question id(s) for --only: {', '.join(unknown)}. Available: {', '.join(ids)}")
+        questions = [q for q in questions if q["id"] in only]
     return questions
 
 
@@ -232,6 +239,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--models", nargs="+", help="OpenRouter model ids, e.g. some/model or some/model:free")
     ap.add_argument("--questions", default=os.path.join(BASE_DIR, "questions.json"))
+    ap.add_argument("--only", nargs="+", metavar="ID",
+                    help="ask only these question ids from the questions file, e.g. --only force-push")
     ap.add_argument("--data-dir", default=os.path.join(BASE_DIR, "data"))
     ap.add_argument("--runs", type=int, default=3, help="samples per model/question/variant (default 3)")
     ap.add_argument("--max-tokens", type=int, default=8000,
@@ -262,7 +271,7 @@ def main():
     if not api_key:
         sys.exit('Set OPENROUTER_API_KEY first (PowerShell: $env:OPENROUTER_API_KEY = "sk-or-...")')
 
-    questions = load_questions(args.questions)
+    questions = load_questions(args.questions, args.only)
     done = load_done(args.data_dir)
     todo = [(run, model, q, variant)
             for run in range(1, args.runs + 1)  # run outermost: a partial run still has balanced data

@@ -1,0 +1,179 @@
+{
+  "call_id": "172329_openai_gpt-6-luna_configureawait_ste100_r2_106de7",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:23:29.878966+00:00",
+  "finished_at": "2026-12-01T20:23:51.780880+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:23:29.878990+00:00",
+      "latency_s": 10.92,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:23:35 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156612-UOCAVSRHSWibTFDnJ58F",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=gb8fNGwjAweuCY23Cj1o7yOYV_47x4vSAuUryWzvG8I-1796156612.7784026-1.0.1.1-rL1UyWI3n1C4eJRaOfcZ5YzL9chReCeGZePKEheLYCB5iGZaEfOUJghIZmaO.OJ.KkoX8Zl56Dkzqu1DjKXUdikg2nT5f1Eb2Ih1v5X.HPjinovMgzZSzSBVFMmZetKM; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:53:35 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634cf6dd93a680d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156612-UOCAVSRHSWibTFDnJ58F",
+        "object": "chat.completion",
+        "created": 1796156612,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "`ConfigureAwait(false)` tells `await` not to return to the context that started the operation. The continuation is the code that runs after `await`.\n\nUse it when you write library code that does not need the caller’s context. This can help the library work in different app types. It can also avoid deadlocks in older apps that use a synchronization context, such as UI apps and classic ASP.NET apps.\n\nDo not use it when the code after `await` must run on a specific context. For example, UI code often needs to return to the UI thread.\n\nIn ASP.NET Core on .NET 8, it usually does not matter for app code. ASP.NET Core does not set a synchronization context for each request. So `ConfigureAwait(false)` usually does not change where the continuation runs or prevent a deadlock.\n\n`ConfigureAwait(false)` does **not** force the continuation onto a background thread. It also does not stop `AsyncLocal` values from flowing.\n\n**Rule of thumb:** Use it in libraries that do not need the caller’s context. In most ASP.NET Core app code, you can omit it.",
+              "refusal": null,
+              "reasoning": "**Explaining ConfigureAwait**\n\nI need to provide a clear answer about using ConfigureAwait(false) in code. It helps avoid capturing the SynchronizationContext, which can reduce deadlocks in UI and classic ASP.NET applications. While it's not as relevant for .NET Core (where SynchronizationContext isn't present), it still affects library code. We need to use simple, direct language with short sentences, steering clear of idioms or complex terminology to ensure understanding. Avoiding blanket use of ConfigureAwait(false) is wise as it has specific contexts where it matters.**Clarifying ConfigureAwait(false)**\n\nI need to make clear what `ConfigureAwait(false)` actually does. It controls whether the continuation uses the captured `SynchronizationContext` or a non-default `TaskScheduler`. It's not about running on a background thread; rather, it prevents marshaling back to the original context, allowing continuations to run inline. For .NET 8 in an ASP.NET Core app, using `ConfigureAwait(false)` offers no deadlock prevention benefits since there's no SynchronizationContext. However, it can be useful in library code to avoid capturing unnecessary context. Generally, while most app code may not need it, libraries should be cautious about context capture.**Making Answer Accessible**\n\nI want to keep my answer accessible, using strict STE guidelines. I think I'll organize it using bullet points and short, concise sentences. First, I'll define the context: a \"synchronization context\" controls where an await continuation runs. The await continuation refers to the code that runs after an await statement. Including some examples would be helpful for clarity. Let’s see how I can formulate this in a way that’s easy to understand.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Explaining ConfigureAwait**\n\nI need to provide a clear answer about using ConfigureAwait(false) in code. It helps avoid capturing the SynchronizationContext, which can reduce deadlocks in UI and classic ASP.NET applications. While it's not as relevant for .NET Core (where SynchronizationContext isn't present), it still affects library code. We need to use simple, direct language with short sentences, steering clear of idioms or complex terminology to ensure understanding. Avoiding blanket use of ConfigureAwait(false) is wise as it has specific contexts where it matters.**Clarifying ConfigureAwait(false)**\n\nI need to make clear what `ConfigureAwait(false)` actually does. It controls whether the continuation uses the captured `SynchronizationContext` or a non-default `TaskScheduler`. It's not about running on a background thread; rather, it prevents marshaling back to the original context, allowing continuations to run inline. For .NET 8 in an ASP.NET Core app, using `ConfigureAwait(false)` offers no deadlock prevention benefits since there's no SynchronizationContext. However, it can be useful in library code to avoid capturing unnecessary context. Generally, while most app code may not need it, libraries should be cautious about context capture.**Making Answer Accessible**\n\nI want to keep my answer accessible, using strict STE guidelines. I think I'll organize it using bullet points and short, concise sentences. First, I'll define the context: a \"synchronization context\" controls where an await continuation runs. The await continuation refers to the code that runs after an await statement. Including some examples would be helpful for clarity. Let’s see how I can formulate this in a way that’s easy to understand.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDyzMc4-VHMYMnwS7J4LflkbPeScVZTFoykbDH8TqcBWiliT804Lwp9EEqxEoboV3t8YDYGJ9mcCKfqrm16GRc25D4qdSteZ_8AWb5H4Ewfwcw2jUvHzVAWbih3AdEgUQ8TRCzlon1BHwnd9Fc9BGEUPy5zbF_K1lEgv7Y56WbXszIFUDdFapFsoO8drVR2JkmCOUBRXsjvQZmvAfzTqaADfPUwaKqip21ri1KS_hGSHPe1I_L1tfcQClNVWveuH2vqAaz6HuA7SCGS-hjyUHWYD4lqHjEQ9H3tOZMy9XnwUQMP2qylCaGeyjV7tja0UDUbkFpoVXAkwR9xredyY55IkrAI6ZW1RWfMXdEgt7DiJDFHJi9hu31kpDlaf-MQTnWACm1vDyAHXSJ4i96A0rXaiJy139lzoC2vqGK6kccuGrYwSIFDTf97wIitRNmP9VuvzXjBZfoVgI5Wzsbmsvm1JPeiFP0NtCoOnZtF6vFeNoQXrT5-M3WAkgxWdMSR3cJwtWtQ7HdXah4Z77QeurWA4NFZju4F9subzFTOTZsVvvuOnphyAPcUu1cTz_WdhOnsyGchfJGKeyQZTJrTEgqZ1XOUvQ67aaPDQy-azWqa-NAjL8EaJZ_qgCEbfQ5WJIOi7MRRaoMC2Z1nZmFNhbWgCr70uRYeN7lkRukvBMR72hmREaMZaZKxAtwuUpXdEj4nmXTRqJwMMSU9yiKFcTdq7wMq0Jhc1eeuTYKSb8p9ARxPU9VoHPFdGznGnfEEXMNr7ZTpt9OpZ6Wf9OxzTOtcN2UCUeRCvnHYV-USV-qshkvJlxivG9OMpGSpH0yGbYsdSUpptyEBLAl8vYpiYrnEAC_RmkUKNv_b-Ix6F5yYTgWo928iljp5pXX2xFOdamhi3i4xcqVTQENW3vndKWX9wy5TNilu1RA8NBNLCo3uc6QbY37JRlTKYWOoSdAUERflaQCuv9Y3J0cTeRix-Gmp755mv0HDR7-jTHm_VlflEWhYliE8sIkBIX1lBZ_ScDoKdv4ARJoaSbeTD1gHieZQRT0XV3kWU0peojQy9pWuLy-FqYAkT6PEmG2rD77bOoHp-f9sg0Pcf5eTXLhqLZSxBxZb8N1J3d0wD38OOf09H1e3QZfDNIfOM711Sgv705sFozpSRBRIybqUV6Ns54-oUNcjs-Ns6U18iEkrN8xpcH19lV4zGfKK9acLXm2rGhXaKPzBeKZx5qdUvo0ptZRwuSWKoFxuj9elHwquRi69ngjetvYv8KvUfRbXGhf7lSCd61DRHZzDr89OO0R6ciZv2lD9U9K2tC6wt4FmRtqZXMHrOp4WqmqGnkVf0a-VSWkl-qq0p8vMppuzyRFF7v7WCJfDMidDKwzZvwvB4UcZANlS_otaDPkII81AijaUiCUIYfr8ekVH1FPMNB1kitMtCic6isgAv5Cc5JJPzCQGY_-k9vosP5OZE2uMVTKtfFLQDf1jICnA6V2uCpDz75MmceEc3ztHDyk-lfkNK0elhj62f5ghF1hlOyniadCjp9Qfiin7sxq6movTwU6WRlNfY93LddqNEa_KiFOIfRV7LziWak8Rh-a9jyQWFe9Rptw3_nkQLKaa_uRmXbmBsO0rx2oSXArwMg-J9Ett0EqGM7oQJs3gJS74uaxeAB9zXK4jX3YHLAtayZAvQkcPhbE-lrewjt_9TGS1QE-0kjQExhepSIljJzQDXzoUZDtcHhA6b7zdSp9lP1JfjyAcYPjsn_sOzjyd0qde3iG5LDNb7KKWdwVO6RZysuikxkL8mz5Q4ptdE6gFgTwsZbiLENzT3RQohVCmCQDGKrxheRUSQTsyI_9_Y2eoOEuWz3W0BtVbLS5Z3a__xpsxiNQDjdU4fOvTfQPKrKRctt29Vpi5gOun1bn4XW0bmokVvjVxl4VVRvt55u_lMexWzujWPq7zhLtnXWVnv1EF6PThvx1XMg9MqZ2bE4-QCB7H4TWRKhVMmA2bJ6W_uKhiX_XeKFsVgJ9HYM6z31un_DCtMOt_Dk4_yZgiWRfiu6v7MJK3r07vAviXv8KLPjTiZHYOFVZa60S1auNhPDZ31lJ3vqyvFGFVf8KWPGSoVFm1FNznDKa_h6e3KKIzUEtyiTLUQefkjSETq8tIA6f4UQaivQE6hCzNWd4ae9K71KGllnjyUjsJFRsoTCVQ1gddcjdb8FwDt3EjlvJ2Lp9_CQqKZ6uBVum0U2_5Qoyfo_ySFtgQJxwEkdb9AssGZ1jRngn8b3aADQEzov9W8PxNOANLh5GFbsASzBbs6xK96jw_iC63xTaAEXIpCKqdSf2bvGz6RgxEuOxU5E9Qp0omOgrHqglN5HNHjubbOE6bQpYthpWAqCi1EqZ_YkXO7wxU-JEV-o88dZxypLsZ5q1LHdkJ4JqmUCWvmryUobyOyxax0ft2hvhUSKL2tOSo_nDO33Z6CE_3MM3SZBj_j3WFWof-jRxogVZeyseU_Dc17jF35Q7BXUlX2Nwqix28Bv0E-xH61OuXcCpTJrB_OBHyWwohSYvUVZcSKtsYU70kItKxD5j6OXtaumZbwzFK0MXuBgtg5ChMVs38i8HePJ2PZgNYXbwhz1gRbs1i44r-ZitR-G-f15c3KwUgCd3g1g0OXJzLH4LbiwncM-zCRBYfkFPNPpBTc-dcHVcw49JBBQ4z9E26ensUHS9zN53nc2yO5JP-7CubeA_YBXc5mOtEi-zxUYGa9jPU3TucuXeFfaWmzQdmG2vsqiGra4aBx1AEf35oeNIcWgxf-ypYBOJO55U3oxcaQi8U8YuQbm1et44v0b1FR585x-7unX6ggNB2CkauaAyXmeE6hQ7gckZD20ZQBootJ4Bz9qojjLwYghPrwbGC9wqiD9--F4xS6YxdB9mv0-5aXi7uWZk_KE9o-A5B0scsLoT0t8Mqf1MnIAcZ1o1mtqWGNm99m4mGJH-5XU_3_H0L5ZfHqvk7_DGMDAKzCSWjwZPLR-Ii4Gn_iBf1NLLF_WCenoKueO0SbZpBrBcL2r1VIdqv-Hy7X1y6hOmwkuHECKUstZpZDsgW22ujghIGQIbn-bFUK_zfbb9WFmLwoPXb_hLbdBhzpDEMmgPcBnYTI45CVsJZp74nJvJYlJHRQupCZzgwWHROGwp6vArOm5tS48N1P3SCJjzMICP2_0xaAg_MFGa4p2PGTQ-C3piFgxgmuvmVl-uF_IxmHo_oKY9nc0J_rkQ4NpmsMJOMXlyaQxqEjX1s-QFZIu6tal5ZU5xcvG_Zgvrj5mv8AsY0k09lSuTPvNHgou9hPDicD3L8GVt9UrmizHgHyQXFLlZ2zZCfHkM85CKekqMsjFoLg2UMFEB9X85qEO42eP-m-6yScyi7EyBr8sCitkCWbGDxPg1VY92jGZZkt26cGEq93DNLratdNLIDwjSuquTmhXKraRbhzaRF0-rovvi0PgFFPZ7OztmYTcFx5cxBdacc36dKpB-X88vgYZp3z_mw1E8n0t20g51C6rAT2llHSjvEfXckUkDdHSOVjE9UFcqkUOlQPmFRjJ7iaXQ9H3CQ-AXgIhm7UyOUltbMBS6gFQNCJPKoLNXSEAon8nJH2thudRLK-pEtsY1Ly-aDCm8ka0-z3r5yGbxMjOG6b7RaE8r494uHblkyVFCNtEDX7lJBtpGX9lvpKLwjvAt7EW7fABz8sSzSr01caZfhu0rKgU8f0rpWXSmIzX-LZVI0h4sz7LQmR_qUagzs-j4-XK3L0R4emx7BqPX_m0zt_9MIlwLeGVcchHBOXvxUtc53y5sR2hq1zjioWVbSFqceS-eWiv0DbrpGds6AtqOW72iDUxtTupoXR8BietojdK6o1G1cOiA7g8xs9OCaT5oMKrRmzQEgMWoLXndX1qUp1oma9NT99NfPqnfeQAlOzCxpY5886H6gFcGB6BN3dupr9W-FBTE-SkQhCdcKatNPbkZKJWsb01J3fUiHblulAsZdMJJ1YZNpzZuHM0ijLNls8W21UkoICIm1UDj8z61yM9PX5v3Zc9XMVS2mJpiYjxa0SPXV1Gf-Q7ps6Hjt1YBF3RN51yaDefYGdOh1r6X_MC6wyjHjqaHEH0tYcy_8uKKM9MCn2JouWSRmDUjWm66bdtM83X49sPJkbU7QppiS8eqtMGbqtxzxvZ2KBnJqpoxCrMk6zVCWq_D7Uaa_QXZZX2nRUTpywESEcggM-GND4SKLdKYE7567rgEDMlIjEfN2fJQsoHlEOgZJF43Y6CAk8s8JyfQiept45avEry43qfge_xY3rMp0py_eAxMmzPVVn7-z4Iy63EaSXmbP4Jbjw5rT30g6ZYoqanGlLwT9HLhqoxqnmf6nT9oLiDCYOItmNokg7XjMpd3v7woauY5S1iYX4AwDB39a8c1naPHludwu_95RHXAkcBep_tg7lim1elDg4hrftGBmwa9Rt3-S_W-6gavMyT2pvFQiy0lo9mSfSU6REn1oVqBvP61Pww1kj87QYW8SbaEhAsTqMPF9UX_jNng_m0K1wC2We9GAbuqood09-vyV4mqKueenHBPDkLgLfJe0Gm3Fko03gCZ6k2IZRSdRwYo_l9tECSI1IfbGJxZ4lZgfsqtwp0Qdjq8He1R4BjUtb1kctxpQ54UAjwtMxRTtbjj9oYn7pg-xcCyAjhPTcUqWtP0hSkxZfSq9_QndltuO-fCWpNyMGjdAJueJebSQ-t6yu_FQZT_QHbPubF-Od7iqOlxBh590ZiKBTHrzPVCpHBgCOz3kVbVLSWznEaelEqp2NM8iJpDukF2XmxKc9oHAi3jOGLfASajmiNqjnPYV5kVBN90WcBh5QcCIkQPKxN5s5Iy7vuQL9G4ATsKaW0iVhNBnLuQhowrk8bVyuRBZcZIFrFfUBNw0ofewoNWV0uUznUBaQMR6D5ejPPbdUfEdRCtN5_ieCzcWSnZFejR0L69Mz8fsykEyRPQ1cCatOdO2tnxP5StfN870fyi3l8De8r_P4j-56BI1n9q08ww7A4QD-1vCFnOTsdv_F6EubcArxF4_IE5yZNho1Bi_S2rvm4XQLBXc9_nkGh1y7cm-FabnIkWK6Ero5wKavj7b-3oQ7C6BKyGx4WAFFxdVy4vntyY3YQgbCNRLGYL4UEjFAeHvJ1ZZHwEys6zzMbqtvmSHMN4tkIRE67OZSJpscCg5iRtm_DNnU6zDZaT-2DK6nPXNLx1Br4QnyzIZCMlovI05HUz0ksbMyE7BMU05wnwqO3BHYZb8PlB0XVyFM-_FcO5rNrC0s4eDnZ793ewMZfPjnrXVY0VIuWsOBRrfb5ylJpAnvQRXBgmhiZEH41dig73_JTClxyeFcsXh4orXkotBhj9pcxrijKd06h99t4Lklm3mLSYbAvjRwiJrIl85hL0khT4IhaGsbhDV4WCWYzp2W-jytKc-7FC-u4IUtnp1ccdb_NResSlLYPFEQ6XS5IRh959B4zDZe1xUfQnAVFx2eNlUKib0nNog06h0j5z6xnrCIGD3xxOrUQ_2y71E8Rv0fTIX5ZYxDf9eg9SRFEHMCFaX0zlqi3ldmnGhXGlf9SIMl9XFlgmJv7RP9o1NRrykcH1Z85vc6-y0oKka2WG4tsXndGJHW_t9hOdc7huGUlQa__FgGA_1dtumIUB0PBtnhsBaPatIQj2yKi3rp0gxi1qgL2mig4UEVVH7T6Q3lJdqj5q3brnF6p8sroDEIY1PLsDBLuQ5H3HZqLMJr0qOs80x3FaSSC10ITjarV70pk8Y3NI2G51Dyd5ZyztnM94awTvQLo4UYTJXryMfBAMkNFowUUsfrv7QAIF27tPrK7oS79MS3TimIM_UQQ2zjFhwcBfZ5eeuXdpcWwEXyhG1b0zyuvU3d7cqNtjWc9gy8MC-tQziViqIydYqqfMicJKpReHf6JH6y-zjKbDG9q46JgjzcANZ4XZknMZqpFIRVuejNWqu6yk-teZ1x7U3jizehLOx3a0-k7KX4rf2c6vdGHkLFAD2YENMubUK5Eoy5fzRXv5St59y2EiUk1fyneyIoxMfmGP26vq25HFEGd17ikVyDNK2BDT-KZpkaDd3UOmwmiq-oNlxehYbKAx3uQRojJITUNR6mXB0ft9U-DA1BmICuD6Q0G3y8T2lam26QrnGJ9JmcX8p2hbPEuz3x8oLbVAhs5SvkOEOKLizY8Qj1gdfUzwniNiqzFyD9fitg-A6-sDyRaOvGL7HEjG8-3VECm9x7xfEk76mVFH7-P-GVW5-ffcueM0PTAsbYu-PJRrWaIxSEBJE_IwLwn4nl5EI0g7CxLblO0bgtJ3k7LLtu3Iqe9QQQmfP2V5pQG3o9O_l1AxnAkp7qJZN6FXPcy5SlF3fBoXfc_ZZjLJd--qPmmn-u0VoMuj31c-a2hgBQqp4-kKuEUH-IMkWBRcV6XAEs7lgBB8baIlVBI9WvuI-xQVlFm6VjEnOFk84fvqzHySqQKNHXxlLmV_4u3gufbYVuhO_gPf2LlIa8FRfORUMHfojX1nIic8xVGrMfqIaod3C0CEU2Zy0tQSakT7KUfXny_3BeNDCsZX0zLn_NjWOwnGjU1CpE9-t_zaq9qn0B-t2-WS9BsTBVxJ_4RX8C2xe9QC-f9TX67e28G0TWfPU4dHQKEPO4pj0Yepl3w6y0_mfyNS0NMp4B9DqFElCdxoq2a5vOw89e4AEJCFBm-cytUT5vLakwShaRTVFbvYzkOSD1d-MMoWMr6797Xa6FmE_kQZaAnzo5RNogH569onyV5sWP6Fei6TJSqwJDfXJFgrQ-x2nf7yGgT-cqlL4R43HPmz1vamRle_0NeMRX5OLyHle8NFeL6FWsEMWgyEt3gqtl5d_BD2ljEn3TREzZ1_OehLduurTAzf2vSubvzPsqOa_r-HyEkddc12BjErKzs9NiVLuP959dDFTeRU7k6-V5OSvc7xcpPPERZYsPUR-MZ8839nNH6WLjcVXzi13WHTfkQR3YCbsrf_mjsJYcQ90ygq1JMcfQRLmxOPzCiKzG0B8PNwGd6WVzKfPLDz8JR9t2ywEqB_T2DMmcj2pP6bMAl82xLkcgFOQFpfSlBSC6VpIcx5Oj_OiQKIvIobDrypjAy6RO8UCktdq4lIfr-K235kBGZCOwgmYU0eQmiQZ7zHMelRoYxEhPFK2vGrnV75EUFWJxpZdBbRmxYPvhLSlyPCkmAVUuaYedQFFcdoWodzXclMHRUNegEsnmCNmJaNi1Ui9QBTPruzA0bGD4RIWcLH8ElYkjySC5ftZoOr6kn0_2woLCabvI-qs6jDmueUH1BEwy3ShiqY0omXoSSXWTjsCTXixc-6GLgpTDZ-Lb6BwPilMFhai1lFz2rNfkCwDUxL719M0jIqQZm94PDPZqIV5XBo2k-ofRxbu7GrSa84xI_07oIGhyQj0AG4kSireYW8RqxUichEy_mTP_SMDFdc31pVRgitTyvG-2-zX_kGDCPKMwIK07ntydUBuRMtbsuh6O-mzPUwESWtxTXovhUKOhizb990_b2VOD95GeeLRLpNZMpTCqY6votxaoudWhJ6ywV_Hdve48TNiWfQ5YBcYlDul6PSoBTOJzO9Ou93XCSvVfdfU9hv4gXb13B4KanBw2v0yXq1Hw3doBNa6UUuj0GoYe5NXnfaN0gAfN5a2WBlE0DwPfIljB7gNBAsH9Bp6hNC6ajuPUmH6Gvm0ndPAnvKqEZfTrYuc2KZciZkoztG7wiBoh5jen4lxTq5NrYEvsd2Hd9l8twkMf_nNbxL7Jq119QJq68RnkPlgLflwomMc1PAmCV4lz2dvxaqhwo11U6jbRnNMyF6yRB9F2NuEHaSJoFF5_rbsC3cbi6B7y-uUe5YY7MTiFWgfXL4KbkQUMWetl0_KAWDuGtbiM7d_JiYmiP1DMCCCEimAoEKK0xVQhG6n89YsfEAuQhpQAIXlR-9izLt06iCdMZBsVd2JV3_Rdh0o9_EJ8Frk1RGJHsXAoRJSWa8gZ5DqslTlhoOGVqQyjawJ1UB2nr7anbLcKcGe4_5L2cAxtukB1nVUhPt3ZwF8rmvaVUHwucTmFrIBk2TkhW4szbKBQHkoQIrfbj0m60I5ubXnxWzV6nSRYgoDXeweD76rG30eZuGLULiZIk4nrA8j5ksxWkK9JGq0_goKf6boqyAuf-_pQBsGBgkVIRpJ4uWrxrhLMFxa6-6Mz1nI5f25o_CGKQfUjGik6eaqBuxSHzIfT01EZWkB3XmngQCqQe-Bv_5S0PD7VzEnSmGhLCn2fPK662SpteiNM-0wTUSOA3s7OoKZGVvqnhqPG72iGybGRp9NIBzYCvr1B_9XELxB51oYpSTRp4L6wz1_ZzND9NFlYi2M9zY3I_auCZiOKQ-MTWwYoPgzFb1Tnw-SfKJYIajhKKD7zyCL7TBwfP67BWpmFDUuYjP_riMl1npVpGCAYnPD3A8uDaIpaEXHzR_KdEB6XhPHsOfo9lj_rwgW7psubeB71d0iUZcBw4zV4w6bNl27-obnJLIrlSn5f13wBKkYASXHPwzLjqSByVrT62nKANzi2IETh662h-1X1hWueAL7SZ14wR1sM4hEkXh4kUo_3wlqRMJP3IXtD5NsaDUJAcvBTk4cET8aUvedLLLOimDeDChOLG-LuYlhYzOtTZxDI4fcvRbEnFlkTdal39Cm6FMv0ZnGKwvsh88ov3k8Bd39FaX-eemjtj4FDIkbgZ-iU6vOkdrwRbz88iNtCfah6E2Lswebl3zxk2jlckSQL044leRKWsaFspAetzbSWxpSPKfvTcTCPffURXL0f33qtIfpIUEL_9YvJ3Ah-wSgeso0nGBfcucFofaYjBJhlsVG_zKzfEtc82LBMdTRYZooD1BMr51Lamwll8hdxLaiF7BAZs0fpHW4XTz570QmoxKIAqXbgq6ffwSB30nwthJ_xKLCg=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0703686d76808e20016b0f2cc562f887d1ba4dfbb5dc67a185",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 51,
+          "completion_tokens": 687,
+          "total_tokens": 738,
+          "cost": 0.0003486,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0003486,
+            "upstream_inference_prompt_cost": 5.1e-06,
+            "upstream_inference_completions_cost": 0.0003435
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 453,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:23:32.781Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 3347,
+      "moderation_latency": null,
+      "generation_time": 7576,
+      "tokens_prompt": 42,
+      "tokens_completion": 705,
+      "native_tokens_prompt": 51,
+      "native_tokens_completion": 687,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 453,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.0003486,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796156612-kYKeypnGbtZUuXnE6n4H",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796156612-UOCAVSRHSWibTFDnJ58F",
+      "upstream_id": "resp_0703686d76808e20016b0f2cc521f887d1867655a778ebbe0a",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_0703686d76808e20016b0f2cc521f887d1867655a778ebbe0a",
+          "is_byok": false,
+          "latency": 363,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0003486,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

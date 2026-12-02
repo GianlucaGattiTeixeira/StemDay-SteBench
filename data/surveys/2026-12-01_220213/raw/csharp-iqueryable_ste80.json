@@ -1,0 +1,159 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+      },
+      {
+        "role": "user",
+        "content": "In C# with Entity Framework Core, what is the difference between `IEnumerable<T>` and `IQueryable<T>`, and when does it matter for performance?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T01:03:53.006411+00:00",
+      "latency_s": 3.81,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 01:03:56 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2727",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796173433-WIcdMx5lnhdD6HhGpYMU",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;8eb3352c-a8b1-4b14-80fc-c25563801883",
+        "set-cookie": "__cf_bm=YW7uBEmPgXGK6cZEJw4xxtH.tjPCjWa2tSW7ktZpi_U-1796173433.6848238-1.0.1.1-l2MWsrSKnGi1zwpobU2Q8lnuNQWB4WNV_6NJ81kF4hsKwUM0ue6IRLFiFJzUdTa_d03tVh.7eaA.h9bpUS7QBlLA5Y4FOSClqtImsT_XgTTQMRfMQlJU6WkGPJlkw0yB; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 01:33:56 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6366a188e69342e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796173433-WIcdMx5lnhdD6HhGpYMU",
+        "object": "chat.completion",
+        "created": 1796173433,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "`IEnumerable<T>` and `IQueryable<T>` are interfaces for collections in C#. \nYou must know the difference to write performant code with Entity Framework Core.\n\n`IEnumerable<T>` works with in-memory collections. \nWhen you use `IEnumerable<T>`, Entity Framework Core executes the query on the database first. \nThen, the database loads all rows into the application memory. \nAny further filtering happens in the application memory. \n\n`IQueryable<T>` works with remote data sources. \nWhen you use `IQueryable<T>`, Entity Framework Core builds an expression tree. \nThe LINQ methods translate to SQL commands. \nThe database applies the filters and returns only the required rows. \n\nPerformance matters significantly when you process large datasets. \n\nIf you use `IEnumerable<T>` on a large database table, the application transfers too much data over the network. \nThis causes high memory usage and slow response times. \n\nIf you use `IQueryable<T>`, the database performs the filtering and aggregation. \nThe application transfers only the necessary data. \n\nUse `IQueryable<T>` when you build queries that translate to SQL. \nUse `IEnumerable<T>` only after you load the data into memory, or when you work with local collections. \n\nBe careful when you mix them. \nIf you call `AsEnumerable()` too early in a query, you switch from `IQueryable<T>` to `IEnumerable<T>`. \nThis action stops SQL translation and forces client-side evaluation. \nOnly call `AsEnumerable()` when you must perform operations that LINQ-to-SQL cannot translate.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a18LW1dbC59Ky2F/jA1A4Ahv/9Ka6ggkb4TpNsN8q2w+XpDO0FoOgNoMu5hnvPC5VBBWWBPv3Y9K8avdyS+YgnjBclfZoiyKokbSZcBXQpb6D3JMjwoKSzSDH8ipnti3NqiwDlsRImPYh2aj6vC4As4NnechFJC3J9td1w==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 128,
+          "completion_tokens": 357,
+          "total_tokens": 485,
+          "cost": 0.0009309,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0009309,
+            "upstream_inference_prompt_cost": 3.84e-05,
+            "upstream_inference_completions_cost": 0.0008925
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T01:03:53.687Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1244,
+      "moderation_latency": null,
+      "generation_time": 2522,
+      "tokens_prompt": 138,
+      "tokens_completion": 388,
+      "native_tokens_prompt": 128,
+      "native_tokens_completion": 357,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0009309,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796173433-2HjyQJEq3KXYTHwPeWn2",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796173433-WIcdMx5lnhdD6HhGpYMU",
+      "upstream_id": "em4Pa7-pBK6nwrcPopirkAg",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "em4Pa7-pBK6nwrcPopirkAg",
+          "is_byok": false,
+          "latency": 1244,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0009309,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

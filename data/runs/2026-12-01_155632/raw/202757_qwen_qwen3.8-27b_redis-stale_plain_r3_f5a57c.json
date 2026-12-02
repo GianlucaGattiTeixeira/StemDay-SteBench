@@ -1,0 +1,168 @@
+{
+  "call_id": "202757_qwen_qwen3.8-27b_redis-stale_plain_r3_f5a57c",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:27:57.859560+00:00",
+  "finished_at": "2026-12-01T23:28:18.181574+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:27:57.859585+00:00",
+      "latency_s": 6.4,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:28:01 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3016",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796167678-2te9RAICfCDYi6TfzqVq",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;b0134e95-db5a-4bda-bfd2-bd24cdd9e73f",
+        "set-cookie": "__cf_bm=UWe7z5jI5kKC_kcHGHILNexC4yko6mO1oMpCRaUx45A-1796167678.6492798-1.0.1.1-li49TljSzeYrordNi8eKfbXKWftzBkNHVRUHksP7TNZPie4.SCDYxrQKLTMY7lw8nCR2K1CeR74XPt5sihaWs2LeWU11dzZdB8TUi0CplpbhOJ3QFWDLIquxVlDPkKIV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 23:58:01 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635dd978e00ee13-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796167678-2te9RAICfCDYi6TfzqVq",
+        "object": "chat.completion",
+        "created": 1796167678,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nRedis is not automatically invalidated when your database changes. If you update the DB but the cached value remains, Redis will keep serving the old value until it expires or you explicitly change/invalidate it.\n\nThe fix is to make your write path explicitly maintain the cache.\n\n## 1. Use “invalidate on write”\n\nWhen you update the database, delete or replace the relevant cache key.\n\n```text\nRead:\n  1. Look in Redis\n  2. If missing, query DB\n  3. Store result in Redis\n  4. Return result\n\nWrite:\n  1. Update DB\n  2. Delete or update Redis key\n```\n\nExample:\n\n```python\ndef update_user(user_id, new_values):\n    user = db.users.update(user_id, new_values)\n\n    redis.delete(f\"user:{user_id}\")\n\n    return user\n```\n\nOr if you prefer overwriting instead of deleting:\n\n```python\nredis.setex(f\"user:{user_id}\", 3600, serialize(user))\n```\n\nDeleting is usually simpler.\n\n## 2. Do it after the database commit\n\nIf you invalidate the cache before the database transaction commits, you can create a race condition:\n\n```text\n1. App updates DB in a transaction\n2. App deletes cache\n3. Another request reads old DB value because transaction not committed yet\n4. That request repopulates cache with old value\n5. Transaction commits\n6. Cache is now stale\n```\n\nBetter:\n\n```text\n1. Update DB\n2. Commit transaction\n3. Invalidate cache\n```\n\nIn Python-like pseudocode:\n\n```python\nwith db.transaction() as tx:\n    update_user_in_db(user_id, data)\n\nredis.delete(f\"user:{user_id}\")\n```\n\nIf using an event system, prefer an outbox/transactional event pattern so the cache invalidation event is only published after the DB transaction commits.\n\n## 3. Use TTL as a safety net\n\nNever rely only on invalidation. Always set a TTL.\n\n```python\nredis.setex(\"user:123\", 300, user_json)\n```\n\nA short TTL, like 30–300 seconds, limits staleness if invalidation fails.\n\nIf your data changes often, use a shorter TTL.\n\n## 4. Be careful with query-level caches\n\nIf you cache entire query results, invalidation becomes harder.\n\nFor example, you cache:\n\n```text\nusers:page:1\nusers:page:2\nusers:limit:100\nadmin:dashboard:recent-users\n```\n\nWhen one user changes, how do you know which cache keys to delete?\n\nCommon approaches:\n\n### Option A: Cache by entity, not by query\n\nInstead of caching query results, cache the underlying objects:\n\n```text\nuser:123\nuser:456\n```\n\nThen build pages from those cache entries.\n\nWhen user `123` changes, you know to delete:\n\n```text\nuser:123\n```\n\n### Option B: Use a cache version / tag\n\nStore a version in the cache.\n\nExample:\n\n```text\nusers:page:1 => {\"version\": 42, \"data\": [...]}\nusers:version => 42\n```\n\nWhen any user changes, bump:\n\n```text\nusers:version => 43\n```\n\nThen delete or rebuild the cached pages.\n\nThis is useful for dashboards, lists, reports, and other denormalized caches.\n\n### Option C: Use query invalidation tables\n\nKeep a table mapping queries/paths to cache keys.\n\nWhen a user changes, look up all cached queries that might depend on users and delete them.\n\nThis can work but becomes complex at scale.\n\n## 5. Avoid stale cache races\n\nA common bug:\n\n```text\n1. Read request starts before DB write\n2. It reads old value from DB\n3. DB write completes\n4. Read request writes old value into cache\n```\n\nTo reduce this:\n\n### Use versioning\n\nStore a version or timestamp with the cached object:\n\n```json\n{\n  \"version\": 17,\n  \"data\": { ... }\n}\n```\n\nWhen repopulating the cache, only write if the version is still current.\n\nFor example:\n\n```python\ncurrent_version = db.get_user_version(user_id)\ncached_version = redis.get(f\"user:{user_id}:version\")\n\nif cached_version == current_version:\n    # safe to set\n    redis.setex(f\"user:{user_id}\", 300, serialize(user))\n```\n\nThis does not solve every race, but it reduces stale overwrites.\n\n### Use conditional writes with Redis/Lua\n\nYou can atomically check and set:\n\n```lua\n-- KEYS[1] = user:123\n-- ARGV[1] = expected version\n-- ARGV[2] = new value\n-- ARGV[3] = ttl\n\nif redis.call(\"GET\", KEYS[1]) == ARGV[1] then\n    redis.call(\"SETEX\", KEYS[1], ARGV[3], ARGV[2])\n    return 1\nend\nreturn 0\n```\n\nIn practice, simpler patterns are often enough: delete on write + short TTL.\n\n## 6. If multiple services write to the same data\n\nDo not rely on every service remembering to delete the same Redis key.\n\nUse one of these:\n\n### Option A: Central invalidation service\n\nAll writes go through an API/service that owns both DB and cache logic.\n\n```text\nService A -> Write API -> DB + Redis invalidation\nService B -> Write API -> DB + Redis invalidation\n```\n\n### Option B: Event-driven invalidation\n\nPublish an event after commit:\n\n```text\nuser.updated\nproduct.changed\norder.created\n```\n\nA cache worker subscribes and deletes relevant Redis keys.\n\nUse something like:\n\n- Redis Pub/Sub\n- Kafka\n- RabbitMQ\n- AWS SNS/SQS\n- Debezium CDC\n- Transactional outbox table\n\nExample:\n\n```text\n1. App writes to DB\n2. App writes event to outbox in same transaction\n3. Worker publishes event\n4. Cache service deletes Redis keys\n```\n\nThis is more robust than in-process invalidation for distributed systems.\n\n## 7. Check these common bugs\n\nIf your cache is stale, verify:\n\n### 1. Are you actually deleting the right key?\n\n```python\nredis.delete(\"user:123\")\n```\n\nBut your reads use:\n\n```python\nredis.get(\"users:123\")\n```\n\nKey mismatch means nothing gets invalidated.\n\n### 2. Are you connected to the same Redis instance?\n\nIn development, one service may point to local Redis while another points to Docker/cloud Redis.\n\n### 3. Is the TTL too long?\n\nIf your key lives for 1 hour and you expect updates to appear in seconds, the cache will look stale.\n\n### 4. Is the cache set before the DB commit?\n\nAvoid:\n\n```python\nredis.set(...)\ndb.commit()\n```\n\nPrefer:\n\n```python\ndb.commit()\nredis.delete(...)\n```\n\n### 5. Are background jobs delaying cache deletion?\n\nIf deletion happens asynchronously and fails silently, the cache stays stale.\n\n### 6. Is the DB source itself eventually consistent?\n\nSome databases/repositories have replication lag. If you read from a replica, you may still see old data even after cache invalidation.\n\n### 7. Are you using different serialization formats?\n\nSometimes the cached object exists but your app cannot parse it, so it falls back to the DB, or vice versa.\n\n## Recommended default fix\n\nFor most applications:\n\n```text\n1. Use entity-level cache keys\n2. Set a TTL on every key\n3. Delete the cache key after the DB write commits\n4. If multiple services write, use events or a central write path\n5. For query/page caches, add a version/tag or shorter TTL\n```\n\nMinimal version:\n\n```python\ndef update_user(user_id, data):\n    with db.transaction():\n        user = db.users.update(user_id, data)\n\n    redis.delete(f\"user:{user_id}\")\n\n    return user\n```\n\nAnd on read:\n\n```python\ndef get_user(user_id):\n    cached = redis.get(f\"user:{user_id}\")\n    if cached:\n        return deserialize(cached)\n\n    user = db.users.get(user_id)\n    if user:\n        redis.setex(f\"user:{user_id}\", 300, serialize(user))\n\n    return user\n```\n\nIf you need immediately consistent data after every write, the safest approach is to avoid caching that object or invalidate synchronously after commit. If you only need “fresh enough,” cache plus short TTL plus invalidation is usually the right balance.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"My Redis cache keeps serving stale data after I update the database. How do I fix it?\" Need provide guidance. Done. Now craft final. Need likely explain causes, solutions: cache invalidation strategy, TTL, versioning, invalidation events, atomic writes, consistency vs performance. Since broad, provide practical steps. Could be Redis not database? They update database, cache stale. Maybe they cache DB queries. Fix: invalidate/update cache after writes. Options: cache-aside, read-through/write-through/write-around, invalidation. Use pub/sub or event bus. Include code pseudo. Also mention TTL as safety net. If multiple services: event-driven. Avoid race conditions. If updating rows not keys: hard to know keys; use normalized entity cache, denormalized query keys, query invalidation, version stamp, cache tags. Include diagnosis checklist.\n\nNeed final with details. Ensure not too terse. Could mention Redis persistence? stale due to not updating cache, TTL too long, cache key collisions, eventual consistency, database transactions commit vs cache update, race: stale read overwrites fresh cache. Solutions: bump version, set NX/update atomically, use transactions or Lua script. Also if they expect immediate consistency, use DB as source and invalidate; if strong consistency, don't cache writes or use DB query cache? Let's structure:\n1. Decide consistency requirement.\n2. Standard fix: update DB then delete/overwrite cache key.\n3. Do it transactionally/safely: invalidate after commit, not before, to avoid races. Use Lua script for set/delete or versioned keys.\n4. TTL fallback.\n5. For query caches: version key or cache tags; store version in payload; invalidate all pages by version.\n6. If distributed: use events, outbox, CDC (Debezium), Redis Pub/Sub.\n7. Check common pitfalls: wrong key, serialization mismatch, not connected to same Redis, multiple cache prefixes, TTL, async job not finished, stale write due to race.\n8. Example code Python/Node maybe.\n\nNeed answer likely no code environment. Include pseudo code. Maybe mention if they use Redis as primary store vs DB? But says update database, cache serving stale. Assume cache in front of DB.\n\nLet's craft thorough but practical. Also mention consistency models: eventual vs strong. For strong, invalidate on write; for weaker, TTL okay. Mention not to update cache before DB commit? If cache update before commit and commit fails, stale? Actually update cache after commit ensures fresh data if read after write. But race: A reads old value while write is in progress, then sets cache old after write completes. Use conditional writes with version/timestamp or delete then set? Cache-aside race. To solve: store version/timestamp; when setting cache include version from DB; if version changed skip. Or use lock, or set with compare? Redis cannot compare arbitrary. Use Lua script with version field. Or use \"cache invalidation on write\" + short TTL. For critical data, query DB.\n\nNeed final with actionable checklist.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"My Redis cache keeps serving stale data after I update the database. How do I fix it?\" Need provide guidance. Done. Now craft final. Need likely explain causes, solutions: cache invalidation strategy, TTL, versioning, invalidation events, atomic writes, consistency vs performance. Since broad, provide practical steps. Could be Redis not database? They update database, cache stale. Maybe they cache DB queries. Fix: invalidate/update cache after writes. Options: cache-aside, read-through/write-through/write-around, invalidation. Use pub/sub or event bus. Include code pseudo. Also mention TTL as safety net. If multiple services: event-driven. Avoid race conditions. If updating rows not keys: hard to know keys; use normalized entity cache, denormalized query keys, query invalidation, version stamp, cache tags. Include diagnosis checklist.\n\nNeed final with details. Ensure not too terse. Could mention Redis persistence? stale due to not updating cache, TTL too long, cache key collisions, eventual consistency, database transactions commit vs cache update, race: stale read overwrites fresh cache. Solutions: bump version, set NX/update atomically, use transactions or Lua script. Also if they expect immediate consistency, use DB as source and invalidate; if strong consistency, don't cache writes or use DB query cache? Let's structure:\n1. Decide consistency requirement.\n2. Standard fix: update DB then delete/overwrite cache key.\n3. Do it transactionally/safely: invalidate after commit, not before, to avoid races. Use Lua script for set/delete or versioned keys.\n4. TTL fallback.\n5. For query caches: version key or cache tags; store version in payload; invalidate all pages by version.\n6. If distributed: use events, outbox, CDC (Debezium), Redis Pub/Sub.\n7. Check common pitfalls: wrong key, serialization mismatch, not connected to same Redis, multiple cache prefixes, TTL, async job not finished, stale write due to race.\n8. Example code Python/Node maybe.\n\nNeed answer likely no code environment. Include pseudo code. Maybe mention if they use Redis as primary store vs DB? But says update database, cache serving stale. Assume cache in front of DB.\n\nLet's craft thorough but practical. Also mention consistency models: eventual vs strong. For strong, invalidate on write; for weaker, TTL okay. Mention not to update cache before DB commit? If cache update before commit and commit fails, stale? Actually update cache after commit ensures fresh data if read after write. But race: A reads old value while write is in progress, then sets cache old after write completes. Use conditional writes with version/timestamp or delete then set? Cache-aside race. To solve: store version/timestamp; when setting cache include version from DB; if version changed skip. Or use lock, or set with compare? Redis cannot compare arbitrary. Use Lua script with version field. Or use \"cache invalidation on write\" + short TTL. For critical data, query DB.\n\nNeed final with actionable checklist.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 2550,
+          "total_tokens": 2621,
+          "cost": 0.00500226,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00500226,
+            "upstream_inference_prompt_cost": 4.26e-06,
+            "upstream_inference_completions_cost": 0.004998
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 642,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:27:58.654Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 376,
+      "moderation_latency": null,
+      "generation_time": 4898,
+      "tokens_prompt": 22,
+      "tokens_completion": 2657,
+      "native_tokens_prompt": 71,
+      "native_tokens_completion": 2550,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 642,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00500226,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796167678-dHgO7QQ1LaDfW5vFul3g",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796167678-2te9RAICfCDYi6TfzqVq",
+      "upstream_id": "d9f5b3e3e79740dbb5d60f8da4610e7e",
+      "provider_responses": [
+        {
+          "endpoint_id": "ac64fd29-1011-4b18-9e66-42d1cecd983c",
+          "id": "d9f5b3e3e79740dbb5d60f8da4610e7e",
+          "is_byok": false,
+          "latency": 376,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00500226,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

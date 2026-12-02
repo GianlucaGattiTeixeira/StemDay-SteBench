@@ -1,0 +1,172 @@
+{
+  "call_id": "202411_qwen_qwen3.8-27b_configureawait_ste80_r3_3fee7f",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:24:11.596987+00:00",
+  "finished_at": "2026-12-01T23:24:38.652410+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:24:11.597007+00:00",
+      "latency_s": 10.01,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:24:17 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3014",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796167454-pSR10fdryqrVwL1hB0CA",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;b0134e95-db5a-4bda-bfd2-bd24cdd9e73f",
+        "set-cookie": "__cf_bm=EbR.ZIG9sb5c0XSjFshe72gGXMFBznimCYFpqjoA4IM-1796167454.4075572-1.0.1.1-am1Q2.nzyfLxRzxqRxqVVm5pct_kDSUkU2VMT884Uw6gESD7X_mKIHdvGhkEvz6YuXHHrU3e92RnDrQrdMYycBfm45xAQU0ahT9jY9Jgd17pUXk58sHUJ5PPbh1c3Qgk; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 23:54:17 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635d81e0964ccba-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796167454-pSR10fdryqrVwL1hB0CA",
+        "object": "chat.completion",
+        "created": 1796167454,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Nebius",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nUse `ConfigureAwait(false)` when the code after `await` does not need the caller's synchronization context.\n\nUse it in class libraries.\n\nUse it when the library must work in UI apps, web apps, and background services.\n\nDo not use it if the code after `await` must run on the original context.\n\nDo not use it if you update UI controls after `await` without returning to the UI thread.\n\nIn an ASP.NET Core app on .NET 8, it usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for normal request code.\n\nContinuations usually run on the thread pool.\n\nAdding `ConfigureAwait(false)` usually does not change behavior in normal request handlers.\n\nUse it in ASP.NET Core only when you set a custom context.\n\nUse it in tests if a test host sets a context.\n\nUse it in shared libraries so your library does not force the caller's context.\n\nThe tradeoff is that `ConfigureAwait(false)` can run the continuation on any thread.\n\nThat can break code that assumes the original thread.",
+              "refusal": null,
+              "reasoning": "We need answer user's question. Need think in English same language. User asks: \"When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?\" Need produce final about 80% ASD-STE100 style: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly. Keep conditions. State tradeoff one sentence if matters. Do not claim formal compliance. Need likely explain when to use: in libraries, when continuation doesn't need SynchronizationContext/AsyncTaskScheduler.Current, in non-UI code. In ASP.NET Core? SynchronizationContext is usually null. In web apps, no capture context. It matters less. But in .NET 8 ASP.NET Core, ConfigureAwait(false) is generally unnecessary unless you are calling UI library or need to avoid context capture. Also could impact in tests? Need mention it can hide synchronization context? Actually ConfigureAwait(false) affects continuation scheduling: does not capture current context. In ASP.NET Core, there is no SynchronizationContext by default. So no difference. But in .NET 8, ASP.NET Core apps run with no sync context? Kestrel? Yes. It matters in class libraries consumed by UI apps (WPF/WinForms/UWP) where default capture sync context. It matters when you use async code on a thread with sync context and don't need to return to it. It can improve performance slightly, avoid deadlocks? In library code avoids imposing continuation behavior. It is not needed in ASP.NET Core unless you have a SynchronizationContext set (e.g. maybe in tests with sync context, or custom). Also mention thread pool? ConfigureAwait(false) can avoid one hop? Actually if no sync context, continuation may still be on thread pool? Need precise: With default, if current context is thread pool, await captures SynchronizationContext? In .NET (Core) when no SynchronizationContext, AsyncTaskScheduler.Current may be ThreadPool? In .NET Core, AsyncTaskScheduler.Current is ThreadPoolAsyncTaskScheduler? Historically, await without ConfigureAwait(false) on a threadpool thread might schedule continuation on the captured scheduler? Let's recall: In .NET, await captures SynchronizationContext.Current and AsyncTaskScheduler.Current. If both null? Then continuation runs on threadpool. In .NET Core, AsyncTaskScheduler.Current for threadpool threads? There is `AsyncTaskScheduler.Current` returns current scheduler. In .NET 4.5? The default AsyncTaskScheduler? For .NET Core, `TaskScheduler.Current` on threadpool is `TaskScheduler.Default`? Actually `AsyncTaskScheduler.Current` property maybe returns `ThreadPoolAsyncTaskScheduler.Instance` if no scheduler? Let's examine. In .NET, awaiter's `GetAwaiter().GetResult`? For Task.Awaiter, `OnCompleted` captures `ExecutionContext`? `AwaitTaskOnCompleted` uses `AsyncTaskScheduler`? In .NET Core, `AsyncTaskScheduler.Current` can be null? Let's recall: `TaskScheduler.Current` is not available? In modern .NET, `ExecutionContext` includes `AsyncTaskScheduler`. When running on threadpool, `TaskScheduler.Current` may be `TaskScheduler.Default`? I know `ExecutionContext.Capture` captures `AsyncTaskScheduler.Current`. In ASP.NET Core, no `SynchronizationContext`, but `AsyncTaskScheduler.Current`? If `TaskScheduler.Current` returns `TaskScheduler.Default` on threadpool, then continuation scheduled on default scheduler. Same as no context? So no difference. But with `ConfigureAwait(false)`, continuation may run on thread pool without preserving scheduler? In both cases threadpool. There can be perf difference if scheduler captured? In .NET Core maybe not. Let's not overstate performance.\n\nNeed style: 80% ASD-STE100 Simplified Technical English. Short sentences. Active voice. One instruction per sentence. Avoid filler. Need not fully compliant. Maybe use bullet list. Ensure no complex phrasing? Let's draft:\n\nUse `ConfigureAwait(false)` when your library code awaits a task and the next line of code does not need the original synchronization context.\n\nUse it when your library can run on any thread.\n\nUse it when you call a UI library or library that runs on a synchronization context.\n\nDo not use it just to “fix” async code in a web app.\n\nIn an ASP.NET Core app on .NET 8, `ConfigureAwait(false)` usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for request handlers by default.\n\nYour continuations already run on the thread pool.\n\nAdding `ConfigureAwait(false)` does not change behavior in normal ASP.NET Core code.\n\nIt can still matter in a class library.\n\nIf a WPF or WinForms app calls your library, the library may capture the UI context unless it uses `ConfigureAwait(false)`.\n\nTradeoff: `ConfigureAwait(false)` can keep library code independent of the caller context, but it can also surprise readers if they expect continuation on the original context.\n\nNeed maybe command? No commands. Identifiers exact: `ConfigureAwait(false)`, `C#`, `ASP.NET Core`, `.NET 8`, `SynchronizationContext`, `Task`, maybe. We need answer question. Could mention tests: In unit tests that install a sync context, default may matter. Use if test environment.\n\nNeed short sentences. \"one instruction per sentence\" maybe not imperative only? It's okay. Need avoid long.\n\nLet's refine with more precise:\n\n- Use `ConfigureAwait(false)` in shared libraries when code after `await` does not need the caller’s synchronization context.\n- Use it when the code must not run on a UI thread.\n- Do not use it in application code that needs to update a UI after the await.\n- In ASP.NET Core on .NET 8, it usually does not matter.\n- ASP.NET Core does not set a `SynchronizationContext` for normal web request code.\n- Add `ConfigureAwait(false)` only if you use a custom synchronization context or call UI code.\n- For library code, prefer `ConfigureAwait(false)` on awaits where the caller context is irrelevant.\n\nNeed mention performance? \"It can reduce scheduler capture overhead.\" But not necessary. Could say \"It can slightly reduce scheduling work in contexts that capture a scheduler.\" But maybe not. Need tradeoff one sentence: \"The tradeoff is that `ConfigureAwait(false)` can hide the fact that the continuation may run on a different thread than before.\" Better: \"It can make continuations run on any thread, which can cause bugs if code after the await assumes the original thread.\" But that's condition.\n\nASD-STE100 style: use simple words. Avoid \"hide\", \"imposing\"? Maybe okay. Short.\n\nPotential final:\n\nUse `ConfigureAwait(false)` when your code after `await` does not need the caller's context.\n\nUse it in libraries.\n\nUse it when a library may run in WPF, WinForms, ASP.NET Core, or worker code.\n\nDo not use it if your code must return to the original context.\n\nDo not use it to update UI controls after `await` unless you use a dispatcher.\n\nIn ASP.NET Core on .NET 8, `ConfigureAwait(false)` usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for normal request code.\n\nContinuations usually run on the thread pool.\n\nThe call has little or no effect in web request handlers.\n\nUse it in ASP.NET Core only when you set a custom context.\n\nUse it when you call code that expects a specific context.\n\nUse it in shared class libraries so callers keep their own context.\n\nThe tradeoff is that `ConfigureAwait(false)` can run the continuation on any thread.\n\nThat can break code that assumes the original thread.\n\nNeed \"one instruction per sentence\" maybe each bullet one instruction. Could be okay.\n\nNeed mention \".NET 8\" maybe no difference from older. \"It still matters in library code. It usually does not matter in ASP.NET Core.\" Good.\n\nLet's ensure all identifiers exactly. `ConfigureAwait(false)` exact. C# maybe no need. ASP.NET Core. .NET 8. SynchronizationContext.\n\nCould include \"if\" conditions: If your code updates a UI control after await, don't use unless you post to UI thread. If your code is a library, use when no context needed.\n\nNeed answer user's direct: When should I use and does it still matter in ASP.NET Core app on .NET 8? final concise.\n\nASD-STE100 80%: avoid idioms, avoid \"just to\". Use short.\n\nMaybe:\n\nUse `ConfigureAwait(false)` when the code after `await` does not need the caller's synchronization context.\n\nUse it in class libraries.\n\nUse it when the library must work in UI apps, web apps, and background services.\n\nDo not use it if the code after `await` must run on the original context.\n\nDo not use it if you update UI controls after `await` without switching back to the UI thread.\n\nIn an ASP.NET Core app on .NET 8, it usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for normal request code.\n\nContinuations run on the thread pool.\n\nAdding `ConfigureAwait(false)` usually does not change behavior.\n\nUse it in ASP.NET Core only when you set a custom context.\n\nUse it in tests if a test host sets a context.\n\nUse it in shared libraries so the caller's context does not leak into your library.\n\nThe tradeoff is that `ConfigureAwait(false)` can run the continuation on any thread.\n\nThat can break code that assumes the original thread.\n\nNeed \"caller's context does not leak\" maybe jargon. Simpler: \"Use it in shared libraries so your library does not force the caller's context.\" Maybe.\n\nCould final as paragraphs. Need maybe explain \"does it still matter\" with \"No, not usually\". But no filler.\n\nLet's consider correctness: In ASP.NET Core, there is no `SynchronizationContext`, but `AsyncTaskScheduler`? If default scheduler is captured, maybe `ConfigureAwait(false)` matters? Need check .NET 8 behavior. I recall `ConfigureAwait(false)` is generally not needed in ASP.NET Core because no sync context, but there is also \"in ASP.NET Core, ConfigureAwait(false) is generally not needed, and can be harmful because it may hide bugs?\" The docs say: \"ConfigureAwait(false) is useful in libraries, not applications. In ASP.NET Core, SynchronizationContext is not available, so no need.\" There is an issue: In .NET Core, `ConfigureAwait(false)` can affect `ExecutionContext` capture? It disables capturing of current `ExecutionContext`? Actually `ConfigureAwait(false)` disables capture of `ExecutionContext`? Let's recall: `ConfiguredTaskAwaitable` with `ConfigureAwait(bool continueOnCapturedContext)`: if false, does not continue on captured context. It does not disable `ExecutionContext` propagation? I think it still captures `ExecutionContext`? `ConfigureAwait(false)` affects `AsyncTaskScheduler` and `SynchronizationContext` capture, not `ExecutionContext`. In .NET Core, no SynchronizationContext. It may still affect `TaskScheduler.Current`. If current scheduler is `TaskScheduler.Default` on threadpool, maybe no difference. But if a custom scheduler is active, difference. So okay.\n\nNeed maybe mention \"in ASP.NET Core, `ConfigureAwait(false)` can change where continuation runs if you changed the task scheduler for a scope.\" Good.\n\nShould we mention \"ASP.NET Core uses no synchronization context\"? Yes.\n\nNeed ensure \"C#\" maybe not.\n\nLet's produce final with bullets. Use simple style.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user's question. Need think in English same language. User asks: \"When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?\" Need produce final about 80% ASD-STE100 style: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly. Keep conditions. State tradeoff one sentence if matters. Do not claim formal compliance. Need likely explain when to use: in libraries, when continuation doesn't need SynchronizationContext/AsyncTaskScheduler.Current, in non-UI code. In ASP.NET Core? SynchronizationContext is usually null. In web apps, no capture context. It matters less. But in .NET 8 ASP.NET Core, ConfigureAwait(false) is generally unnecessary unless you are calling UI library or need to avoid context capture. Also could impact in tests? Need mention it can hide synchronization context? Actually ConfigureAwait(false) affects continuation scheduling: does not capture current context. In ASP.NET Core, there is no SynchronizationContext by default. So no difference. But in .NET 8, ASP.NET Core apps run with no sync context? Kestrel? Yes. It matters in class libraries consumed by UI apps (WPF/WinForms/UWP) where default capture sync context. It matters when you use async code on a thread with sync context and don't need to return to it. It can improve performance slightly, avoid deadlocks? In library code avoids imposing continuation behavior. It is not needed in ASP.NET Core unless you have a SynchronizationContext set (e.g. maybe in tests with sync context, or custom). Also mention thread pool? ConfigureAwait(false) can avoid one hop? Actually if no sync context, continuation may still be on thread pool? Need precise: With default, if current context is thread pool, await captures SynchronizationContext? In .NET (Core) when no SynchronizationContext, AsyncTaskScheduler.Current may be ThreadPool? In .NET Core, AsyncTaskScheduler.Current is ThreadPoolAsyncTaskScheduler? Historically, await without ConfigureAwait(false) on a threadpool thread might schedule continuation on the captured scheduler? Let's recall: In .NET, await captures SynchronizationContext.Current and AsyncTaskScheduler.Current. If both null? Then continuation runs on threadpool. In .NET Core, AsyncTaskScheduler.Current for threadpool threads? There is `AsyncTaskScheduler.Current` returns current scheduler. In .NET 4.5? The default AsyncTaskScheduler? For .NET Core, `TaskScheduler.Current` on threadpool is `TaskScheduler.Default`? Actually `AsyncTaskScheduler.Current` property maybe returns `ThreadPoolAsyncTaskScheduler.Instance` if no scheduler? Let's examine. In .NET, awaiter's `GetAwaiter().GetResult`? For Task.Awaiter, `OnCompleted` captures `ExecutionContext`? `AwaitTaskOnCompleted` uses `AsyncTaskScheduler`? In .NET Core, `AsyncTaskScheduler.Current` can be null? Let's recall: `TaskScheduler.Current` is not available? In modern .NET, `ExecutionContext` includes `AsyncTaskScheduler`. When running on threadpool, `TaskScheduler.Current` may be `TaskScheduler.Default`? I know `ExecutionContext.Capture` captures `AsyncTaskScheduler.Current`. In ASP.NET Core, no `SynchronizationContext`, but `AsyncTaskScheduler.Current`? If `TaskScheduler.Current` returns `TaskScheduler.Default` on threadpool, then continuation scheduled on default scheduler. Same as no context? So no difference. But with `ConfigureAwait(false)`, continuation may run on thread pool without preserving scheduler? In both cases threadpool. There can be perf difference if scheduler captured? In .NET Core maybe not. Let's not overstate performance.\n\nNeed style: 80% ASD-STE100 Simplified Technical English. Short sentences. Active voice. One instruction per sentence. Avoid filler. Need not fully compliant. Maybe use bullet list. Ensure no complex phrasing? Let's draft:\n\nUse `ConfigureAwait(false)` when your library code awaits a task and the next line of code does not need the original synchronization context.\n\nUse it when your library can run on any thread.\n\nUse it when you call a UI library or library that runs on a synchronization context.\n\nDo not use it just to “fix” async code in a web app.\n\nIn an ASP.NET Core app on .NET 8, `ConfigureAwait(false)` usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for request handlers by default.\n\nYour continuations already run on the thread pool.\n\nAdding `ConfigureAwait(false)` does not change behavior in normal ASP.NET Core code.\n\nIt can still matter in a class library.\n\nIf a WPF or WinForms app calls your library, the library may capture the UI context unless it uses `ConfigureAwait(false)`.\n\nTradeoff: `ConfigureAwait(false)` can keep library code independent of the caller context, but it can also surprise readers if they expect continuation on the original context.\n\nNeed maybe command? No commands. Identifiers exact: `ConfigureAwait(false)`, `C#`, `ASP.NET Core`, `.NET 8`, `SynchronizationContext`, `Task`, maybe. We need answer question. Could mention tests: In unit tests that install a sync context, default may matter. Use if test environment.\n\nNeed short sentences. \"one instruction per sentence\" maybe not imperative only? It's okay. Need avoid long.\n\nLet's refine with more precise:\n\n- Use `ConfigureAwait(false)` in shared libraries when code after `await` does not need the caller’s synchronization context.\n- Use it when the code must not run on a UI thread.\n- Do not use it in application code that needs to update a UI after the await.\n- In ASP.NET Core on .NET 8, it usually does not matter.\n- ASP.NET Core does not set a `SynchronizationContext` for normal web request code.\n- Add `ConfigureAwait(false)` only if you use a custom synchronization context or call UI code.\n- For library code, prefer `ConfigureAwait(false)` on awaits where the caller context is irrelevant.\n\nNeed mention performance? \"It can reduce scheduler capture overhead.\" But not necessary. Could say \"It can slightly reduce scheduling work in contexts that capture a scheduler.\" But maybe not. Need tradeoff one sentence: \"The tradeoff is that `ConfigureAwait(false)` can hide the fact that the continuation may run on a different thread than before.\" Better: \"It can make continuations run on any thread, which can cause bugs if code after the await assumes the original thread.\" But that's condition.\n\nASD-STE100 style: use simple words. Avoid \"hide\", \"imposing\"? Maybe okay. Short.\n\nPotential final:\n\nUse `ConfigureAwait(false)` when your code after `await` does not need the caller's context.\n\nUse it in libraries.\n\nUse it when a library may run in WPF, WinForms, ASP.NET Core, or worker code.\n\nDo not use it if your code must return to the original context.\n\nDo not use it to update UI controls after `await` unless you use a dispatcher.\n\nIn ASP.NET Core on .NET 8, `ConfigureAwait(false)` usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for normal request code.\n\nContinuations usually run on the thread pool.\n\nThe call has little or no effect in web request handlers.\n\nUse it in ASP.NET Core only when you set a custom context.\n\nUse it when you call code that expects a specific context.\n\nUse it in shared class libraries so callers keep their own context.\n\nThe tradeoff is that `ConfigureAwait(false)` can run the continuation on any thread.\n\nThat can break code that assumes the original thread.\n\nNeed \"one instruction per sentence\" maybe each bullet one instruction. Could be okay.\n\nNeed mention \".NET 8\" maybe no difference from older. \"It still matters in library code. It usually does not matter in ASP.NET Core.\" Good.\n\nLet's ensure all identifiers exactly. `ConfigureAwait(false)` exact. C# maybe no need. ASP.NET Core. .NET 8. SynchronizationContext.\n\nCould include \"if\" conditions: If your code updates a UI control after await, don't use unless you post to UI thread. If your code is a library, use when no context needed.\n\nNeed answer user's direct: When should I use and does it still matter in ASP.NET Core app on .NET 8? final concise.\n\nASD-STE100 80%: avoid idioms, avoid \"just to\". Use short.\n\nMaybe:\n\nUse `ConfigureAwait(false)` when the code after `await` does not need the caller's synchronization context.\n\nUse it in class libraries.\n\nUse it when the library must work in UI apps, web apps, and background services.\n\nDo not use it if the code after `await` must run on the original context.\n\nDo not use it if you update UI controls after `await` without switching back to the UI thread.\n\nIn an ASP.NET Core app on .NET 8, it usually does not matter.\n\nASP.NET Core does not set a `SynchronizationContext` for normal request code.\n\nContinuations run on the thread pool.\n\nAdding `ConfigureAwait(false)` usually does not change behavior.\n\nUse it in ASP.NET Core only when you set a custom context.\n\nUse it in tests if a test host sets a context.\n\nUse it in shared libraries so the caller's context does not leak into your library.\n\nThe tradeoff is that `ConfigureAwait(false)` can run the continuation on any thread.\n\nThat can break code that assumes the original thread.\n\nNeed \"caller's context does not leak\" maybe jargon. Simpler: \"Use it in shared libraries so your library does not force the caller's context.\" Maybe.\n\nCould final as paragraphs. Need maybe explain \"does it still matter\" with \"No, not usually\". But no filler.\n\nLet's consider correctness: In ASP.NET Core, there is no `SynchronizationContext`, but `AsyncTaskScheduler`? If default scheduler is captured, maybe `ConfigureAwait(false)` matters? Need check .NET 8 behavior. I recall `ConfigureAwait(false)` is generally not needed in ASP.NET Core because no sync context, but there is also \"in ASP.NET Core, ConfigureAwait(false) is generally not needed, and can be harmful because it may hide bugs?\" The docs say: \"ConfigureAwait(false) is useful in libraries, not applications. In ASP.NET Core, SynchronizationContext is not available, so no need.\" There is an issue: In .NET Core, `ConfigureAwait(false)` can affect `ExecutionContext` capture? It disables capturing of current `ExecutionContext`? Actually `ConfigureAwait(false)` disables capture of `ExecutionContext`? Let's recall: `ConfiguredTaskAwaitable` with `ConfigureAwait(bool continueOnCapturedContext)`: if false, does not continue on captured context. It does not disable `ExecutionContext` propagation? I think it still captures `ExecutionContext`? `ConfigureAwait(false)` affects `AsyncTaskScheduler` and `SynchronizationContext` capture, not `ExecutionContext`. In .NET Core, no SynchronizationContext. It may still affect `TaskScheduler.Current`. If current scheduler is `TaskScheduler.Default` on threadpool, maybe no difference. But if a custom scheduler is active, difference. So okay.\n\nNeed maybe mention \"in ASP.NET Core, `ConfigureAwait(false)` can change where continuation runs if you changed the task scheduler for a scope.\" Good.\n\nShould we mention \"ASP.NET Core uses no synchronization context\"? Yes.\n\nNeed ensure \"C#\" maybe not.\n\nLet's produce final with bullets. Use simple style.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 177,
+          "completion_tokens": 2683,
+          "total_tokens": 2860,
+          "cost": 0.00812865,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00812865,
+            "upstream_inference_prompt_cost": 7.965e-05,
+            "upstream_inference_completions_cost": 0.008049
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2457,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:24:14.412Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 439,
+      "moderation_latency": null,
+      "generation_time": 6736,
+      "tokens_prompt": 129,
+      "tokens_completion": 3056,
+      "native_tokens_prompt": 177,
+      "native_tokens_completion": 2683,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2457,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00812865,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796167454-O7SIE2Dxyznfyq9RhKNb",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796167454-pSR10fdryqrVwL1hB0CA",
+      "upstream_id": "4b8c4e7eadf64a048ce4222ac837526e",
+      "provider_responses": [
+        {
+          "endpoint_id": "442be870-dbec-4945-9247-8f74095ee8b5",
+          "id": "4b8c4e7eadf64a048ce4222ac837526e",
+          "is_byok": false,
+          "latency": 439,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Nebius",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00812865,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Nebius",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

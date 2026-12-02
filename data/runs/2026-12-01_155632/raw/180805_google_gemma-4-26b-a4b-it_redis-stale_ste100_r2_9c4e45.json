@@ -1,0 +1,164 @@
+{
+  "call_id": "180805_google_gemma-4-26b-a4b-it_redis-stale_ste100_r2_9c4e45",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:08:05.685307+00:00",
+  "finished_at": "2026-12-01T21:08:32.004759+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:08:05.685327+00:00",
+      "latency_s": 2.15,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:08:07 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2080",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159285-xOIbuBgUTExEmu8uIHRw",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=7.oyIQjc_6RL2rfDFJIzlBIzDugK_oFWZ__e_wZZUEY-1796159285.5174081-1.0.1.1-QmozMYjqfRSWFo6E9ToVoauSRG51Wdy5N4aDEMjHO8m0oSu7MF.QyHcJ4oa6wRWOu31PL35jGq8nT2lQt4wuRO94x6ji23eREXDz4lJCEVn9nGf_dHfB2n3ROxuRLZbU; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:38:07 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63510ae7c6db368-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159285-xOIbuBgUTExEmu8uIHRw",
+        "object": "chat.completion",
+        "created": 1796159285,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "To fix stale data in your Redis cache, you must ensure that your cache and your database are synchronized. Follow these steps to resolve the problem:\n\n### 1. Use the Cache-Aside Pattern\nThis is the most common method. Follow these steps during an update:\n1.  **Update the database first.** Do not update the cache first.\n2.  **Delete the cache key** immediately after the database update is successful.\n3.  The next time your application needs that data, it will see a \"cache miss.\"\n4.  The application will then read the new data from the database and write it to the cache.\n\n**Note:** Do not try to \"update\" the cache value. Deleting the key is safer because it prevents race conditions.\n\n### 2. Set a Time-To-Live (TTL)\nAlways set an expiration time (TTL) for every key you store in Redis. \n*   A TTL ensures that even if a delete operation fails, the stale data will be removed automatically after a specific time.\n*   Choose a TTL that matches your business requirements for data freshness.\n\n### 3. Use a Transaction or Distributed Lock\nIf multiple processes update the same data at the same time, a race condition can occur. This happens when one process reads old data and writes it to the cache after another process has already updated the database.\n\nTo prevent this:\n*   **Use a Distributed Lock:** Use a tool like Redlock to ensure only one process can update a specific piece of data at one time.\n*   **Use Transactions:** If your database and cache support it, use a transaction to make the update and the delete operations appear as a single unit of work.\n\n### Summary of the Correct Workflow\n**For a Read operation:**\n1. Check the cache.\n2. If the data is in the cache, return it.\n3. If the data is not in the cache, read it from the database.\n4. Write the data to the cache with a TTL.\n5. Return the data.\n\n**For an Update operation:**\n1. Write the new data to the database.\n2. Delete the old key from the Redis cache.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 51,
+          "completion_tokens": 461,
+          "total_tokens": 512,
+          "cost": 0.00012906,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00012906,
+            "upstream_inference_prompt_cost": 4.59e-06,
+            "upstream_inference_completions_cost": 0.00012447
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:08:05.52Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 287,
+      "moderation_latency": null,
+      "generation_time": 1755,
+      "tokens_prompt": 37,
+      "tokens_completion": 493,
+      "native_tokens_prompt": 51,
+      "native_tokens_completion": 461,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00012906,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159285-5R9eLxUTXlN7NFrW4X0H",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159285-xOIbuBgUTExEmu8uIHRw",
+      "upstream_id": "chatcmpl-b1778349-e223-49a6-9814-3d4a389f33e5",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-b1778349-e223-49a6-9814-3d4a389f33e5",
+          "is_byok": false,
+          "latency": 218,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00012906,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

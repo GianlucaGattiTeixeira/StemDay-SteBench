@@ -1,0 +1,164 @@
+{
+  "call_id": "181618_deepseek_deepseek-v4-flash_redis-stale_ste80_r3_bad41d",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:16:18.993656+00:00",
+  "finished_at": "2026-12-01T21:17:15.396205+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:16:18.993681+00:00",
+      "latency_s": 9.1,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:16:27 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1995",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159785-qTAmcsehB70iFOKa3IHP",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=rP1wB7_8QyLrk56vM_caDjlgy1GAEG9mH5gm2aPTKaw-1796159785.853847-1.0.1.1-uT5sg8zgmN9NLWRdf.T_PnuKVdOqgF_3L4h2Jm2MAcwwUBQCzKQcqcdhkGuMK132RmCEYcza4EiXVM2_O34Oz2xYkzK5My.kUEiR6aMUq.0Mkc7i3IcHPXltQeUZS2aQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:46:27 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6351ce59b291e92-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159785-qTAmcsehB70iFOKa3IHP",
+        "object": "chat.completion",
+        "created": 1796159785,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "To fix stale data in Redis after a database update:\n\n1. Invalidate the corresponding Redis key after each database write.\n2. Set a time-to-live (TTL) on cached keys. Use the EXPIRE command.\n3. Use cache-aside pattern: update the database first, then delete the Redis key.\n\nDo not update the cache directly during a write unless you lock the key. If you write to the cache before the database, a read can return stale data.\n\nIf you must use write-through caching, update the database and cache in the same transaction. This prevents partial updates.\n\nTest your error handling code. If the invalidation fails, the cache will still serve stale data until the TTL expires.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 148,
+          "total_tokens": 261,
+          "cost": 3.872e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 3.872e-05,
+            "upstream_inference_prompt_cost": 1.356e-05,
+            "upstream_inference_completions_cost": 2.516e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:16:25.857Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 414,
+      "moderation_latency": null,
+      "generation_time": 1803,
+      "tokens_prompt": 124,
+      "tokens_completion": 170,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 148,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 3.872e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159785-BcNF1rynAhPyuAc1Xzr0",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159785-qTAmcsehB70iFOKa3IHP",
+      "upstream_id": "3ce74f43261145ecb01681e6dab2dd49",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "3ce74f43261145ecb01681e6dab2dd49",
+          "is_byok": false,
+          "latency": 414,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 3.872e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

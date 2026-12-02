@@ -1,0 +1,172 @@
+{
+  "call_id": "171602_anthropic_claude-haiku-5.5_redis-stale_ste80_r2_5b22df",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:16:02.607867+00:00",
+  "finished_at": "2026-12-01T20:17:15.592427+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:16:02.607887+00:00",
+      "latency_s": 28.75,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:16:26 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3063",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156183-H4GnCqKSC869Xwlm8U32",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=eid6vd1mN.s.4rTNTfNYYR3e2VKYPBDIMjjTCU5YE2A-1796156183.5110772-1.0.1.1-zGgkc4tEuGnGeBLbsSxrVsNLl_tqqslPSahezxg9oBcMscDQhGA9fzRCRc9PZdOxEpNQdEt.9FsWLwWvh8blRqyBw3E2jFB1RUpgOKgvRjLQX4nA157oTfXF8Ou0vaYC; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:46:26 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634c4f2e99fde5e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156183-H4GnCqKSC869Xwlm8U32",
+        "object": "chat.completion",
+        "created": 1796156183,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "# Fix stale data in a Redis cache\n\nThe cache keeps old values after the database changes. Use these steps to find and fix the cause.\n\n## Step 1: Find the key and check its TTL\n\nRun this command with the exact key name your application uses:\n\n```\nredis-cli TTL user:42\n```\n\n- A positive number is the seconds left before the key expires.\n- `-1` means the key never expires. Fix this in Step 3.\n- `-2` means the key does not exist.\n\n## Step 2: Delete the cache key after each database write\n\nDelete the key after the database transaction commits.\n\n```\nredis-cli DEL user:42\n```\n\nIn application code, use this order:\n\n1. Write to the database.\n2. Commit the transaction.\n3. Delete the cache key.\n\nDo not delete the key before the commit. If you do, another request can read the old row and write it back to the cache before the commit finishes.\n\n## Step 3: Set a TTL on every cached key\n\nSet a TTL so that stale data expires even when an invalidation fails.\n\n```\nredis-cli SET user:42 '{\"name\":\"Ana\"}' EX 300\n```\n\nThis sets the key to expire after 300 seconds.\n\nTradeoff: a shorter TTL gives fresher data but sends more reads to the database.\n\n## Step 4: Check that write and read paths use the same key name\n\nSearch your code for every place that builds the key. Confirm that each place uses the same format.\n\nExample mismatch:\n- Read path: `user:42`\n- Write path: `user:0042` or `User:42`\n\nA mismatch means the delete never removes the key that readers use.\n\nTo find keys that match a pattern, use:\n\n```\nredis-cli --scan --pattern 'user:*'\n```\n\nUse `SCAN` in production. Do not use `KEYS *` on a large instance, because it blocks the server.\n\n## Step 5: Check for replica lag\n\nIf reads go to a Redis replica, the replica can lag behind the primary.\n\nRun this command on the replica:\n\n```\nredis-cli INFO replication\n```\n\nCheck the `master_last_io_seconds_ago` and `master_link_status` fields. Read from the primary if the lag matters for your data.\n\n## Step 6: Consider event-based invalidation for many writers\n\nIf several services write to the database, add invalidation in one place. Use one of these options:\n\n- A database change feed, such as Debezium, that publishes changes to a message queue. A consumer deletes the matching keys.\n- A database trigger that publishes a message.\n\nTradeoff: this adds infrastructure and a delay between the change and the invalidation.\n\n## Quick checklist\n\n- The key is deleted after the database commit.\n- Every cached key has a TTL.\n- Read and write paths build the same key name.\n- Reads that need fresh data go to the primary.\n\nIf you share the code that reads and writes the cache, I can point to the exact line that causes the problem.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQS2w0KEAgUGAI4AUIIdGhpbmtpbmcSDBYiej44dz5UDAABdRoMvmAUhw4bHgiCoTVCIjBSK8UtDnNKSQYiOpoXBNnBdg4booTE9zutsU5U5qEogDbEM7k9OXoK1E+sQwbjmEkq+AxEMLA9hCe0m0fJ5Up146dp7BN65tXiyMuY3o+QJQtO9zAFE5/FDwLbqga/N1LqmBPX5M849ZXJwBCyACYMYD7DntevW7GH5bE9rbmHRMKDHdIvpRODSHAw44HJcuLMxLlInOq2gXapinK0Vih8nUlcUSkbqLrLcIGDhbjdOf6KcUzHjFbsN8m3OmxZ3gLnedpe9tbr36q1xZhyj1fnIANKwA1uAynuKzvb3qSuUGnQDvRwzGtanHa0uFm6bGGBD82xoCollwfbEApLqI/woVh/+leOyeML6DkcFT7/BYFD+cb/tL3eeTw55jFiEWrL2FOwuN2Pi1JLixFor1qrtZGlV7QTQUBi09Wqn2k+U6t8HOQidewO/ATmlN6mWARyGBxw0PShsvTmFJ8JGE/2WHw0eBZ2x3RhH+jl+Q1QVJlJGEFKrL6iYeX2aMAfNeJGGEGkDZAAdjDlSK0RRn52NuWKkeOUzzL77pPy2ET87I4fZvt1leHXUdMJvQbq3sRAGKhfqfBJgqLpiwd9kKiuR0EqFP7uEQnobAuha4Bgn0hp3PQNpSVtAG6J2F41EZn57SOU0Uale1ECaqGlMH+c9md72hc49yEBmh3aasy3AoBPIengchWty+eCclNjzgiDsZqxrA5fK/fv7Kowkx7OoHsFn5oItJR+OywkyW1kET2cYftNM6r58p3D9/sDUSKiDtbZWEfY9JOk9nEczUlpqPtjVPTyyZd/A5p/drDoj493V04HwVuvKtvk2Ce0BDu8OKYOG7s6SdIgviNh2xe0kjhGCZozUA6Q7o1Jt9a42r17a4PPwQGKp9swKOv3Vs1j/mrxkO5MiXOZFMJZzLDGUWCysSYBEYUD67XGnThuZeq62ZWU5eH4MF9l/igTzRo/sl7fjNFlqK/gHOVQZc2NBaebKzC0dBnQD4jBrabTOgxLRQsoPnKqsj5aaol98caSsTpxd/fgWk/8TiVY4+g/k9UObtsD63KcqnoUHoz+BH4RXb6l0t+7Qo15345N8kldQ5McI35zGGZg1S5A0YdJbbW3+Q4YoNMnoklvPTpxQtM7PgW1dswnFb4DlqqCdrbnSMoV6RbPxFt64Y7l0vXJuOZD1x5ccqSzvopmYl9sQPHwOLGn8HwUdqXFUBQZ1oOjYRFAar8E+H2OVEnU7Z95ihWdQhN/+kbBlNTjPkMBt5RlJqEkD4xE/1F2kFW7z5Luf0Yu4zZ4Zm1cLWuyvxnvmlZlDey85rMxEeoQmqlK1LTKmsmH7WI5Ep2IEpyPPAT3V94rXVFqjveBnnE2JI+Utq3a9Frhd6gYIYEulA+foaI6ET0qk8k4FK8ulXUcOtB6JFSDWc+B8BMFfh7S4JHG5eY0XpQcnR570z63XYyS78J37/MDzbVPDTFIwxpo4j8umETBGD8R0BZVJNF36lPRZLwlVma/238FCQhbQIHUjmdUmjGZzhLEenx8UPiyUgoYRLc+jvwV4cPyEzUZ6JQlI8HilMObH2efQciOSBDdOkP0NN82/BdaoS9FiAQkiPppVOLHP3pHqJg5LgRm0L3Lthm5N9okY3Zy5CBCV5mrLVRmk52iLK5uT2p/8ReklStriT9EbBIwibJHX/MKPeI3beyVMJwOvKn4TItpxnfFnZXNuLGJY6fMo1Q3Tx90LN8za/1sU/GDmM0vSTFmLvHXFZ2xeXYi6sjdvZutUHMV1hx1hBH6frwP15XalS7oRz2ftVEZjlIgQq9iokBo3UdTJmKQSs012XgJ8Gp9cKxjb2SxkJzbmlMUW69KV5pnKkT57qdYbD583/qlx33WFCWnlHJkRIQ+qt6ybospUYvRtQvcCikNXP2rboaCJfvuipfiLH7c3uDstOnwnl6uE5C1kbHCTC29rg7CboXBn1AIYGiC35tibl0jUBg00zTql8grSZybX9dB2cGvBi1r+fqN5/phBM2HrsMRxfKLC1cN7b0Pss8yDs9q8IPg+3flb/KUXHrIXZOKF3H4dx42XlXXQP8+8jC/xTd6bp9GsFeXoDzQDZK9nbSv6bpkW+CZD5a7MB9cjOBMajqr4Qm7jnc+5d5/KxHcJvuZ4L29uMqRrT8sdnrqjzAf8bpOH9IR/bjWGYsrn9DA85892BKIElqPSyPANGd36NFGOrYC970BzYRvGqVyn4Kof347ezRtlf5CAPQ/fFd35rUjhLYoHJxgZCeojkM1gPwHr2YYAQ==.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 172,
+          "completion_tokens": 1338,
+          "total_tokens": 1510,
+          "cost": 0.0006862,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0006862,
+            "upstream_inference_prompt_cost": 1.72e-05,
+            "upstream_inference_completions_cost": 0.000669
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 424,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:16:23.514Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 3141,
+      "moderation_latency": null,
+      "generation_time": 7457,
+      "tokens_prompt": 124,
+      "tokens_completion": 692,
+      "native_tokens_prompt": 172,
+      "native_tokens_completion": 1338,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 424,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0006862,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796156183-OdCpZ6EcflAhq3HbXZDa",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796156183-H4GnCqKSC869Xwlm8U32",
+      "upstream_id": "msg_011ChbcyweT9QmX48b4CaGGv",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbcyweT9QmX48b4CaGGv",
+          "is_byok": false,
+          "latency": 346,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0006862,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

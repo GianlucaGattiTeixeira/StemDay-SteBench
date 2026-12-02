@@ -1,0 +1,172 @@
+{
+  "call_id": "163449_qwen_qwen3.8-27b_fastapi-timeout_ste80_r1_f57674",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:34:49.782418+00:00",
+  "finished_at": "2026-12-01T19:35:18.888550+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:34:49.782442+00:00",
+      "latency_s": 19.19,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:34:59 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3015",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796153696-XFKy4ahsK6D9LCUdwWd6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=3VyZ1XYaKydHbK0M3iRUrwoNgFe1aeI4ED9HGIzEl5k-1796153696.6993592-1.0.1.1-zXdYMEWkRiFLgcPnaBVlnjuSFpzJEw5eRpBfvlsZqFs1BJ4FVHxrk3DBdwCeziuu5tZTgXTO7EhFtybLv.KdjALgWlxIl7DLrlqD8KBUv12YzKBBzILJg387fZYYVdx2; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:04:59 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634883c5f8c9d5e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796153696-XFKy4ahsK6D9LCUdwWd6",
+        "object": "chat.completion",
+        "created": 1796153696,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Reka",
+        "system_fingerprint": "vllm-0.34.0-283fe3e5",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nCheck nginx proxy timeouts.\n\n`proxy_read_timeout` can cause a 60 second timeout.\n\nAdd these lines to the nginx server or location block.\n\n```nginx\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\n```\n\nRun `nginx -t`.\n\nRun `nginx -s reload`.\n\nCheck the nginx error log.\n\nLook for an upstream timeout message.\n\nCheck the upstream process timeout.\n\nIf you use `gunicorn`, check the `gunicorn --timeout` value.\n\nIf you use `uvicorn`, check the process supervisor for a worker timeout.\n\nIf the worker restarts, the request will fail.\n\nCheck the FastAPI endpoint.\n\nIf the endpoint runs long CPU work, move the work to a worker.\n\nIf the endpoint waits on a database call, check the database timeout.\n\nIf the endpoint waits on an HTTP call, check the HTTP client timeout.\n\nIf the response streams, add `proxy_buffering off;`.\n\nCheck the client timeout.\n\nThe browser or API client can also time out.\n\nIf the task must run longer, return `202 Accepted`.\n\nUse a status endpoint to poll for the result.",
+              "refusal": null,
+              "reasoning": "We need answer user's question. Need produce final. User asks: FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check? Need write about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions. No claim compliance. Need probably bullet list? We can use simple sentences. Need include nginx proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, upstream timeouts, uvicorn/gunicorn timeout, ASGI app background tasks, endpoint blocking event loop, long-running code, database/network calls, client browser timeout? Also if 60 seconds exactly suggests nginx default proxy_read_timeout 60s. Need advise check: nginx config timeouts, upstream keepalive, server timeout, client timeout, application logs. Need mention exact flags? Commands? Maybe use configuration snippet? They said about 80% to ASD-STE100: short sentences. We can include config lines exactly? They are identifiers/commands. Need keep conditions. One instruction per sentence. Let's draft:\n\nCheck these items:\n\n1. Check nginx proxy timeouts.\nSet these directives in the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nReload nginx.\n\nBut instruction: \"Set these directives...\" one sentence? Could be okay. But if config block maybe not. Need short.\n\n2. Check the upstream server timeout.\nIf you use gunicorn with uvicorn workers, check the gunicorn --timeout setting.\nIf you use bare uvicorn, check Uvicorn --timeout-keep-alive? Actually uvicorn doesn't have request timeout by default? It has timeout-keep-alive for idle connections, not request. Gunicorn worker timeout can kill long requests. If using hypercorn? Also if behind proxy maybe X-Forwarded? Need not overdo.\n\n3. Check if endpoint does blocking work.\nRun a long CPU or DB task in a thread or task.\nUse FastAPI background tasks? But if client waits for response, background won't help for timeout if response not sent. Use streaming response or return 202 and poll.\n\n4. Check network calls.\nCheck database timeout. Check HTTP client timeout.\n\n5. Check client/browser timeout.\n\nNeed 80% STE: limited words? We can keep simple. Use common words. Maybe \"directive\" okay? \"upstream\" maybe okay? Could say \"nginx location\". Need avoid \"blocking\"? It's technical but necessary. Maybe \"Check if the endpoint blocks the event loop.\" That's okay? ASD-STE100 would avoid? But 80% not formal. Need active voice.\n\nPotential final:\n\nCheck the nginx timeout first.\nA 60 second timeout often means nginx proxy_read_timeout.\nAdd or change these settings in the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nTest and reload nginx.\nCheck nginx error log for \"upstream timed out\".\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use Uvicorn directly, check the process supervisor for a request or worker timeout.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker or thread pool.\nIf the endpoint waits on a database or HTTP call, check that timeout.\nIf the task must run longer than the client wait time, return an accepted response and poll for status.\nCheck the client timeout.\nBrowsers, mobile apps, and API clients can also time out.\n\nNeed one instruction per sentence. \"Add or change these settings...\" one instruction. \"Test and reload nginx\" two verbs? \"Test nginx. Reload nginx.\" Better.\n\nNeed maybe include exact command: nginx -t && nginx -s reload? Could include. But one instruction per sentence. \"Run nginx -t. Run nginx -s reload.\" Good. But if sudo? Keep simple.\n\nNeed maybe say \"if request is longer than 60s, increase.\" Keep condition.\n\nNeed ensure no filler. Final can be concise.\n\nCould include:\n\"Check these items:\n1. Check nginx timeouts. ...\"\n\nNeed maybe \"A 60 second timeout\" exact? It's not identifier. Good.\n\nLet's produce with simple sentences. Need not claim compliance. Ensure conditions: If, unless, only, not. We include if. No need unless/only. Keep \"not\" maybe \"If the request must not block...\" But okay.\n\nNeed maybe mention \"proxy_http_version 1.1\" and \"proxy_buffering off\" for streaming? Could be relevant if streaming response. But question general. We can add: \"If you stream a response, turn off proxy buffering. Add proxy_buffering off;\".\n\nNeed mention \"keepalive_timeout\"? Not request timeout. nginx keepalive is idle. Not cause 60s active. But could check.\n\nNeed maybe \"fastcgi\"? no.\n\nNeed maybe \"client_max_body_size\"? no.\n\nNeed maybe \"X-Accel-Buffering: no\" for FastAPI streaming. Could mention.\n\nNeed maybe \"uvicorn workers\"? Not.\n\nLet's final with numbered list. Each sentence short.\n\nPotential:\n\nCheck the nginx timeout first.\nA 60 second timeout often means proxy_read_timeout.\nAdd these lines to the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nRun nginx -t.\nRun nginx -s reload.\nCheck the nginx error log.\nLook for an upstream timeout message.\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use a supervisor, check the worker timeout.\nIf the worker restarts, the request will fail.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker.\nIf the endpoint waits on a database call, check the database timeout.\nIf the endpoint waits on an HTTP call, check the HTTP client timeout.\nIf the response streams, add proxy_buffering off;.\nCheck the client timeout.\nThe browser or API client can also time out.\nIf the task must run longer, return 202 Accepted.\nThen use a status endpoint to poll for the result.\n\nNeed one instruction per sentence. \"Look for...\" okay. \"If the response streams, add proxy_buffering off;.\" Good. Maybe \"return 202 Accepted\" one instruction. \"Then use...\" okay. Could be two? \"Then\" filler. Remove. \"Use a status endpoint to poll for the result.\" Good.\n\nNeed keep identifiers exactly? \"proxy_read_timeout\" etc. \"gunicorn --timeout\". \"202 Accepted\" status? okay. \"nginx -t\", \"nginx -s reload\". Good.\n\nNeed maybe \"proxy_buffering off;\" exact. Good.\n\nNeed maybe \"Uvicorn\" capitalization? User used uvicorn. Keep exact? They said uvicorn lowercase. Use \"uvicorn\" if mention? I didn't. Maybe \"If you use uvicorn, check the process supervisor\". But uvicorn doesn't have request timeout. Use \"If you use uvicorn, check the process supervisor for a worker timeout.\" Good.\n\nNeed 80% STE: Maybe \"first\" filler? Could remove. \"Check the nginx timeout.\" Good. \"A 60 second timeout often means proxy_read_timeout.\" Is \"often\" filler? It's useful. Could be \"This usually means proxy_read_timeout.\" But \"usually\" maybe not STE. \"Check nginx proxy_read_timeout. It can cause a 60 second timeout.\" Good.\n\nLet's make final very terse.\n\nCheck nginx proxy timeouts.\nproxy_read_timeout can cause a 60 second timeout.\nAdd these lines to the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nRun nginx -t.\nRun nginx -s reload.\nCheck the nginx error log.\nLook for an upstream timeout message.\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use uvicorn, check the process supervisor for a worker timeout.\nIf the worker restarts, the request will fail.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker.\nIf the endpoint waits on a database call, check the database timeout.\nIf the endpoint waits on an HTTP call, check the HTTP client timeout.\nIf the response streams, add proxy_buffering off;.\nCheck the client timeout.\nThe browser or API client can also time out.\nIf the task must run longer, return 202 Accepted.\nUse a status endpoint to poll for the result.\n\nThis is good. Need maybe \"Add these lines\" instruction. Good.\n\nCould include \"If the endpoint uses a BackgroundTask, it does not keep the response waiting.\" Not necessary.\n\nNeed maybe \"only if\" no.\n\nFinal. Ensure no claim compliance. Good.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user's question. Need produce final. User asks: FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check? Need write about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions. No claim compliance. Need probably bullet list? We can use simple sentences. Need include nginx proxy_read_timeout, proxy_connect_timeout, proxy_send_timeout, upstream timeouts, uvicorn/gunicorn timeout, ASGI app background tasks, endpoint blocking event loop, long-running code, database/network calls, client browser timeout? Also if 60 seconds exactly suggests nginx default proxy_read_timeout 60s. Need advise check: nginx config timeouts, upstream keepalive, server timeout, client timeout, application logs. Need mention exact flags? Commands? Maybe use configuration snippet? They said about 80% to ASD-STE100: short sentences. We can include config lines exactly? They are identifiers/commands. Need keep conditions. One instruction per sentence. Let's draft:\n\nCheck these items:\n\n1. Check nginx proxy timeouts.\nSet these directives in the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nReload nginx.\n\nBut instruction: \"Set these directives...\" one sentence? Could be okay. But if config block maybe not. Need short.\n\n2. Check the upstream server timeout.\nIf you use gunicorn with uvicorn workers, check the gunicorn --timeout setting.\nIf you use bare uvicorn, check Uvicorn --timeout-keep-alive? Actually uvicorn doesn't have request timeout by default? It has timeout-keep-alive for idle connections, not request. Gunicorn worker timeout can kill long requests. If using hypercorn? Also if behind proxy maybe X-Forwarded? Need not overdo.\n\n3. Check if endpoint does blocking work.\nRun a long CPU or DB task in a thread or task.\nUse FastAPI background tasks? But if client waits for response, background won't help for timeout if response not sent. Use streaming response or return 202 and poll.\n\n4. Check network calls.\nCheck database timeout. Check HTTP client timeout.\n\n5. Check client/browser timeout.\n\nNeed 80% STE: limited words? We can keep simple. Use common words. Maybe \"directive\" okay? \"upstream\" maybe okay? Could say \"nginx location\". Need avoid \"blocking\"? It's technical but necessary. Maybe \"Check if the endpoint blocks the event loop.\" That's okay? ASD-STE100 would avoid? But 80% not formal. Need active voice.\n\nPotential final:\n\nCheck the nginx timeout first.\nA 60 second timeout often means nginx proxy_read_timeout.\nAdd or change these settings in the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nTest and reload nginx.\nCheck nginx error log for \"upstream timed out\".\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use Uvicorn directly, check the process supervisor for a request or worker timeout.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker or thread pool.\nIf the endpoint waits on a database or HTTP call, check that timeout.\nIf the task must run longer than the client wait time, return an accepted response and poll for status.\nCheck the client timeout.\nBrowsers, mobile apps, and API clients can also time out.\n\nNeed one instruction per sentence. \"Add or change these settings...\" one instruction. \"Test and reload nginx\" two verbs? \"Test nginx. Reload nginx.\" Better.\n\nNeed maybe include exact command: nginx -t && nginx -s reload? Could include. But one instruction per sentence. \"Run nginx -t. Run nginx -s reload.\" Good. But if sudo? Keep simple.\n\nNeed maybe say \"if request is longer than 60s, increase.\" Keep condition.\n\nNeed ensure no filler. Final can be concise.\n\nCould include:\n\"Check these items:\n1. Check nginx timeouts. ...\"\n\nNeed maybe \"A 60 second timeout\" exact? It's not identifier. Good.\n\nLet's produce with simple sentences. Need not claim compliance. Ensure conditions: If, unless, only, not. We include if. No need unless/only. Keep \"not\" maybe \"If the request must not block...\" But okay.\n\nNeed maybe mention \"proxy_http_version 1.1\" and \"proxy_buffering off\" for streaming? Could be relevant if streaming response. But question general. We can add: \"If you stream a response, turn off proxy buffering. Add proxy_buffering off;\".\n\nNeed mention \"keepalive_timeout\"? Not request timeout. nginx keepalive is idle. Not cause 60s active. But could check.\n\nNeed maybe \"fastcgi\"? no.\n\nNeed maybe \"client_max_body_size\"? no.\n\nNeed maybe \"X-Accel-Buffering: no\" for FastAPI streaming. Could mention.\n\nNeed maybe \"uvicorn workers\"? Not.\n\nLet's final with numbered list. Each sentence short.\n\nPotential:\n\nCheck the nginx timeout first.\nA 60 second timeout often means proxy_read_timeout.\nAdd these lines to the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nRun nginx -t.\nRun nginx -s reload.\nCheck the nginx error log.\nLook for an upstream timeout message.\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use a supervisor, check the worker timeout.\nIf the worker restarts, the request will fail.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker.\nIf the endpoint waits on a database call, check the database timeout.\nIf the endpoint waits on an HTTP call, check the HTTP client timeout.\nIf the response streams, add proxy_buffering off;.\nCheck the client timeout.\nThe browser or API client can also time out.\nIf the task must run longer, return 202 Accepted.\nThen use a status endpoint to poll for the result.\n\nNeed one instruction per sentence. \"Look for...\" okay. \"If the response streams, add proxy_buffering off;.\" Good. Maybe \"return 202 Accepted\" one instruction. \"Then use...\" okay. Could be two? \"Then\" filler. Remove. \"Use a status endpoint to poll for the result.\" Good.\n\nNeed keep identifiers exactly? \"proxy_read_timeout\" etc. \"gunicorn --timeout\". \"202 Accepted\" status? okay. \"nginx -t\", \"nginx -s reload\". Good.\n\nNeed maybe \"proxy_buffering off;\" exact. Good.\n\nNeed maybe \"Uvicorn\" capitalization? User used uvicorn. Keep exact? They said uvicorn lowercase. Use \"uvicorn\" if mention? I didn't. Maybe \"If you use uvicorn, check the process supervisor\". But uvicorn doesn't have request timeout. Use \"If you use uvicorn, check the process supervisor for a worker timeout.\" Good.\n\nNeed 80% STE: Maybe \"first\" filler? Could remove. \"Check the nginx timeout.\" Good. \"A 60 second timeout often means proxy_read_timeout.\" Is \"often\" filler? It's useful. Could be \"This usually means proxy_read_timeout.\" But \"usually\" maybe not STE. \"Check nginx proxy_read_timeout. It can cause a 60 second timeout.\" Good.\n\nLet's make final very terse.\n\nCheck nginx proxy timeouts.\nproxy_read_timeout can cause a 60 second timeout.\nAdd these lines to the nginx server or location block.\nproxy_read_timeout 300s;\nproxy_connect_timeout 300s;\nproxy_send_timeout 300s;\nRun nginx -t.\nRun nginx -s reload.\nCheck the nginx error log.\nLook for an upstream timeout message.\nCheck the upstream process timeout.\nIf you use gunicorn, check the gunicorn --timeout value.\nIf you use uvicorn, check the process supervisor for a worker timeout.\nIf the worker restarts, the request will fail.\nCheck the FastAPI endpoint.\nIf the endpoint runs long CPU work, move the work to a worker.\nIf the endpoint waits on a database call, check the database timeout.\nIf the endpoint waits on an HTTP call, check the HTTP client timeout.\nIf the response streams, add proxy_buffering off;.\nCheck the client timeout.\nThe browser or API client can also time out.\nIf the task must run longer, return 202 Accepted.\nUse a status endpoint to poll for the result.\n\nThis is good. Need maybe \"Add these lines\" instruction. Good.\n\nCould include \"If the endpoint uses a BackgroundTask, it does not keep the response waiting.\" Not necessary.\n\nNeed maybe \"only if\" no.\n\nFinal. Ensure no claim compliance. Good.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 174,
+          "completion_tokens": 2274,
+          "total_tokens": 2448,
+          "cost": 0.0034458,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0034458,
+            "upstream_inference_prompt_cost": 3.48e-05,
+            "upstream_inference_completions_cost": 0.003411
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2009,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:34:56.703Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 375,
+      "moderation_latency": null,
+      "generation_time": 11838,
+      "tokens_prompt": 131,
+      "tokens_completion": 2339,
+      "native_tokens_prompt": 174,
+      "native_tokens_completion": 2274,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2009,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0034458,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796153696-gg7s2J8cZ2bOYl1VaKfw",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796153696-XFKy4ahsK6D9LCUdwWd6",
+      "upstream_id": "chatcmpl-3303486b-4078-4435-9c19-deae0b2c93cc",
+      "provider_responses": [
+        {
+          "endpoint_id": "15086968-df2f-4d69-86bb-c74c31644bb6",
+          "id": "chatcmpl-3303486b-4078-4435-9c19-deae0b2c93cc",
+          "is_byok": false,
+          "latency": 375,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Reka",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0034458,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Reka",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

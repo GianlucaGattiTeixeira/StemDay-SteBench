@@ -1,0 +1,168 @@
+{
+  "call_id": "173738_qwen_qwen3.8-27b_force-push_plain_r2_a0f21b",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:37:38.614832+00:00",
+  "finished_at": "2026-12-01T20:38:35.550808+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:37:38.614845+00:00",
+      "latency_s": 9.7,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:37:42 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3009",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796157459-toKUstdGL77V5Gzr6Tp2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=iTwhdhvzeQBChranwoKgxpKNFDH3IXRObYurheNae.0-1796157459.4650264-1.0.1.1-cw56JdmdR6lCccA1FloIxvHHJFpUVDcvUxix4OXNnYUKQzVPL7pIGky5fvC9dpYCk6zVFHDsxUbImXGbeflD.AQeqBsCveSydczj_rHz0D1wZsk3WmP3fRfxu1dDyuiz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:07:42 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634e419ad2dc155-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796157459-toKUstdGL77V5Gzr6Tp2",
+        "object": "chat.completion",
+        "created": 1796157459,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Reka",
+        "system_fingerprint": "vllm-0.34.0-283fe3e5",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\n`git push --force` overwrites the remote branch with your local history. It is dangerous because it can discard commits that others have pushed.\n\n## When it is generally safe\n\nUse `git push --force` only when:\n\n1. **The branch is private to you**\n   - No one else is working on it.\n   - No pull requests, CI pipelines, or other branches depend on it.\n\n2. **You are intentionally rewriting your own work**\n   - After `git rebase`\n   - After `git commit --amend`\n   - After `git reset --hard`\n   - After removing a bad commit you pushed earlier\n\n3. **You have verified the remote branch has not diverged**\n   - Run `git fetch` first\n   - Check the remote state before force pushing\n\n4. **You can afford to lose the remote history if needed**\n   - The branch can be recreated\n   - No important work exists only on the remote\n\nEven in safe cases, prefer:\n\n```bash\ngit push --force-with-lease\n```\n\ninstead of:\n\n```bash\ngit push --force\n```\n\n## Why `--force-with-lease` is better\n\n`git push --force` blindly overwrites the remote branch.\n\n`git push --force-with-lease` only overwrites it if the remote branch still matches the state you last knew about. This reduces the chance of accidentally overwriting someone else’s new commits.\n\nExample:\n\n```bash\ngit fetch\ngit push --force-with-lease\n```\n\nIn many modern Git versions, you can also use the short form:\n\n```bash\ngit push --force-with-lease\n```\n\nIf it fails, someone else likely pushed to the branch. Stop and coordinate.\n\n## What to use instead of force pushing\n\n### 1. If you rebased your own branch\n\nUse:\n\n```bash\ngit push --force-with-lease\n```\n\nThis is usually acceptable if the branch is only yours.\n\nExample:\n\n```bash\ngit pull --rebase\ngit push --force-with-lease\n```\n\n### 2. If you need to undo a commit on a shared branch\n\nDo **not** rewrite shared history.\n\nInstead, use:\n\n```bash\ngit revert <commit-sha>\ngit push\n```\n\nThis creates a new commit that reverses the unwanted changes without rewriting history.\n\nExample:\n\n```bash\ngit revert abc1234\ngit push\n```\n\n### 3. If you accidentally committed too much\n\nCreate a revert or reset only if the branch is safe.\n\nSafe personal branch:\n\n```bash\ngit reset --hard HEAD~1\ngit push --force-with-lease\n```\n\nShared branch:\n\n```bash\ngit revert HEAD\ngit push\n```\n\n### 4. If the branch is protected\n\nDo not force push. Instead:\n\n- Create a new branch\n- Open a pull request\n- Ask a maintainer to update the branch\n- Use `git revert` instead of rewriting history\n\n### 5. If you need to reset a shared main/master branch\n\nDo not do this casually.\n\nPreferred alternatives:\n\n- `git revert` the bad commits\n- Coordinate with the team\n- Ask a maintainer with authority to update the remote\n- Restore from backup only as a last resort\n\nIf you absolutely must reset a shared branch, the remote ref can be reset by a server administrator, for example:\n\n```bash\ngit update-ref refs/heads/main <correct-sha>\n```\n\nBut normal users should not do this. It affects everyone.\n\n## When it is not safe\n\nAvoid `git push --force` on:\n\n- `main`, `master`, `develop`, or other shared integration branches\n- Branches with active pull requests\n- Branches used by CI/CD\n- Branches other people have pulled or based work on\n- Any branch where you are not certain no one else has pushed\n\n## Practical rule\n\nUse this decision process:\n\n```text\nIs this branch only mine?\n├── Yes → git push --force-with-lease is often okay\n└── No  → do not force push\n          Use git revert, pull --rebase, merge, or ask for help.\n```\n\n## Recommended habits\n\n1. Prefer normal pushes:\n\n   ```bash\n   git push\n   ```\n\n2. Before force pushing, fetch:\n\n   ```bash\n   git fetch\n   ```\n\n3. Use lease:\n\n   ```bash\n   git push --force-with-lease\n   ```\n\n4. If unsure, do not rewrite history:\n\n   ```bash\n   git revert <commit>\n   git push\n   ```\n\n5. Protect important branches in your Git server to prevent force pushes.\n\n## Short answer\n\nUse `git push --force` only on private branches where you are certain no one else depends on the current remote history. Prefer `git push --force-with-lease`. On shared branches, do not force push; use `git revert`, `git pull --rebase`, merges, or coordination with the team instead.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need provide detailed, practical answer. Need mention force push risks, safe cases, personal branches, no shared work, rebases, force-with-lease, --force-with-lease, alternatives like git pull --rebase, merge, revert, reset, new branch, coordination. Also discuss shared branch danger, detached? Need include exact commands and maybe policy. Let's craft. Final in English. Need ensure answer covers when safe, what use instead. Could mention --force-with-lease as replacement when forced. Also mention if remote has changes by others. If it's your private fork/branch and no one else based work, safe-ish. Also CI? Protected branches. Use PR? Need explain force push rewrites remote history. `git push --force` overwrites remote ref with local, can lose commits others have. `--force-with-lease` checks remote matches what you know before overwrite, reducing races. But not full safety if others pushed to other branches or fetched? Actually lease checks ref remote. It prevents overwriting if remote has moved since your last fetch? It may not catch all if you didn't fetch, but helps. Use `git fetch` first. Alternative: don't rewrite shared history; create a new commit (`git revert`), `git pull --rebase`, merge. If you accidentally pushed to main, use revert, ask team, reset remote? Could mention `git update-ref` on server but not recommended. Need maybe answer: Safe if: branch only you use; remote branch can be deleted; you have coordination; remote hasn't diverged; backup; no one has based work; CI/CD not relying. Even then use --force-with-lease.\n\nNeed structure: short summary, safe cases, unsafe cases, what use instead, command examples, best practices. Also mention `--force` on local? not push.\n\nLet's produce final.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need provide detailed, practical answer. Need mention force push risks, safe cases, personal branches, no shared work, rebases, force-with-lease, --force-with-lease, alternatives like git pull --rebase, merge, revert, reset, new branch, coordination. Also discuss shared branch danger, detached? Need include exact commands and maybe policy. Let's craft. Final in English. Need ensure answer covers when safe, what use instead. Could mention --force-with-lease as replacement when forced. Also mention if remote has changes by others. If it's your private fork/branch and no one else based work, safe-ish. Also CI? Protected branches. Use PR? Need explain force push rewrites remote history. `git push --force` overwrites remote ref with local, can lose commits others have. `--force-with-lease` checks remote matches what you know before overwrite, reducing races. But not full safety if others pushed to other branches or fetched? Actually lease checks ref remote. It prevents overwriting if remote has moved since your last fetch? It may not catch all if you didn't fetch, but helps. Use `git fetch` first. Alternative: don't rewrite shared history; create a new commit (`git revert`), `git pull --rebase`, merge. If you accidentally pushed to main, use revert, ask team, reset remote? Could mention `git update-ref` on server but not recommended. Need maybe answer: Safe if: branch only you use; remote branch can be deleted; you have coordination; remote hasn't diverged; backup; no one has based work; CI/CD not relying. Even then use --force-with-lease.\n\nNeed structure: short summary, safe cases, unsafe cases, what use instead, command examples, best practices. Also mention `--force` on local? not push.\n\nLet's produce final.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 1496,
+          "total_tokens": 1567,
+          "cost": 0.0022582,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0022582,
+            "upstream_inference_prompt_cost": 1.42e-05,
+            "upstream_inference_completions_cost": 0.002244
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 412,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:37:39.467Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 762,
+      "moderation_latency": null,
+      "generation_time": 8451,
+      "tokens_prompt": 19,
+      "tokens_completion": 1558,
+      "native_tokens_prompt": 71,
+      "native_tokens_completion": 1496,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 412,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0022582,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796157459-Yw6q1c9JdhwFi7q1k2BR",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796157459-toKUstdGL77V5Gzr6Tp2",
+      "upstream_id": "chatcmpl-1ac27cc4-b002-4d52-b91d-0fabd0fa874c",
+      "provider_responses": [
+        {
+          "endpoint_id": "15086968-df2f-4d69-86bb-c74c31644bb6",
+          "id": "chatcmpl-1ac27cc4-b002-4d52-b91d-0fabd0fa874c",
+          "is_byok": false,
+          "latency": 762,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Reka",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0022582,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Reka",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

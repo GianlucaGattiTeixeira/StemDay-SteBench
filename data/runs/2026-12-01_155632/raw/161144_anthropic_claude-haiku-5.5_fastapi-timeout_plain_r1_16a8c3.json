@@ -1,0 +1,119 @@
+{
+  "call_id": "161144_anthropic_claude-haiku-5.5_fastapi-timeout_plain_r1_16a8c3",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:11:44.849813+00:00",
+  "finished_at": "2026-12-01T19:12:49.049159+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:11:44.849839+00:00",
+      "latency_s": 7.32,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:11:47 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152304-9SpG7RtG6UAiRXqdV6IM",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=_bvRMXfHEmVb0GQIijv3DSsFXhKwHWaTS3Fg8TaEX5A-1796152304.7244687-1.0.1.1-swWMLTE8fEAq1CBr2ABIt1mZRinyaKaNwvP6DvVi9DuURxrWSlOEd6xH8P1a.9RKcniCKZCHFRGyUEbLTvW1682H45zvktRVTinxKtq5c4dZInDqHuEVVBSvldkz527O; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:41:47 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63466408e09b27d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152304-9SpG7RtG6UAiRXqdV6IM",
+        "object": "chat.completion",
+        "created": 1796152304,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "The 60-second cutoff matches nginx's default `proxy_read_timeout`, so start there. Check whether the request is actually slow or whether a proxy is cutting it off.\n\n**1. Check nginx's proxy timeouts (most likely)**\n\nnginx defaults are `proxy_connect_timeout 60s`, `proxy_send_timeout 60s`, and `proxy_read_timeout 60s`. If the endpoint doesn't send any response bytes for 60 seconds, nginx gives up, returns a 504, and logs `upstream timed out (110: Connection timed out) while reading response header from upstream`.\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_http_version 1.1;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n\n    proxy_connect_timeout 10s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n}\n```\n\nReload with `sudo nginx -t && sudo systemctl reload nginx`. Raising the timeout is a valid fix for genuinely long jobs, but for very long work consider a background task and polling instead.\n\n**2. Read the logs to confirm the source**\n\n- `/var/log/nginx/error.log` shows whether nginx timed out (`upstream timed out`).\n- The uvicorn/gunicorn log shows whether the request reached the app and how long it ran.\n- If the app logs the request finishing after 60s, the endpoint is slow. If it never logs completion, the app may be stuck or the connection was dropped.\n\n**3. Check the process manager**\n\n- **Gunicorn** has its own `--timeout` (default 30s) and kills workers that stay silent that long. If you run `gunicorn -k uvicorn.workers.UvicornWorker`, raise it with `--timeout 300`.\n- **systemd or Docker** may have their own limits, but these rarely produce a clean 60s cutoff.\n\n**4. Check anything in front of nginx**\n\n- A cloud load balancer (AWS ALB defaults to 60s idle timeout, for example) or a CDN/Cloudflare proxy can impose its own limit. Raise the idle timeout there too.\n- If the response is streamed, nginx buffering can delay output. Try `proxy_buffering off;` for streaming endpoints.\n\n**5. Make sure the endpoint isn't blocking the event loop**\n\nThis explains \"works locally but not behind nginx\" when local tests use small inputs or fewer concurrent requests.\n- Blocking calls (`requests`, synchronous DB drivers, `time.sleep`, CPU-heavy loops) inside an `async def` endpoint block the whole event loop, so other requests stall too.\n- Use `async` libraries (httpx, asyncpg, etc.), or declare the endpoint as plain `def` so FastAPI runs it in a threadpool, or offload CPU work to a process pool or background worker.\n\n**6. Reproduce it directly**\n\nBypass nginx to isolate the problem:\n```bash\ntime curl -v http://127.0.0.1:8000/your-endpoint\n```\nIf that takes more than 60s, the endpoint itself is slow. If it's fast, the problem is in the proxy chain.\n\nTell me your nginx config, how you start the app (uvicorn alone, gunicorn, Docker), and what the nginx error log says, and I can pinpoint it.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQSlwkKEAgUGAI4AUIIdGhpbmtpbmcSDN73LrGifA1MQ258lBoMaCv7Oe3kDwPc+i1uIjA9TK6mO8aanpTiRISMkiJUVa/JilATtdf2A4+PgcT8CryMO3kkwDHI3rmUcQCg1xEqtAjomIJ2YBEY6TO6ECOTFSBg2ArrCgoSoCbQeArT8AJn6N96/RPi3a9XgWALudVkuIy0baNgu9fqlfTGZz2OX+TCj3dU6nU8rvCRsAcMy9a8nixR0Jsv2xFWyPX0IiEAdkI+krihXOoI6pA8paAKFhLp7YLRt9SCaee3kOSjCtey73DRq3iDeslGsp7o7I+gn6hP5hE3877OslK+nBHNUo3GtaOfapu+pAAbb0msnvMpVLWkSVq7Lf83HYVKU83WiMLytIs+spNFOxRftHAKQ/CPQkA9BT5vvnqLMAKsjnw/TSGirMXHITbojddLRDmH4lZK2164+gY2dx+om18VsF5zhYStvxRoY4eZkBSa5JsrbSUQcHgW/RECdc5oyXzJvTl3J2gnDPwS8aZ5n65veWZQIs2ytl8zrIID+edfhILtEYJlxS7rW9AT38yL87f6whJ+hASCM5bd4NWuV1ymotkfqYDFso8iFPVb8+HNy2UXW7wJKOAeL/XTPULRrgUvLemR0gO/b2+WELXhPg8/FmazsZZEzLCzVuW4LRgQAK37kq6aFf/F3nXU7g2VlxIXsLmFXGLZ0X/w4P9xzUG3GzYwmLQLH32z/UuTACyAJvpEeriplAudAnHT3r7ScDt28VgguaGpu/BXSovjfNWBsscYq/Tcu/zN5zhKdcsHMR/kLcJxgTYyANs32Rs5BCdWI720Ohkbvco3Ea9MMnF5WO0UuqyCOs2TiakMJWzK0rwFL4AxB2vwzz186Yfo96W4NIphwVXnUez5DpiPJDAHHb6Rlt/EnQwBeDRFdAe59o5iTDremJPwILcej88s44tWiNvCTpTECJI8Vi1knYP1B7DRP4UBRDHGNOUbKM0DGZrk9SzljaEUutL8S6naSFlZzo+odNhSiGKEqHJUNPV7kne7/v7E6z+90mqwaYIq5FcbuItBkVz5r9mkD5rdSuxZ8h/iZr91A/bopchkgQfHk3IU9gye4mYHGmzru9HLfFBuVX58ZQOm9vViDXJkXvpPX6Btsczvweny4mY9D1QBDZdo85bfudPxBWpdsCCFAflOw/XiUp/a8ju0KdNGLXOQisEaPwUar/WQOsfRAiCgxlhZ+C9Q7YMnAlqCHGG8xrdw95lVN7lGzp4Hq5gNWWGQdbEIC0lRC24+yNbEuiW3s7CBtjtF3pWM4LfNsc3EMb17tQPMDivaeEjA2c87bXQmgJ6H3fE2V/xGoDg3Dl05OXjW/Qjb7WONoexFYpgulDYCtY1UNC/P3+ZYBtFMrFV3NH+o4lZgAWQBu6yJCFY96Ri3NDbeigkUNku2HNkw4UFHvUTOoFEoaFvC+TKyn7CItQoxHJloEyqQRjMkNmBiOOHfb6ELOnpJJXhYlIAKh/JDH4BebkOeNGiDUMzwiQWMj65a6Ar7/L2Qn2tHsXuWniSXGFOxgxgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 48,
+          "completion_tokens": 1393,
+          "total_tokens": 1441,
+          "cost": 0.0007013,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0007013,
+            "upstream_inference_prompt_cost": 4.8e-06,
+            "upstream_inference_completions_cost": 0.0006965
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 210,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152304-9SpG7RtG6UAiRXqdV6IM not found",
+        "code": 404
+      }
+    }
+  }
+}

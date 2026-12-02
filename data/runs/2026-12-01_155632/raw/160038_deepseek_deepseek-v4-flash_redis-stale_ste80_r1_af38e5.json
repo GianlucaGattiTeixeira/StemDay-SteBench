@@ -1,0 +1,164 @@
+{
+  "call_id": "160038_deepseek_deepseek-v4-flash_redis-stale_ste80_r1_af38e5",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:00:38.115683+00:00",
+  "finished_at": "2026-12-01T19:01:12.726055+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:00:38.115696+00:00",
+      "latency_s": 11.44,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:00:47 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151644-MMnCbiTfzRYxjughzlsM",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=TVrdmBX56Wl8z.ZuTP.2JUX4lXctKT0EBKULt360GmU-1796151644.9798894-1.0.1.1-f3AmxPgulWvyV35ln8EAfR_vY7eWP9gcQ.e7x.x3k300F62AZYuLCYGF8JQ0W84GKgprWpil08qYFD.mHR6ncvG6Tjct3M9hWYOMtvmnjMjwx_r5sFml0T3Gltl8oIVm; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:30:47 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63456251ba64e64-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151644-MMnCbiTfzRYxjughzlsM",
+        "object": "chat.completion",
+        "created": 1796151644,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "To fix stale data in Redis after a database update, invalidate or refresh the cache.\n\n1. Use an explicit cache invalidation strategy.\n\n2. After you update the database, delete or update the corresponding Redis key.\n\nExample action set:\n\n- Update the database record.\n- Run `DEL mykey` in Redis if the key is `mykey`.\n- Or run `SET mykey new_value` to write the fresh data.\n\nIf you use a cache-aside pattern, remove the stale entry. The next read will miss the cache and fetch the correct data from the database.\n\nIf you use write-through caching, update the database and the cache in the same transaction.\n\nIf you use TTL (time-to-live), set an appropriate expiration on every cached key. Example: `EXPIRE mykey 3600`. The key will expire and reload automatically, but only after the TTL ends.\n\nIf your application uses a Redis client library with automatic serialization, check that the library does not cache responses client-side. Disable client-side caching if it exists.\n\nDo not mix caches that do not synchronize. If you have multiple cache layers, invalidate each layer.\n\nIf you need eventual consistency, accept that stale data can exist for a short time. This tradeoff improves read performance but increases complexity.\n\nTest your invalidation logic after every update to the database.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 281,
+          "total_tokens": 394,
+          "cost": 6.133e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 6.133e-05,
+            "upstream_inference_prompt_cost": 1.356e-05,
+            "upstream_inference_completions_cost": 4.777e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:00:44.982Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 446,
+      "moderation_latency": null,
+      "generation_time": 4182,
+      "tokens_prompt": 124,
+      "tokens_completion": 330,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 281,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 6.133e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151644-FIvoOtPC3Qwkqj8dkSzZ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151644-MMnCbiTfzRYxjughzlsM",
+      "upstream_id": "ac6020ea9b1f4436bfaaa998e7bfc0ec",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "ac6020ea9b1f4436bfaaa998e7bfc0ec",
+          "is_byok": false,
+          "latency": 446,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 6.133e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

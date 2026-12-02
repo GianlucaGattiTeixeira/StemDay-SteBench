@@ -1,0 +1,160 @@
+{
+  "call_id": "170155_deepseek_deepseek-v4-flash_force-push_plain_r2_db6a03",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:01:55.543567+00:00",
+  "finished_at": "2026-12-01T20:02:48.609295+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:01:55.543592+00:00",
+      "latency_s": 8.79,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:01:59 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155316-XeRsazhn4fEMN7hyLWtW",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=rtKEGh44YgQklmzaL6uk8pVI.3wphO.MGD5ADx.OOeA-1796155316.4384594-1.0.1.1-rbFots.xyeXq1xdnwuNhzizYtQ6f86Qfb.VWC9BWTLoQhfClx3shH.LEWLqm8v.QjSIVt_dZ.PEnJDpoX2MA05Yh6kkofNqLff0nsktSVDyDG8fb3WrweCV4BH3FPGCv; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:31:59 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634afc7bb83b27d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155316-XeRsazhn4fEMN7hyLWtW",
+        "object": "chat.completion",
+        "created": 1796155316,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "`git push --force` should be used **only in very specific, controlled situations** where you are absolutely certain no one else has based work on the commits you’re about to overwrite. Even then, **prefer safer alternatives** like `--force-with-lease`.\n\n## When `--force` might be acceptable (with caution):\n\n| Situation | Why it's safer? |\n|-----------|----------------|\n| **You're working alone** on a feature branch in a private repo | No one else depends on the branch history |\n| **Immediately after pushing** (within minutes) and you catch a mistake | Low chance someone pulled or branched from it |\n| **Rebasing/squashing a branch before merging** (and you're the sole contributor on that branch) | You control the entire workflow |\n| **Force-pushing to a `chore` or `wip` branch** that is clearly temporary | Team knows not to rely on it |\n| **Removing accidentally committed secrets or large files** (then immediately rotate keys) | Security urgency overrules normal caution |\n\n## Critical: When you should **NEVER** use `--force`:\n\n- **On shared branches** (like `main`, `master`, `develop`, `release/*`) — unless your team has an explicit \"force push allowed\" policy (very rare)\n- **On a branch someone else has reviewed, checked out, or based a PR on** — you'll break their work\n- **When you haven't communicated with the team first** — always announce before force-pushing\n\n## Safer alternatives to `git push --force`:\n\n| Command | What it does | When to use |\n|---------|-------------|-------------|\n| `git push --force-with-lease` | Only force-pushes **if no one else has pushed new commits** to the same branch since your last fetch. Rejects if the remote has changed. | **This is your default** — use it instead of `--force` 95% of the time |\n| `git push --force-if-includes` | Only force-pushes if your local copy already includes the remote's latest commits (prevents overwriting work you haven't seen) | Good when rebasing and want extra safety |\n| `git push --force-with-lease=<refspec>` | Checks only a specific ref (e.g., `--force-with-lease=origin/feature-x`) | When you've verified exactly what should be overwritten |\n| `git push origin +HEAD:branch` | Force-push (the `+` prefix is equivalent to `--force`) | Essentially same as `--force` — only use after team approval |\n| `git revert` instead | Creates a **new commit** that undoes changes, rather than rewriting history | **Best for shared/public branches** — preserves history for others |\n\n## Recommended workflow:\n\n```bash\n# 1. First, try a regular push\ngit push\n\n# 2. If rejected, fetch and check what changed\ngit fetch origin\ngit log origin/feature-x..HEAD\n\n# 3. Use the safer option\ngit push --force-with-lease\n\n# 4. Only if that fails (and you've confirmed it's safe):\ngit push --force\n```\n\n## Golden rule:\n\n**`--force` rewrites history. `--force-with-lease` adds a safety check. If you can't use `--force-with-lease`, you probably shouldn't use `--force` at all.**\n\nIn most team environments, the answer to \"is it safe?\" will be **almost never on shared branches**, and **only after explicit communication on personal branches**.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 23,
+          "completion_tokens": 757,
+          "total_tokens": 780,
+          "cost": 0.00013145,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00013145,
+            "upstream_inference_prompt_cost": 2.76e-06,
+            "upstream_inference_completions_cost": 0.00012869
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:01:56.44Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 490,
+      "moderation_latency": null,
+      "generation_time": 7482,
+      "tokens_prompt": 19,
+      "tokens_completion": 798,
+      "native_tokens_prompt": 23,
+      "native_tokens_completion": 757,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00013145,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155316-UFB6yL8kLdBMQZjtrkAQ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155316-XeRsazhn4fEMN7hyLWtW",
+      "upstream_id": "d3b43580fe954e02a2f224cc98043ba4",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "d3b43580fe954e02a2f224cc98043ba4",
+          "is_byok": false,
+          "latency": 490,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00013145,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

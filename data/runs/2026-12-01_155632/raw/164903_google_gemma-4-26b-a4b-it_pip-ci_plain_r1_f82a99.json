@@ -1,0 +1,160 @@
+{
+  "call_id": "164903_google_gemma-4-26b-a4b-it_pip-ci_plain_r1_f82a99",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:49:03.891575+00:00",
+  "finished_at": "2026-12-01T19:49:20.130628+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:49:03.891600+00:00",
+      "latency_s": 4.79,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:49:06 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3043",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796154543-KkiiiexRtvOKOlRSGwRt",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=4AoopZ1U7.upFQdwEqP9uYMEDemYDx6eEw4h2coJTiE-1796154543.7677782-1.0.1.1-MQffUnfv7Qzbs2Nb8pBvMH5rgAOFPTAUAhfAbStsQ5Ss4ooMtO0BBO5gRPOvkfmOHMo8Ojqh5hYhW4nHmpq208BOzdUnukBI4vm_qgY0ZgI2SV3GUUoN4F6N0f3Drhp1; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:19:06 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6349cea8cbcfd7a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796154543-KkiiiexRtvOKOlRSGwRt",
+        "object": "chat.completion",
+        "created": 1796154543,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "It is a common frustration in DevOps. When `pip install -r requirements.txt` produces different results in two different environments, it almost always stems from one of four categories: **Unpinned dependencies**, **Environment differences**, **Caching issues**, or **Platform-specific wheels**.\n\nHere is a breakdown of why this happens and how to fix it.\n\n---\n\n### 1. The \"Loose Versioning\" Problem (Most Common)\nIf your `requirements.txt` looks like this:\n```text\nflask\nrequests>=2.0.0\npandas\n```\n...you are asking pip to \"find the latest compatible version.\" \n\n*   **On your laptop:** You ran the command three months ago. You have `flask==2.0.1`.\n*   **On CI:** The CI runs a fresh install today. It sees `flask==3.0.0` is available and installs that instead.\n\n**The Fix:** Use **Strict Pinning**. Every single package in your file should have an exact version.\n*   *Bad:* `requests>=2.0.0`\n*   *Good:* `requests==2.31.0`\n\n---\n\n### 2. Transitive (Indirect) Dependencies\nEven if you pin your main packages, those packages have their own requirements.\nIf your file says `requests==2.31.0`, but `requests` itself requires `idna>=3.0`, pip will look for the **newest** version of `idna` available today. \n\nIf a sub-dependency releases a breaking update between your local install and your CI run, your CI will break even though your `requirements.txt` didn't change.\n\n**The Fix:** Use a **Lockfile**.\nInstead of manually writing `requirements.txt`, use a tool that resolves the entire dependency tree and pins everything (including sub-dependencies).\n*   **pip-tools:** Use `pip-compile` to generate a `requirements.txt` from a `requirements.in`.\n*   **Poetry:** Uses `poetry.lock`.\n*   **Pipenv:** Uses `Pipfile.lock`.\n\n---\n\n### 3. Python Version Mismatches\nPip resolves dependencies based on the Python version currently running. \n\nIf your laptop is running **Python 3.11** and your CI is running **Python 3.9**, a package like `numpy` might install a different version or even a different set of dependencies because some features/wheels are only available for newer Python versions.\n\n**The Fix:** Ensure your CI configuration (e.g., `.github/workflows/main.yml`) explicitly sets the Python version to match your local environment.\n```yaml\n# Example GitHub Action snippet\npython-version: '3.11'\n```\n\n---\n\n### 4. Platform-Specific Wheels\nSome packages (like `tensorflow`, `numpy`, or `torch`) provide \"wheels\" (pre-compiled binaries). These wheels are often specific to the OS and architecture.\n\n*   **Laptop:** macOS (ARM/M1/M2)\n*   **CI:** Linux (x86_64)\n\nThe dependency resolver might choose different versions because the available binaries for Linux are different from those for macOS.\n\n**The Fix:** If you need cross-platform consistency, you must use a lockfile tool (like Poetry) that supports multi-platform resolution, or ensure your CI environment is as close to your dev environment as possible (e.g., using Docker).\n\n---\n\n### 5. The \"Dirty Cache\" Effect\nPip caches packages to speed up installation. \n*   **On your laptop:** You might have an old version of a package sitting in your local cache. If you delete a line from `requirements.txt` and re-run it, pip might still use the cached version.\n*   **On CI:** CI environments usually start with a **blank slate** (no cache), meaning it pulls the absolute latest versions allowed by your version constraints.\n\n**The Fix:** Always test your local environment by running `pip install --no-cache-dir -r requirements.txt` to simulate a \"clean\" CI run.\n\n---\n\n### Summary Checklist for Consistency\n\n| Problem | Solution |\n| :--- | :--- |\n| **Loose versions** | Pin everything: `package==1.2.3` |\n| **Sub-dependencies** | Use a lockfile (`pip-tools`, `Poetry`, or `Pipenv`) |\n| **Python versions** | Hardcode the Python version in CI config |\n| **OS Differences** | Use Docker for both local development and CI |\n| **Stale local cache** | Test locally with `--no-cache-dir` |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 1008,
+          "total_tokens": 1044,
+          "cost": 0.0002754,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002754,
+            "upstream_inference_prompt_cost": 3.24e-06,
+            "upstream_inference_completions_cost": 0.00027216
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:49:03.77Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 702,
+      "moderation_latency": null,
+      "generation_time": 4528,
+      "tokens_prompt": 24,
+      "tokens_completion": 1004,
+      "native_tokens_prompt": 36,
+      "native_tokens_completion": 1008,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0002754,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796154543-FMgoyU9EKzgLKIUPyeLR",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796154543-KkiiiexRtvOKOlRSGwRt",
+      "upstream_id": "chatcmpl-30fb8048-55ed-4394-b234-d6a4e9bbb93c",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-30fb8048-55ed-4394-b234-d6a4e9bbb93c",
+          "is_byok": false,
+          "latency": 636,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002754,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

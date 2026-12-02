@@ -1,0 +1,165 @@
+{
+  "call_id": "155713_deepseek_deepseek-v4-flash_pip-ci_ste100_r1_44f131",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:57:13.094173+00:00",
+  "finished_at": "2026-12-01T18:57:42.519066+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:57:13.094193+00:00",
+      "latency_s": 12.28,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:57:18 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151435-04EI0PaG660JwtI1xZPc",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=z3AVHMk9XPvtTsanMbCkR6MeVA1e3_Mfju7YiHciaZw-1796151435.954964-1.0.1.1-RH9WXmn55ZgcQobxxbSRt_PF1uEVnlHv0KUgqM6ZUi9DggfarHBmZ5LzDUIhRacNNmslPuQvAxqsTVNF4sebRRhGIYNsCV9R_ZGSmwyV1zqQO3VICLQYJacp5k1I9fij; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:27:18 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634510abf6d75f3-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151435-04EI0PaG660JwtI1xZPc",
+        "object": "chat.completion",
+        "created": 1796151435,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "priority",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "WHY DOES `PIP INSTALL -R REQUIREMENTS.TXT` GIVE A DIFFERENT RESULT ON MY CI THAN ON MY LAPTOP?\n\n**CAUSE**\n\nThe command `pip install -r requirements.txt` uses the file `requirements.txt` to install packages. The file lists the packages and their versions. If the file is identical, the command must install the same packages. But the command can give a different result for these reasons:\n\n1. **The Python version is different**  \n   The CI system and your laptop can use different Python versions. Some packages do not have versions for a specific Python version. For example, a package can not have a version for Python 3.12.\n\n2. **The operating system is different**  \n   The packages can be different for different operating systems (for example, Windows, Linux, macOS). Some packages only work on one operating system. For example, `pywin32` only works on Windows.\n\n3. **The `pip` version is different**  \n   The `pip` tool can resolve dependencies differently if the version is different.\n\n4. **The `requirements.txt` file has no version pinning**  \n   If you write the package name without a version number (for example, `requests` instead of `requests==2.31.0`), `pip` installs the latest version. Your laptop and CI can have different latest versions if they check at different times.\n\n5. **The dependencies of the packages are not pinned**  \n   A package can require other packages. If the `requirements.txt` file does not pin all transitive dependencies, they can be different versions on your laptop and CI.\n\n6. **The CI environment does not have a cache**  \n   Your laptop can have a cached version of a package. The CI system downloads the package from the repository each time. The package version can change in the repository.\n\n**SOLUTION**\n\nTo make the result identical, use one of these methods.\n\n**METHOD 1: Pin the package versions**\n\nIn `requirements.txt`, write the exact version number for each package. For example:\n\n```\nrequests==2.31.0\nnumpy==1.24.3\n```\n\nUse a tool to generate a pinned file. For example, use `pip freeze` or `pip-tools`.\n\n**METHOD 2: Use a lock file**\n\nUse a package manager that creates a lock file. For example, use `pipenv` or `poetry`. The lock file stores the exact versions of all packages and their dependencies.\n\n**METHOD 3: Use a requirements file with hashes**\n\nAdd cryptographic hashes to the `requirements.txt` file. Pip checks the hash of each package when you install it. If the hash does not match, the installation fails. This prevents version changes.\n\n**METHOD 4: Match the environment**\n\nOn your CI, use the same Python version and operating system as on your laptop. Use a tool like Docker to create the same environment.\n\n**SUMMARY**\n\n- The `requirements.txt` file must have exact version pins for all packages and their dependencies.\n- The Python version, the operating system, and the `pip` version must be the same.\n- Use a lock file or hashes to prevent version changes.\n- Use Docker or a virtual environment to standardize the environment.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 37,
+          "completion_tokens": 680,
+          "total_tokens": 717,
+          "cost": 0.000188595,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000188595,
+            "upstream_inference_prompt_cost": 4.995e-06,
+            "upstream_inference_completions_cost": 0.0001836
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:57:15.957Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 772,
+      "moderation_latency": null,
+      "generation_time": 9040,
+      "tokens_prompt": 39,
+      "tokens_completion": 766,
+      "native_tokens_prompt": 37,
+      "native_tokens_completion": 680,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "priority",
+      "usage": 0.000188595,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151435-jwsD2SoMHGQMubvLOCQn",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151435-04EI0PaG660JwtI1xZPc",
+      "upstream_id": "chatcmpl-RraZuNyAbZjvHbkCu2NnoJCe",
+      "provider_responses": [
+        {
+          "endpoint_id": "6f98ee37-bfe4-4953-94f5-4601905adabc",
+          "id": "chatcmpl-RraZuNyAbZjvHbkCu2NnoJCe",
+          "is_byok": false,
+          "latency": 772,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "DeepInfra",
+          "routed_service_tier": "priority",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000188595,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

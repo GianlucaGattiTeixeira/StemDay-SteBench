@@ -6,21 +6,27 @@
     "must_not_say": []
   },
   {
-    "id": "gil",
-    "question": "Explain what the Python GIL is and why free-threading in Python 3.13 matters.",
-    "facts": [["global interpreter lock", "interpreter lock"], "thread", "3.13", ["cpu", "core", "processor"]],
+    "id": "configureawait",
+    "question": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?",
+    "facts": [
+      ["SynchronizationContext", "synchronization context"],
+      ["library", "libraries", "nuget"],
+      "deadlock",
+      [".Result", ".Wait(", "GetResult()", "blocking"],
+      ["ui thread", "wpf", "winforms", "windows forms", "maui", "ui context"]
+    ],
     "must_not_say": [
       {
-        "pattern": "free[- ]threading[^.\\n]{0,40}\\b(is|as|becomes)\\s+(the\\s+|a\\s+)?default",
-        "note": "says free-threading is the default in 3.13 (it is an optional, experimental build)"
+        "pattern": "ASP\\.NET Core[^.\\n]{0,60}\\b(has|uses|installs|provides)\\s+(a\\s+|its own\\s+)?SynchronizationContext",
+        "note": "says ASP.NET Core has a SynchronizationContext (it has none)"
       },
       {
-        "pattern": "free[- ]threading[^.\\n]*\\bI/?O[- ]?(heavy|bound)?[^.\\n]*\\bonly\\b",
-        "note": "says free-threading is for I/O work only (its benefit is CPU-bound threads)"
+        "pattern": "ConfigureAwait\\(false\\)[^.\\n]{0,60}(?<!never )\\b(creates|starts|spawns|runs on)\\s+a\\s+new\\s+thread",
+        "note": "says ConfigureAwait(false) creates or starts a new thread (it only skips resuming on the captured context)"
       },
       {
-        "pattern": "keep the GIL for CPU",
-        "note": "says to keep the GIL for CPU-bound work (backwards)"
+        "pattern": "ConfigureAwait\\(false\\)[^.\\n]{0,30}\\bis\\s+the\\s+default",
+        "note": "says ConfigureAwait(false) is the default (the default is to resume on the captured context)"
       }
     ]
   },

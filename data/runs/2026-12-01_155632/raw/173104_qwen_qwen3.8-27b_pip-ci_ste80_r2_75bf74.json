@@ -1,0 +1,172 @@
+{
+  "call_id": "173104_qwen_qwen3.8-27b_pip-ci_ste80_r2_75bf74",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "pip-ci",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:31:04.731875+00:00",
+  "finished_at": "2026-12-01T20:31:50.947333+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:31:04.731901+00:00",
+      "latency_s": 16.2,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:31:07 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796157064-zhwT46hSfSq12osyjX4E",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=P5vhT5uyGx6vF5Bs9hkmx.FuBPbe78__XiV5Vn7_JNk-1796157064.5757923-1.0.1.1-Tg43Hr61sgE5CnZzY_6qYsm7.JAnBk9K5VVFHL5c8Bl8YQzt7cTo_JDW3ywtI6..6c182lkmMllpa1ExgSrM3yjm_gC5oJCg6.kZDcZ7BdX9UXGWljILTXX4u7wZtk.2; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:01:07 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634da759ec7200d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796157064-zhwT46hSfSq12osyjX4E",
+        "object": "chat.completion",
+        "created": 1796157064,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Tenstorrent",
+        "system_fingerprint": "vllm-0.30.0-dp4-5fd20499",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\n`pip install -r requirements.txt` uses the active Python environment.\nCI and your laptop can differ in many ways.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare the versions.\nDifferent `pip` versions can resolve package versions differently.\nDifferent Python versions can select different package versions.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nCheck the operating system, CPU architecture, and system libraries.\nUse a virtual environment on both systems.\nPin the Python version in CI.\nUse a lock file to pin exact package versions.\nIf a lock file is present, `pip install -r requirements.txt` may not use it.\nRun `pip install --require-hashes -r requirements.txt` only when every requirement has a hash.\nIf a package has no wheel, `pip` builds it from source.\nSource builds need system libraries.\nInstall the needed system libraries in CI.\nA lock file reduces drift, but you must update it when you change `requirements.txt`.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?\" Need respond in style: about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly, conditions, tradeoffs one sentence, no formal compliance claim. Need likely troubleshooting. Need produce final only. Need maybe explain possible causes: Python/pip version differences, OS, platform packages, architecture, virtualenv, environment, cached wheels, PEP 517/518, optional deps, system packages, hash verification, lockfile missing, Python version different, pip resolver differences, precompiled wheels vs source build, system library versions, different indexes, network proxies, environment variables, PIP_* env vars, virtualenv vs system, different user/site packages. Need be concise but helpful. Use short sentences. Maybe include steps. Ensure commands exact? User command `pip install -r requirements.txt`. Keep identifiers. Need maybe mention `pip install -r requirements.txt` uses current interpreter and environment. Different result if environment differs. Need active voice. One instruction per sentence. But can have explanatory sentences? Style asks. Need maybe bullet list. Ensure short. Avoid long sentences.\n\nPotential final:\n\"`pip install -r requirements.txt` uses the active Python environment.\nCI and your laptop often use different Python versions.\nDifferent Python versions select different package versions.\n`pip` may build source packages on one system and use wheels on the other.\nSource builds need system libraries. CI systems have different libraries.\nYour laptop may have packages already installed. CI starts from a clean environment.\nEnvironment variables change behavior. Check `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, `PYTHONPATH`, `VIRTUAL_ENV`.\nHashes, permissions, and network rules can differ.\nFix the environment in CI.\nPin the Python version.\nUse a virtual environment.\nRun `python -V` and `pip -V` on both systems.\nCompare versions with `pip list --format=freeze`.\nUse a lock file for exact dependencies.\nIf you need a tradeoff: a lock file reduces drift but requires updates when you change `requirements.txt`.\"\n\nNeed maybe include exact commands? Keep identifiers. Could include `pip install -r requirements.txt`.\n\nNeed be 80% STE: short sentences, active voice, one instruction per sentence. Avoid complex words? \"environment\" maybe okay. \"different\" okay. \"system\" okay. \"libraries\". \"virtual\". Need one instruction per sentence. Need not too many. Maybe title? No need.\n\nNeed ensure no filler. Could say:\n\n\"The result changes when the active environment changes.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare output.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nUse a virtual environment in CI.\nPin the Python version in CI.\nUse a lock file with exact versions and hashes.\nIf a package needs a system library, CI must install that library.\nIf you use a lock file, you must regenerate it after you change `requirements.txt`.\"\n\nNeed maybe answer why: different Python, pip, OS, libraries, preexisting packages, env vars. Need instructions. Maybe include \"Do this\" list. Ensure one instruction per sentence.\n\nMaybe final:\n\"`pip install -r requirements.txt` resolves packages for the active Python environment.\nCI and your laptop often differ.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare the versions.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nCheck the operating system, CPU architecture, and available system libraries.\nUse a virtual environment for both systems.\nPin the Python version in CI.\nUse a lock file to pin package versions.\nIf a lock file is present, `pip install -r requirements.txt` may not use it unless you ask for it.\nRun `pip install --require-hashes -r requirements.txt` only when every requirement has a hash.\nIf a package has no wheel for your CI platform, `pip` builds it from source.\nSource builds can fail when system libraries are missing.\nInstall the needed system libraries in CI.\nIf you need a tradeoff, a lock file reduces drift but you must update it when you change `requirements.txt`.\"\n\nNeed ensure \"only\" condition preserved. Good. But \"Run pip install --require-hashes...\" is an instruction. Does it keep flag? Yes. But if no hashes, may fail. Could say \"Run ... only when ...\" Good.\n\nNeed maybe mention `pip` resolver? \"The `pip` resolver can choose different versions when constraints differ.\" But keep short. Maybe \"Different `pip` versions can resolve differently.\" Good.\n\nNeed avoid overlong. Let's craft final with short sentences. Maybe use bullets? Bullets can be short. Need maybe \"Why\" first: \"It uses the active Python, `pip`, OS, and system libraries.\" Good.\n\nFinal:\n\"`pip install -r requirements.txt` uses the active Python environment.\nCI and your laptop can differ in many ways.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare the versions.\nDifferent `pip` versions can resolve package versions differently.\nDifferent Python versions can select different package versions.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nCheck the operating system, CPU architecture, and system libraries.\nUse a virtual environment on both systems.\nPin the Python version in CI.\nUse a lock file to pin exact package versions.\nIf a lock file is present, `pip install -r requirements.txt` may not use it.\nRun `pip install --require-hashes -r requirements.txt` only when every requirement has a hash.\nIf a package has no wheel, `pip` builds it from source.\nSource builds need system libraries.\nInstall the needed system libraries in CI.\nA lock file reduces drift, but you must update it when you change `requirements.txt`.\"\n\nNeed maybe \"different result\" could be different package versions, errors. Good.\n\nNeed ensure no formal ASD-STE100 compliance claim. None.\n\nCould include \"Use `python -m pip install -r requirements.txt`\" to ensure environment. But user command. Maybe \"Use `python -m pip install -r requirements.txt` in CI.\" Good. That's instruction. It helps. Need keep command exactly? Not necessarily all commands exact? Keep identifiers exact. If I add new command, okay. But maybe don't add too many.\n\nMaybe final with 12-16 lines. Ensure active voice. \"Use a virtual environment on both systems.\" Good. \"Pin the Python version in CI.\" Good.\n\nNeed no filler. Fine.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?\" Need respond in style: about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly, conditions, tradeoffs one sentence, no formal compliance claim. Need likely troubleshooting. Need produce final only. Need maybe explain possible causes: Python/pip version differences, OS, platform packages, architecture, virtualenv, environment, cached wheels, PEP 517/518, optional deps, system packages, hash verification, lockfile missing, Python version different, pip resolver differences, precompiled wheels vs source build, system library versions, different indexes, network proxies, environment variables, PIP_* env vars, virtualenv vs system, different user/site packages. Need be concise but helpful. Use short sentences. Maybe include steps. Ensure commands exact? User command `pip install -r requirements.txt`. Keep identifiers. Need maybe mention `pip install -r requirements.txt` uses current interpreter and environment. Different result if environment differs. Need active voice. One instruction per sentence. But can have explanatory sentences? Style asks. Need maybe bullet list. Ensure short. Avoid long sentences.\n\nPotential final:\n\"`pip install -r requirements.txt` uses the active Python environment.\nCI and your laptop often use different Python versions.\nDifferent Python versions select different package versions.\n`pip` may build source packages on one system and use wheels on the other.\nSource builds need system libraries. CI systems have different libraries.\nYour laptop may have packages already installed. CI starts from a clean environment.\nEnvironment variables change behavior. Check `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, `PYTHONPATH`, `VIRTUAL_ENV`.\nHashes, permissions, and network rules can differ.\nFix the environment in CI.\nPin the Python version.\nUse a virtual environment.\nRun `python -V` and `pip -V` on both systems.\nCompare versions with `pip list --format=freeze`.\nUse a lock file for exact dependencies.\nIf you need a tradeoff: a lock file reduces drift but requires updates when you change `requirements.txt`.\"\n\nNeed maybe include exact commands? Keep identifiers. Could include `pip install -r requirements.txt`.\n\nNeed be 80% STE: short sentences, active voice, one instruction per sentence. Avoid complex words? \"environment\" maybe okay. \"different\" okay. \"system\" okay. \"libraries\". \"virtual\". Need one instruction per sentence. Need not too many. Maybe title? No need.\n\nNeed ensure no filler. Could say:\n\n\"The result changes when the active environment changes.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare output.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nUse a virtual environment in CI.\nPin the Python version in CI.\nUse a lock file with exact versions and hashes.\nIf a package needs a system library, CI must install that library.\nIf you use a lock file, you must regenerate it after you change `requirements.txt`.\"\n\nNeed maybe answer why: different Python, pip, OS, libraries, preexisting packages, env vars. Need instructions. Maybe include \"Do this\" list. Ensure one instruction per sentence.\n\nMaybe final:\n\"`pip install -r requirements.txt` resolves packages for the active Python environment.\nCI and your laptop often differ.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare the versions.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nCheck the operating system, CPU architecture, and available system libraries.\nUse a virtual environment for both systems.\nPin the Python version in CI.\nUse a lock file to pin package versions.\nIf a lock file is present, `pip install -r requirements.txt` may not use it unless you ask for it.\nRun `pip install --require-hashes -r requirements.txt` only when every requirement has a hash.\nIf a package has no wheel for your CI platform, `pip` builds it from source.\nSource builds can fail when system libraries are missing.\nInstall the needed system libraries in CI.\nIf you need a tradeoff, a lock file reduces drift but you must update it when you change `requirements.txt`.\"\n\nNeed ensure \"only\" condition preserved. Good. But \"Run pip install --require-hashes...\" is an instruction. Does it keep flag? Yes. But if no hashes, may fail. Could say \"Run ... only when ...\" Good.\n\nNeed maybe mention `pip` resolver? \"The `pip` resolver can choose different versions when constraints differ.\" But keep short. Maybe \"Different `pip` versions can resolve differently.\" Good.\n\nNeed avoid overlong. Let's craft final with short sentences. Maybe use bullets? Bullets can be short. Need maybe \"Why\" first: \"It uses the active Python, `pip`, OS, and system libraries.\" Good.\n\nFinal:\n\"`pip install -r requirements.txt` uses the active Python environment.\nCI and your laptop can differ in many ways.\nRun `python -V` on both systems.\nRun `pip -V` on both systems.\nCompare the versions.\nDifferent `pip` versions can resolve package versions differently.\nDifferent Python versions can select different package versions.\nCheck `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, `PIP_NO_INDEX`, and `PYTHONPATH`.\nCheck the operating system, CPU architecture, and system libraries.\nUse a virtual environment on both systems.\nPin the Python version in CI.\nUse a lock file to pin exact package versions.\nIf a lock file is present, `pip install -r requirements.txt` may not use it.\nRun `pip install --require-hashes -r requirements.txt` only when every requirement has a hash.\nIf a package has no wheel, `pip` builds it from source.\nSource builds need system libraries.\nInstall the needed system libraries in CI.\nA lock file reduces drift, but you must update it when you change `requirements.txt`.\"\n\nNeed maybe \"different result\" could be different package versions, errors. Good.\n\nNeed ensure no formal ASD-STE100 compliance claim. None.\n\nCould include \"Use `python -m pip install -r requirements.txt`\" to ensure environment. But user command. Maybe \"Use `python -m pip install -r requirements.txt` in CI.\" Good. That's instruction. It helps. Need keep command exactly? Not necessarily all commands exact? Keep identifiers exact. If I add new command, okay. But maybe don't add too many.\n\nMaybe final with 12-16 lines. Ensure active voice. \"Use a virtual environment on both systems.\" Good. \"Pin the Python version in CI.\" Good.\n\nNeed no filler. Fine.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 171,
+          "completion_tokens": 1734,
+          "total_tokens": 1905,
+          "cost": 0.00244983,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00244983,
+            "upstream_inference_prompt_cost": 2.223e-05,
+            "upstream_inference_completions_cost": 0.0024276
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1499,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:31:04.578Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1061,
+      "moderation_latency": null,
+      "generation_time": 15585,
+      "tokens_prompt": 126,
+      "tokens_completion": 1914,
+      "native_tokens_prompt": 171,
+      "native_tokens_completion": 1734,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1499,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00244983,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796157064-A8YXHg6GXu4vJhjFq4H7",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796157064-zhwT46hSfSq12osyjX4E",
+      "upstream_id": "chatcmpl-88e744c8946d4639",
+      "provider_responses": [
+        {
+          "endpoint_id": "214262f7-b9f8-44a9-860d-001c353a9fb7",
+          "id": "chatcmpl-88e744c8946d4639",
+          "is_byok": false,
+          "latency": 971,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Tenstorrent",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00244983,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Tenstorrent",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,164 @@
+{
+  "call_id": "180628_google_gemma-4-26b-a4b-it_force-push_ste100_r2_627fdb",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "force-push",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:06:28.895031+00:00",
+  "finished_at": "2026-12-01T21:07:00.757284+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:06:28.895060+00:00",
+      "latency_s": 22.7,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:06:51 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1610",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159209-WlY0tRVGqNmZQACs0Ltb",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=hNeqC4z9th43.wpHh6PDWk49qyKlVchIjkNIIsXxRH0-1796159209.7497852-1.0.1.1-xdjHif0i6F1T53VnYqj5S1ynlPaW8IJkpPrx_lS26BVDiLQ5p5pD18KsODC.bb584qlV1DYl1KkTpGPaNmScC79RRShZq_z1Zx_X7rIBhOevUumdkmFRkLgnV_B6BXam; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:36:51 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6350ed4ee8aad71-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159209-WlY0tRVGqNmZQACs0Ltb",
+        "object": "chat.completion",
+        "created": 1796159209,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "### When to use `git push --force`\n\nYou must use `git push --force` only if you follow these two conditions:\n\n1. You are the only person who uses the branch.\n2. No other person has pulled the branch to their local computer.\n\nUse this command when you want to overwrite the history of a remote branch with your local history. This is common when you use `git rebase` or `git commit --amend` on a private feature branch.\n\n**Warning:** Do not use `git push --force` on a shared branch (for example, the `main` or `master` branch). If you do this, you will delete the work of other people. This will cause many errors for your team.\n\n---\n\n### What to use instead\n\nYou should use these commands to avoid data loss.\n\n#### 1. Use `--force-with-lease`\nThis is a safer version of the force command. \n\nIf another person pushes changes to the remote branch while you are working, `git push --force` will overwrite their work without warning. If you use `git push --force-with-lease`, the command will fail if there are new commits on the remote branch that you do not have in your local history. \n\n**How to use it:**\n`git push --force-with-lease`\n\n#### 2. Use `git pull --rebase`\nIf your local branch is behind the remote branch, do not force the push. Instead, integrate the new changes first.\n\n**How to use it:**\n1. `git pull --rebase origin <branch-name>`\n2. Resolve any conflicts if they occur.\n3. `git push`\n\nThis method keeps the history clean and does not overwrite other people's work.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 51,
+          "completion_tokens": 377,
+          "total_tokens": 428,
+          "cost": 0.00010638,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00010638,
+            "upstream_inference_prompt_cost": 4.59e-06,
+            "upstream_inference_completions_cost": 0.00010179
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:06:49.752Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 279,
+      "moderation_latency": null,
+      "generation_time": 1292,
+      "tokens_prompt": 34,
+      "tokens_completion": 380,
+      "native_tokens_prompt": 51,
+      "native_tokens_completion": 377,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00010638,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159209-bNoyV4J0zEkEAFqQCwo4",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159209-WlY0tRVGqNmZQACs0Ltb",
+      "upstream_id": "chatcmpl-46905796-87ff-4290-afbc-61d469d78233",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-46905796-87ff-4290-afbc-61d469d78233",
+          "is_byok": false,
+          "latency": 217,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00010638,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

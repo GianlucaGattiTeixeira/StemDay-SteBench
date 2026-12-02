@@ -1,0 +1,160 @@
+{
+  "call_id": "165200_google_gemma-4-26b-a4b-it_redis-stale_plain_r1_b05a4c",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:52:00.490001+00:00",
+  "finished_at": "2026-12-01T19:52:32.794553+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:52:00.490021+00:00",
+      "latency_s": 4.82,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:52:03 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3170",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796154720-GIIZCpC0rpQUfmT5rS9M",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=w8h966P69K2FnmnZLgi50vbtkr9QazW87u9PAT9h8BI-1796154720.360264-1.0.1.1-96bSBWzhOswcK4QJb4Y98kT1ThN2NFN8Hl___XLA.j0qhUFkLD2e6OHSQR_ni4rYIDR.qEsPV_DU5ZC95rs4Qm4zaAjXa70pUlrR085lBrqJP2QmZt3Rby.VuLuN8b6h; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:22:03 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634a13a39ceca16-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796154720-GIIZCpC0rpQUfmT5rS9M",
+        "object": "chat.completion",
+        "created": 1796154720,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Stale data occurs because your **Database (Source of Truth)** and your **Redis Cache (Snapshot)** have become out of sync. When you update the DB, the cache still holds the old value.\n\nTo fix this, you must implement a **Cache Invalidation Strategy**. Here are the four most effective ways to do it, ranked from most common to most robust.\n\n---\n\n### 1. Cache Aside (Lazy Loading + Invalidation)\nThis is the most common pattern. Instead of trying to \"update\" the cache, you simply **delete** the entry from Redis whenever the database changes.\n\n*   **The Workflow:**\n    1.  **Read:** Check Redis $\\rightarrow$ If miss, read from DB $\\rightarrow$ Write to Redis $\\rightarrow$ Return.\n    2.  **Write:** Update DB $\\rightarrow$ **Delete key from Redis**.\n*   **Why it works:** The next time a user requests that data, it’s a \"cache miss,\" forcing the application to pull the fresh data from the DB and repopulate the cache.\n*   **Pros:** Simple to implement; prevents data inconsistency.\n*   **Cons:** The next request after a write will be slightly slower (cache miss penalty).\n\n### 2. Write-Through Cache\nIn this pattern, your application doesn't write to the DB directly; it writes to a service that updates both the DB and the Cache simultaneously.\n\n*   **The Workflow:**\n    1.  **Write:** App $\\rightarrow$ Write to Redis $\\rightarrow$ Write to DB (within a transaction).\n    2.  **Read:** App $\\rightarrow$ Read from Redis.\n*   **Pros:** The cache is never stale; the cache is always \"warm.\"\n*   **Cons:** Higher write latency (you are doing two writes every time) and more complex code.\n\n### 3. The \"TTL\" Safety Net (Crucial)\nRegardless of which strategy you choose, **never set a key in Redis without an Expiration (Time To Live).**\n\nIf your application crashes halfway through a \"Write-Through\" or \"Cache Aside\" process, you might end up with stale data that stays there forever.\n*   **Fix:** Always set a TTL (e.g., 1 hour, 24 hours). Even if your invalidation logic fails, the stale data will eventually expire and self-correct.\n\n### 4. Change Data Capture (CDC) — The \"Pro\" Way\nIf your database is updated by multiple services, legacy systems, or direct SQL queries, your application code won't know when to clear the cache. This is the root cause of many \"mysterious\" stale data issues.\n\n*   **The Workflow:**\n    1.  A tool (like **Debezium**) listens to the Database Transaction Log (e.g., MySQL Binlog).\n    2.  When a change is detected, an event is sent to a worker.\n    3.  The worker automatically deletes the corresponding key in Redis.\n*   **Pros:** Decouples cache logic from application logic; handles updates from *any* source.\n*   **Cons:** High architectural complexity.\n\n---\n\n### Summary: Which one should you choose?\n\n| Scenario | Recommended Strategy |\n| :--- | :--- |\n| **Most Web Apps** | **Cache Aside + TTL.** Update DB $\\rightarrow$ Delete Cache Key $\\rightarrow$ Set TTL. |\n| **High Read/Low Write** | **Cache Aside.** Keeps reads lightning-fast. |\n| **High Consistency Needs** | **Write-Through.** Ensures DB and Cache are always in sync. |\n| **Distributed Microservices** | **CDC (Change Data Capture).** Ensures all services stay in sync with the DB. |\n\n### A Common Pitfall: The \"Race Condition\"\nIf you use **Cache Aside**, be careful of this sequence:\n1.  **Thread A** reads from DB (Value: 10).\n2.  **Thread B** updates DB (Value: 20) and deletes Cache.\n3.  **Thread A** writes the *old* value (10) back to Cache.\n\n**The Fix:** Use a very short TTL, or use **\"Double Deletion\"**: Delete the cache key, update the DB, wait 500ms, and delete the cache key *again*.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 928,
+          "total_tokens": 960,
+          "cost": 0.00025344,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00025344,
+            "upstream_inference_prompt_cost": 2.88e-06,
+            "upstream_inference_completions_cost": 0.00025056
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:52:00.362Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 705,
+      "moderation_latency": null,
+      "generation_time": 4467,
+      "tokens_prompt": 22,
+      "tokens_completion": 917,
+      "native_tokens_prompt": 32,
+      "native_tokens_completion": 928,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00025344,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796154720-EYfsmelTaxZZHAMsmpq6",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796154720-GIIZCpC0rpQUfmT5rS9M",
+      "upstream_id": "chatcmpl-d8e1957d-f7d0-4c95-bd02-adf07d084a5a",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-d8e1957d-f7d0-4c95-bd02-adf07d084a5a",
+          "is_byok": false,
+          "latency": 580,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00025344,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

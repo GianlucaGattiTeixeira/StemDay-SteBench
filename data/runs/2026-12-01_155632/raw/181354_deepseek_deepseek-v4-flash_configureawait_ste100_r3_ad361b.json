@@ -1,0 +1,164 @@
+{
+  "call_id": "181354_deepseek_deepseek-v4-flash_configureawait_ste100_r3_ad361b",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:13:54.904155+00:00",
+  "finished_at": "2026-12-01T21:14:16.751331+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:13:54.904179+00:00",
+      "latency_s": 7.7,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:14:00 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3011",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159637-oumHj7XmCthImnHMwTt8",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=3sTn_LMy2A6uDIxmVUvxhFMTOWItyMy2fKNmp1CooOk-1796159637.7601964-1.0.1.1-nrD9N9H6VxRXlnW94ggV2_ntzRPfGbeqh08z4Dx4njSGDa1ncaMfLT_kUyv9ipMt110S4ILeHojNXbsKvZr587ruHZ8f4kvuXNoK5s5BAy9P11NsHcefY.qAC60esOxu; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:44:00 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6351947ffa9680d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159637-oumHj7XmCthImnHMwTt8",
+        "object": "chat.completion",
+        "created": 1796159637,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "USE `ConfigureAwait(false)` IN C# WHEN YOU WRITE LIBRARY OR NON-UI CODE THAT DOES NOT NEED TO RETURN TO THE ORIGINAL SYNCHRONIZATION CONTEXT.\n\n**When to use `ConfigureAwait(false)`:**\n\n1.  **In library or middleware code:** If you write code that other applications consume, use `ConfigureAwait(false)` at every `await` to avoid forcing the consumer's synchronization context.\n2.  **In performance-critical paths:** Avoid unnecessary context switching in high-throughput services.\n3.  **In any `await` that does not require UI or ASP.NET context:** If you do not need access to `HttpContext.Current`, `HttpContext.Items`, or UI thread properties after the `await`.\n\n**When to NOT use `ConfigureAwait(false)`:**\n\n1.  **In controller actions that need `HttpContext`:** ASP.NET Core may dispose the context while the continuation runs.\n2.  **In UI code (WinForms, WPF, Blazor Server):** The continuation must run on the original UI thread to update controls.\n3.  **When the code after `await` depends on the original context:** For example, accessing `HttpContext.Session`, `User`, or other per-request state.\n\n**Does it matter in ASP.NET Core on .NET 8?**\n\nYES, BUT THE IMPACT IS SMALLER THAN IN OLDER ASP.NET.\n\n- In ASP.NET (pre-Core), `ConfigureAwait(false)` was critical to prevent deadlocks and reduce context overhead.\n- In ASP.NET Core, the default `SynchronizationContext` (AspNetCoreSynchronizationContext) is simpler and does not cause deadlocks in most cases.\n- However, **ASP.NET Core still restores the original context** by default. This restoration adds small overhead.\n- **Use `ConfigureAwait(false)` in library code** that runs inside ASP.NET Core to avoid this overhead.\n- **Use `ConfigureAwait(false)` in all internal code** that does not need `HttpContext` after the `await`. This reduces context capturing and improves performance.\n\n**BEST PRACTICE FOR .NET 8 ASP.NET CORE:**\n\n```csharp\n// GOOD: Library code\npublic async Task<string> GetDataAsync()\n{\n    await database.QueryAsync(...).ConfigureAwait(false); // Safe\n    return result;\n}\n\n// GOOD: Controller action that needs HttpContext after await\npublic async Task<IActionResult> Index()\n{\n    var user = await _service.GetUserAsync(); // Do NOT add ConfigureAwait(false) here\n    HttpContext.Session.SetString(\"Key\", user.Name); // Needs original context\n    return View();\n}\n\n// ACCEPTABLE: Controller action that does NOT need context after await\npublic async Task<IActionResult> GetInfo()\n{\n    var data = await _service.FetchAsync().ConfigureAwait(false); // Safe and slightly faster\n    return Ok(data); // Ok() does not need HttpContext\n}\n```\n\n**SUMMARY:**\n- Use `ConfigureAwait(false)` in all library and non-UI code.\n- Use it in ASP.NET Core actions only when you are certain that the code after `await` does not require `HttpContext` or request state.\n- For .NET 8, the benefit is mainly performance optimization, not deadlock prevention.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 45,
+          "completion_tokens": 698,
+          "total_tokens": 743,
+          "cost": 0.00012406,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00012406,
+            "upstream_inference_prompt_cost": 5.4e-06,
+            "upstream_inference_completions_cost": 0.00011866
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:13:57.763Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 406,
+      "moderation_latency": null,
+      "generation_time": 4420,
+      "tokens_prompt": 42,
+      "tokens_completion": 744,
+      "native_tokens_prompt": 45,
+      "native_tokens_completion": 698,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00012406,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159637-DkezRZrOG1AE654rxfrQ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159637-oumHj7XmCthImnHMwTt8",
+      "upstream_id": "71745377514f4640b80da8d3efc1e6e5",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "71745377514f4640b80da8d3efc1e6e5",
+          "is_byok": false,
+          "latency": 406,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00012406,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

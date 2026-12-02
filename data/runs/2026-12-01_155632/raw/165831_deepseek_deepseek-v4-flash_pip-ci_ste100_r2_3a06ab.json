@@ -1,0 +1,164 @@
+{
+  "call_id": "165831_deepseek_deepseek-v4-flash_pip-ci_ste100_r2_3a06ab",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T19:58:31.006087+00:00",
+  "finished_at": "2026-12-01T19:59:26.885112+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:58:31.006105+00:00",
+      "latency_s": 2.75,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:58:33 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2683",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155110-p1CT7EmrNEkG3BSMStGK",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=okgXqN8xOU2KYmY5irmgXRtXcMt.BeoA84xgPcKYnzw-1796155110.8721745-1.0.1.1-riy_BnfYS46hGl3ZI_AM0YQ0nMBGP4NFt4bxBHgr1Y.X31GS9jVFNrQ6aD_vhyDQA5Atkc5faXe0RmBACK6ymT4LeT.Yga2UAryw2Ld9kBbxM97xv8Z18c2Q.A5AuLv9; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:28:33 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634aac2f892b567-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155110-p1CT7EmrNEkG3BSMStGK",
+        "object": "chat.completion",
+        "created": 1796155110,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "WHY DOES `pip install -r requirements.txt` GIVE A DIFFERENT RESULT ON MY CI THAN ON MY LAPTOP?\n\n1. **DIFFERENT SYSTEM PLATFORMS**  \n   - The CI and your laptop can use different operating systems, CPU architectures, or Python versions.  \n   - These differences change which packages or versions are available. For example, a package written for Windows might not exist on a Linux CI.\n\n2. **DIFFERENT PYTHON VERSIONS**  \n   - The CI and your laptop can run different Python versions (for example, Python 3.8 on the CI and Python 3.11 on the laptop).  \n   - Some packages do not support all Python versions. This can cause a different selection of dependencies.\n\n3. **DIFFERENT PACKAGE RESOLVERS OR PIP VERSIONS**  \n   - The CI and your laptop can have different pip versions (for example, pip 21 vs. pip 24).  \n   - Newer pip versions use a different resolver, which selects different dependencies.\n\n4. **FILE `requirements.txt` IS NOT COMPLETE**  \n   - If `requirements.txt` does not list the exact package versions (for example, `numpy` without a version), pip selects the latest compatible version.  \n   - The CI and laptop can have different installed packages that affect dependency resolution.\n\n5. **CACHED PACKAGES**  \n   - The CI usually has a clean environment, so it downloads all packages fresh.  \n   - Your laptop might have cached older packages. This changes the dependency graph.\n\n6. **TIME DIFFERENCE**  \n   - Package indexes update frequently. If you run `pip install` at different times, pip can select different versions.  \n   - For example, a package can release a new version between runs on the laptop and on the CI.\n\n**SOLUTION: MAKE DEPENDENCIES IDENTICAL**  \n\n- Use exact version numbers in `requirements.txt`.  \n  Example: `requests==2.31.0`  \n- Use a lock file generated by tools such as `pip-tools` or `pipenv`.  \n- Use the same Python version and pip version on the CI and on your laptop.  \n- Run `pip install` in a clean virtual environment on both systems.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 37,
+          "completion_tokens": 483,
+          "total_tokens": 520,
+          "cost": 8.655e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 8.655e-05,
+            "upstream_inference_prompt_cost": 4.44e-06,
+            "upstream_inference_completions_cost": 8.211e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:58:30.874Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 487,
+      "moderation_latency": null,
+      "generation_time": 2511,
+      "tokens_prompt": 39,
+      "tokens_completion": 505,
+      "native_tokens_prompt": 37,
+      "native_tokens_completion": 483,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 8.655e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155110-dU6MsZYCoz1K5oRJWum4",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155110-p1CT7EmrNEkG3BSMStGK",
+      "upstream_id": "88f9c6a1d623471dbb5ea436af268c88",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "88f9c6a1d623471dbb5ea436af268c88",
+          "is_byok": false,
+          "latency": 487,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 8.655e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

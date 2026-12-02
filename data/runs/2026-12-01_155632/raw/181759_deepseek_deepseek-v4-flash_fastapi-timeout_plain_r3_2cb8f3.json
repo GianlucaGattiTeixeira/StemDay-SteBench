@@ -1,0 +1,160 @@
+{
+  "call_id": "181759_deepseek_deepseek-v4-flash_fastapi-timeout_plain_r3_2cb8f3",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:17:59.875901+00:00",
+  "finished_at": "2026-12-01T21:18:19.676600+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:17:59.875926+00:00",
+      "latency_s": 10.95,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:18:09 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159886-zEAMGhO5snWuwUKk22o2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=gRkSwXlBo4BxbSjgvwOwQzKiCh08cjhUruM77PdwCpk-1796159886.7551773-1.0.1.1-kVjptAsbqjhI5NFOClVlSPuC6XZMXcE09Ve6Mg7C26UqEEYx4Zr4Li6HX9JUpWb6AxsiTeJLCopQSSldllHNHwI_Pc61iTbZGUv4i1Ghoo7KfWQzzjov_M98dumfzcYC; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:48:09 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6351f5c3a4f45d6-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159886-zEAMGhO5snWuwUKk22o2",
+        "object": "chat.completion",
+        "created": 1796159886,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "This is a classic symptom of a timeout configuration mismatch. Here's what to check in order of likelihood:\n\n## 1. **Nginx Proxy Read Timeout** (Most Likely)\nCheck your nginx configuration for these settings:\n\n```nginx\nlocation / {\n    proxy_pass http://your_app;\n    proxy_read_timeout 300s;  # Increase from default 60s\n    proxy_connect_timeout 300s;\n    proxy_send_timeout 300s;\n}\n```\n\n## 2. **Nginx Buffer Settings for Long Requests**\nIf your endpoint sends large responses:\n```nginx\nproxy_buffer_size 128k;\nproxy_buffers 4 256k;\nproxy_busy_buffers_size 256k;\n```\n\n## 3. **Nginx Keepalive Timeout**\n```nginx\nkeepalive_timeout 300;\n```\n\n## 4. **Uvicorn Timeout Settings**\nEnsure uvicorn isn't killing the worker during long requests:\n```bash\n# Increase timeouts in your uvicorn command\nuvicorn app:app --workers 4 --timeout-keep-alive 300 --limit-max-requests 0\n```\n\n## 5. **Check Nginx Error Logs**\n```bash\ntail -f /var/log/nginx/error.log\n# Look for \"upstream timed out\" or \"upstream prematurely closed\" messages\n```\n\n## 6. **Verify Request is Reaching Your App**\nAdd debug logging in FastAPI:\n```python\n@app.get(\"/your-endpoint\")\nasync def your_endpoint():\n    print(\"Request received, starting processing...\")\n    # Your code here\n    print(\"Processing complete\")\n```\n\n## Quick Fix Commands to test:\n\n1. **Direct nginx config test:**\n```bash\nsudo nginx -t\n```\n\n2. **Reload nginx with new timeouts:**\n```bash\nsudo systemctl reload nginx\n# or\nsudo nginx -s reload\n```\n\n3. **Test if issue is really nginx-related:**\n```bash\n# Skip nginx and test directly\ncurl --max-time 300 http://localhost:8000/your-endpoint\n```\n\n## Most Common Fix:\nAdd this to your nginx server block:\n```nginx\nlocation / {\n    proxy_pass http://your_upstream;\n    proxy_read_timeout 300s;\n    proxy_connect_timeout 300s;\n    proxy_send_timeout 300s;\n}\n```\n\nThe 60-second timeout is the nginx default proxy_read_timeout, so increasing it to match your actual request duration should resolve the issue immediately.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 30,
+          "completion_tokens": 545,
+          "total_tokens": 575,
+          "cost": 9.625e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 9.625e-05,
+            "upstream_inference_prompt_cost": 3.6e-06,
+            "upstream_inference_completions_cost": 9.265e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:18:06.757Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 382,
+      "moderation_latency": null,
+      "generation_time": 3646,
+      "tokens_prompt": 28,
+      "tokens_completion": 518,
+      "native_tokens_prompt": 30,
+      "native_tokens_completion": 545,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 9.625e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159886-BHUCEoowW6ts1cimBIfq",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159886-zEAMGhO5snWuwUKk22o2",
+      "upstream_id": "34202332032544cbbc2d0a3ee1500d78",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "34202332032544cbbc2d0a3ee1500d78",
+          "is_byok": false,
+          "latency": 382,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 9.625e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

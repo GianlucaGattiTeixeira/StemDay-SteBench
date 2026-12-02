@@ -1,0 +1,172 @@
+{
+  "call_id": "202700_qwen_qwen3.8-27b_force-push_ste100_r3_3241a1",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "force-push",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:27:00.866668+00:00",
+  "finished_at": "2026-12-01T23:27:53.855537+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:27:00.866689+00:00",
+      "latency_s": 40.88,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:27:06 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796167623-KrZOB1EcoAtLN7aGIGgh",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;b0134e95-db5a-4bda-bfd2-bd24cdd9e73f",
+        "set-cookie": "__cf_bm=O4c56m6pTocOnACoYNxSKaJFwYssbxPztXUQc8.Jync-1796167623.682657-1.0.1.1-8BCDjA5Le5QE55Q3Iw4BL0OZj16Eyl7_XiAxhTi9pbVtbj3J7OGQzjirw7np6QG_idXFuM6FtRzryd_wOV4tzMSEp8CqvN8wF4IjENNiD9Px0zJ.HX11W1g6opbxl8Dt; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 23:57:06 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635dc400b060c34-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796167623-KrZOB1EcoAtLN7aGIGgh",
+        "object": "chat.completion",
+        "created": 1796167623,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Tenstorrent",
+        "system_fingerprint": "vllm-0.30.0-dp4-5fd20499",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nUse `git push --force` only when these conditions are true.\n\n- You control the branch.\n- The branch is private.\n- No other user or service uses the branch.\n- You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch.\nDo not use it on `main`.\nDo not use it on `master`.\nDo not use it on a release branch.\n\n`git push --force` can remove remote commits.\nIt can rewrite remote commits.\nIt can break user branches.\nIt can break build services.\n\nYou must use `git push --force-with-lease` instead.\nIt checks the remote branch before the push.\nIt stops the push if the remote branch changes after your last fetch.\n\nExample:\n\n```text\ngit push --force-with-lease origin my-branch\n```\n\nIf the push stops, run `git fetch`.\nInspect the remote changes.\nPush again only when the changes are safe.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need respond in strict ASD-STE100 Simplified Technical English. Need follow: short sentences, present tense, active voice, one idea per sentence, no semicolons, Use \"must\" maybe. Need technical correctness.\n\nNeed think in same language as user's request? User in English. So English.\n\nST strict: \"You must use `git push --force-with-lease`.\"? SWE can say imperative. Need avoid \"When\"? \"Safe to use\" maybe conditional. Need be simple.\n\nPossible answer:\n- You can use `git push --force` only for private branches that no one else uses.\n- You must not force push to shared branches.\n- Force push changes remote history. It can break other users' work.\n- Use `git push --force-with-lease` instead. It checks the remote state. It stops if someone else changed the branch.\n- Add `--force-with-lease=branch@remote:remote-branch`? Maybe too complex.\n- If you must force push, fetch first and check the remote log.\n\nST constraints: no jargon? Git push --force is command. Need avoid \"it\" maybe? \"Use `git push --force-with-lease`.\" Active.\n\nNeed maybe include examples:\n`git push --force-with-lease`\n`git push --force-with-lease branch:branch`\n`git push --force-with-lease --force-with-lease=branch@origin`? In strict, keep simple.\n\nNeed maybe say \"safe\" is not safe? Better: \"Use force push only when ...\".\n\nLet's craft:\n\nUse `git push --force` only when all of these are true:\n- The branch is private.\n- No other person or service uses the branch.\n- You own the branch.\n- You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch. Do not use it on `main` or `master` or a release branch. Do not use it after you fetch new work from others without review.\n\nUse `git push --force-with-lease` instead. It compares your local view of the remote branch with the real remote branch. It blocks the push if another user or service changed the branch.\n\nExamples:\n`git push --force-with-lease`\n`git push --force-with-lease origin main`? But main not safe.\n`git push --force-with-lease origin my-branch`\n\nIf the push fails, run `git fetch`, inspect the remote changes, and try again only when the changes are safe.\n\nNeed maybe explain why: It removes or rewrites commits on remote. Others can lose work.\n\nNeed strict: bullet list okay. Each bullet one sentence? Some bullets may have multiple ideas? Use separate sentences.\n\nNeed not use \"or\"? It's allowed? SWE: Use only one of these: and, but, or. It's allowed. \"main or master or release\" maybe multiple or. Could be okay. Better avoid chain.\n\nNeed no \"all of these are true\"? \"are\" verb. \"Use only when these conditions are true\". Good.\n\nST: present tense, not \"has\" etc.\n\nMaybe final:\n\nUse `git push --force` only when these conditions are true.\n1. You own the branch.\n2. The branch is private.\n3. No other user or service uses the branch.\n4. You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch.\nDo not use it on `main`.\nDo not use it on `master`.\nDo not use it on a release branch.\n\n`git push --force` can remove or rewrite remote commits.\nIt can break other users' branches.\nIt can break build services.\n\nUse `git push --force-with-lease` instead.\nIt checks the remote branch before the push.\nIt blocks the push if the remote branch changes after your last fetch.\n\nExample:\n`git push --force-with-lease origin my-branch`\n\nIf the push blocks, run `git fetch`.\nInspect the remote changes.\nPush again only when the changes are safe.\n\nNeed \"blocks\" maybe technical but okay. \"stop\" simpler.\n\nNeed maybe mention \"force-with-lease\" by default uses the remote ref from local? It checks against remote-tracking branch. If not fetched, could not protect? Actually `--force-with-lease` uses local ref of remote if not specified. If user doesn't fetch, it may fail? It compares remote-tracking branch to actual remote. So okay. If user has stale remote-tracking but remote unchanged, okay. If remote changed, fail. Need \"after your last fetch\" okay.\n\nNeed avoid \"can\" too much? Use must? \"You must use\".\n\nMaybe include: \"You must use `git push --force-with-lease` in most cases.\" Good.\n\nNeed strict no semicolon. no contractions. no multiple verbs? Let's verify each sentence:\n\"Use `git push --force` only when these conditions are true.\" one idea. OK.\n\"1. You own the branch.\" OK.\n\"2. The branch is private.\" OK.\n\"3. No other user or service uses the branch.\" OK.\n\"4. You accept that the remote history changes.\" OK.\n\"Do not use `git push --force` on a shared branch.\" OK.\n\"Do not use it on `main`.\" OK.\n\"Do not use it on `master`.\" OK.\n\"Do not use it on a release branch.\" OK.\n\"`git push --force` can remove or rewrite remote commits.\" \"remove or rewrite\" one idea? maybe multiple actions. OK? SWE: one sentence should have one main verb? \"can remove or rewrite\" is one modal with two verbs? It's one verb phrase. Might be okay. But strict maybe split: \"It can remove remote commits. It can rewrite remote commits.\" But remove/rewrite similar. We can split.\n\"It can break other users' branches.\" apostrophe? Maybe \"It can break the branches of other users.\" SWE? \"other users' branches\" maybe okay but avoid apostrophe? \"It can break user branches.\" Better.\n\"It can break build services.\" OK.\n\"Use `git push --force-with-lease` instead.\" OK.\n\"It checks the remote branch before the push.\" OK.\n\"It blocks the push if the remote branch changes after your last fetch.\" one idea. OK.\n\"Example:\" not a sentence? Fine.\n\"`git push --force-with-lease origin my-branch`\" no verb.\n\"If the push blocks,\" fragment. Use \"If the push stops, run `git fetch`.\" OK.\n\"Inspect the remote changes.\" OK.\n\"Push again only when the changes are safe.\" OK.\n\nNeed maybe \"blocks\" as verb: \"It stops the push if ...\" Use \"stop\".\n\nMaybe \"It stops the push if the remote branch changes.\" Good.\n\nNeed maybe \"safe\" to use force? Answer direct.\n\nNeed final with headings? Strict technical English allows headings? Could use simple. Maybe no long.\n\nNeed ensure not using \"when\" in title? OK.\n\nPotential issue: \"only when these conditions are true\" then list. Good.\n\nNeed maybe \"git push --force\" is safe if branch is personal and no one depends. Also \"use --force-with-lease\".\n\nNeed mention \"If you must force push to shared branch, get consent from all users.\" But strict. Could add: \"Before you force push, ask all branch users.\" But not necessary.\n\nNeed maybe \"You must not push to a protected branch.\" Could mention.\n\nCould structure:\n- Safe use\n- Dangerous use\n- Use this instead\n- If blocked\n\nNeed avoid \"safe\" too ambiguous. \"Use only when...\" Good.\n\nNeed check SWE grammar: Present tense, active. \"You must\" active.\n\nNo \"and\"? We have \"or\" in \"No other user or service uses the branch.\" OK.\n\nNo \"the\" too many? OK.\n\nNo passive? \"are true\" passive? \"conditions are true\" state. OK.\n\nNeed maybe \"when these conditions are true\" is not active? It's fine.\n\nNeed maybe \"You accept that the remote history changes\" is a subordinate clause. OK.\n\nNeed avoid \"the remote history changes\" maybe object? OK.\n\nNeed maybe \"No other user or service uses the branch.\" Good.\n\nNeed include \"after your last fetch\". Good.\n\nCould mention \"If you use `--force-with-lease` without `git fetch`, it can still stop if the remote changes.\" Maybe not needed.\n\nNeed maybe answer \"what should I use instead\" specifically. We answer.\n\nPotential issue: `git push --force-with-lease` alone may not protect if remote-tracking branch is stale? It does compare remote-tracking to actual remote. If you didn't fetch but remote hasn't changed, safe. If remote changed, stops. Good.\n\nNeed maybe \"Use `--force-with-lease` with the branch name.\" Examples.\n\nNeed maybe \"If the push stops, run `git fetch`. Inspect the remote changes. Push again only when the changes are safe.\" Good.\n\nNeed maybe \"Run `git log --oneline origin/branch` to inspect.\" But not necessary.\n\nCould add:\n\"Run `git fetch` before the push.\"\n\"Run `git log --oneline --graph` to inspect.\" But strict.\n\nLet's produce final. Ensure no semicolon. No contractions. Use bullets maybe.\n\nNeed maybe \"Use `git push --force-with-lease origin my-branch`\" in code. Good.\n\nDouble-check if \"Example:\" is a sentence? Could be heading. OK.\n\nNeed maybe \"If the push stops\" is conditional. Good.\n\nLet's final in ST.\n\nNeed be careful: \"Do not use it on `master`\" if user not using master. OK.\n\nPotential over-simplification: If branch is private but service like CI may use? We include service.\n\nNeed maybe \"You own the branch\" not exact. \"You are the only user who works on the branch.\" Better.\nConditions:\n- You are the only user who works on the branch.\n- The branch is private.\n- No other user or service uses the branch.\n- You accept that the remote history changes.\nActually \"No other user or service uses\" duplicates first? Could keep.\n\nMaybe condition 1 \"You create the branch.\" Not enough. \"You control the branch.\" Good.\n\nLet's final. Ensure one idea per sentence. Bullet sentences. Good.\n\nNeed maybe \"it\" pronoun: \"Do not use it on main.\" refers to command. OK.\n\nCould use \"You must use `git push --force-with-lease` instead.\" Good.\n\nLet's write:\n\nUse `git push --force` only when these conditions are true.\n- You control the branch.\n- The branch is private.\n- No other user or service uses the branch.\n- You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch.\nDo not use it on `main`.\nDo not use it on `master`.\nDo not use it on a release branch.\n\n`git push --force` can remove remote commits.\nIt can rewrite remote commits.\nIt can break user branches.\nIt can break build services.\n\nYou must use `git push --force-with-lease` instead.\nIt checks the remote branch before the push.\nIt stops the push if the remote branch changes after your last fetch.\n\nExample:\n`git push --force-with-lease origin my-branch`\n\nIf the push stops, run `git fetch`.\nInspect the remote changes.\nPush again only when the changes are safe.\n\nThis is good. But \"It can remove remote commits. It can rewrite remote commits.\" remove/rewrite may be same? OK.\n\nNeed maybe \"remote history changes\" is okay.\n\nCould \"It can rewrite remote commits\" maybe not exactly; rewrites commits, not remote commits? Force push rewrites branch history, old commits may become unreachable. OK.\n\nNeed final with no extra.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need respond in strict ASD-STE100 Simplified Technical English. Need follow: short sentences, present tense, active voice, one idea per sentence, no semicolons, Use \"must\" maybe. Need technical correctness.\n\nNeed think in same language as user's request? User in English. So English.\n\nST strict: \"You must use `git push --force-with-lease`.\"? SWE can say imperative. Need avoid \"When\"? \"Safe to use\" maybe conditional. Need be simple.\n\nPossible answer:\n- You can use `git push --force` only for private branches that no one else uses.\n- You must not force push to shared branches.\n- Force push changes remote history. It can break other users' work.\n- Use `git push --force-with-lease` instead. It checks the remote state. It stops if someone else changed the branch.\n- Add `--force-with-lease=branch@remote:remote-branch`? Maybe too complex.\n- If you must force push, fetch first and check the remote log.\n\nST constraints: no jargon? Git push --force is command. Need avoid \"it\" maybe? \"Use `git push --force-with-lease`.\" Active.\n\nNeed maybe include examples:\n`git push --force-with-lease`\n`git push --force-with-lease branch:branch`\n`git push --force-with-lease --force-with-lease=branch@origin`? In strict, keep simple.\n\nNeed maybe say \"safe\" is not safe? Better: \"Use force push only when ...\".\n\nLet's craft:\n\nUse `git push --force` only when all of these are true:\n- The branch is private.\n- No other person or service uses the branch.\n- You own the branch.\n- You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch. Do not use it on `main` or `master` or a release branch. Do not use it after you fetch new work from others without review.\n\nUse `git push --force-with-lease` instead. It compares your local view of the remote branch with the real remote branch. It blocks the push if another user or service changed the branch.\n\nExamples:\n`git push --force-with-lease`\n`git push --force-with-lease origin main`? But main not safe.\n`git push --force-with-lease origin my-branch`\n\nIf the push fails, run `git fetch`, inspect the remote changes, and try again only when the changes are safe.\n\nNeed maybe explain why: It removes or rewrites commits on remote. Others can lose work.\n\nNeed strict: bullet list okay. Each bullet one sentence? Some bullets may have multiple ideas? Use separate sentences.\n\nNeed not use \"or\"? It's allowed? SWE: Use only one of these: and, but, or. It's allowed. \"main or master or release\" maybe multiple or. Could be okay. Better avoid chain.\n\nNeed no \"all of these are true\"? \"are\" verb. \"Use only when these conditions are true\". Good.\n\nST: present tense, not \"has\" etc.\n\nMaybe final:\n\nUse `git push --force` only when these conditions are true.\n1. You own the branch.\n2. The branch is private.\n3. No other user or service uses the branch.\n4. You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch.\nDo not use it on `main`.\nDo not use it on `master`.\nDo not use it on a release branch.\n\n`git push --force` can remove or rewrite remote commits.\nIt can break other users' branches.\nIt can break build services.\n\nUse `git push --force-with-lease` instead.\nIt checks the remote branch before the push.\nIt blocks the push if the remote branch changes after your last fetch.\n\nExample:\n`git push --force-with-lease origin my-branch`\n\nIf the push blocks, run `git fetch`.\nInspect the remote changes.\nPush again only when the changes are safe.\n\nNeed \"blocks\" maybe technical but okay. \"stop\" simpler.\n\nNeed maybe mention \"force-with-lease\" by default uses the remote ref from local? It checks against remote-tracking branch. If not fetched, could not protect? Actually `--force-with-lease` uses local ref of remote if not specified. If user doesn't fetch, it may fail? It compares remote-tracking branch to actual remote. So okay. If user has stale remote-tracking but remote unchanged, okay. If remote changed, fail. Need \"after your last fetch\" okay.\n\nNeed avoid \"can\" too much? Use must? \"You must use\".\n\nMaybe include: \"You must use `git push --force-with-lease` in most cases.\" Good.\n\nNeed strict no semicolon. no contractions. no multiple verbs? Let's verify each sentence:\n\"Use `git push --force` only when these conditions are true.\" one idea. OK.\n\"1. You own the branch.\" OK.\n\"2. The branch is private.\" OK.\n\"3. No other user or service uses the branch.\" OK.\n\"4. You accept that the remote history changes.\" OK.\n\"Do not use `git push --force` on a shared branch.\" OK.\n\"Do not use it on `main`.\" OK.\n\"Do not use it on `master`.\" OK.\n\"Do not use it on a release branch.\" OK.\n\"`git push --force` can remove or rewrite remote commits.\" \"remove or rewrite\" one idea? maybe multiple actions. OK? SWE: one sentence should have one main verb? \"can remove or rewrite\" is one modal with two verbs? It's one verb phrase. Might be okay. But strict maybe split: \"It can remove remote commits. It can rewrite remote commits.\" But remove/rewrite similar. We can split.\n\"It can break other users' branches.\" apostrophe? Maybe \"It can break the branches of other users.\" SWE? \"other users' branches\" maybe okay but avoid apostrophe? \"It can break user branches.\" Better.\n\"It can break build services.\" OK.\n\"Use `git push --force-with-lease` instead.\" OK.\n\"It checks the remote branch before the push.\" OK.\n\"It blocks the push if the remote branch changes after your last fetch.\" one idea. OK.\n\"Example:\" not a sentence? Fine.\n\"`git push --force-with-lease origin my-branch`\" no verb.\n\"If the push blocks,\" fragment. Use \"If the push stops, run `git fetch`.\" OK.\n\"Inspect the remote changes.\" OK.\n\"Push again only when the changes are safe.\" OK.\n\nNeed maybe \"blocks\" as verb: \"It stops the push if ...\" Use \"stop\".\n\nMaybe \"It stops the push if the remote branch changes.\" Good.\n\nNeed maybe \"safe\" to use force? Answer direct.\n\nNeed final with headings? Strict technical English allows headings? Could use simple. Maybe no long.\n\nNeed ensure not using \"when\" in title? OK.\n\nPotential issue: \"only when these conditions are true\" then list. Good.\n\nNeed maybe \"git push --force\" is safe if branch is personal and no one depends. Also \"use --force-with-lease\".\n\nNeed mention \"If you must force push to shared branch, get consent from all users.\" But strict. Could add: \"Before you force push, ask all branch users.\" But not necessary.\n\nNeed maybe \"You must not push to a protected branch.\" Could mention.\n\nCould structure:\n- Safe use\n- Dangerous use\n- Use this instead\n- If blocked\n\nNeed avoid \"safe\" too ambiguous. \"Use only when...\" Good.\n\nNeed check SWE grammar: Present tense, active. \"You must\" active.\n\nNo \"and\"? We have \"or\" in \"No other user or service uses the branch.\" OK.\n\nNo \"the\" too many? OK.\n\nNo passive? \"are true\" passive? \"conditions are true\" state. OK.\n\nNeed maybe \"when these conditions are true\" is not active? It's fine.\n\nNeed maybe \"You accept that the remote history changes\" is a subordinate clause. OK.\n\nNeed avoid \"the remote history changes\" maybe object? OK.\n\nNeed maybe \"No other user or service uses the branch.\" Good.\n\nNeed include \"after your last fetch\". Good.\n\nCould mention \"If you use `--force-with-lease` without `git fetch`, it can still stop if the remote changes.\" Maybe not needed.\n\nNeed maybe answer \"what should I use instead\" specifically. We answer.\n\nPotential issue: `git push --force-with-lease` alone may not protect if remote-tracking branch is stale? It does compare remote-tracking to actual remote. If you didn't fetch but remote hasn't changed, safe. If remote changed, stops. Good.\n\nNeed maybe \"Use `--force-with-lease` with the branch name.\" Examples.\n\nNeed maybe \"If the push stops, run `git fetch`. Inspect the remote changes. Push again only when the changes are safe.\" Good.\n\nNeed maybe \"Run `git log --oneline origin/branch` to inspect.\" But not necessary.\n\nCould add:\n\"Run `git fetch` before the push.\"\n\"Run `git log --oneline --graph` to inspect.\" But strict.\n\nLet's produce final. Ensure no semicolon. No contractions. Use bullets maybe.\n\nNeed maybe \"Use `git push --force-with-lease origin my-branch`\" in code. Good.\n\nDouble-check if \"Example:\" is a sentence? Could be heading. OK.\n\nNeed maybe \"If the push stops\" is conditional. Good.\n\nLet's final in ST.\n\nNeed be careful: \"Do not use it on `master`\" if user not using master. OK.\n\nPotential over-simplification: If branch is private but service like CI may use? We include service.\n\nNeed maybe \"You own the branch\" not exact. \"You are the only user who works on the branch.\" Better.\nConditions:\n- You are the only user who works on the branch.\n- The branch is private.\n- No other user or service uses the branch.\n- You accept that the remote history changes.\nActually \"No other user or service uses\" duplicates first? Could keep.\n\nMaybe condition 1 \"You create the branch.\" Not enough. \"You control the branch.\" Good.\n\nLet's final. Ensure one idea per sentence. Bullet sentences. Good.\n\nNeed maybe \"it\" pronoun: \"Do not use it on main.\" refers to command. OK.\n\nCould use \"You must use `git push --force-with-lease` instead.\" Good.\n\nLet's write:\n\nUse `git push --force` only when these conditions are true.\n- You control the branch.\n- The branch is private.\n- No other user or service uses the branch.\n- You accept that the remote history changes.\n\nDo not use `git push --force` on a shared branch.\nDo not use it on `main`.\nDo not use it on `master`.\nDo not use it on a release branch.\n\n`git push --force` can remove remote commits.\nIt can rewrite remote commits.\nIt can break user branches.\nIt can break build services.\n\nYou must use `git push --force-with-lease` instead.\nIt checks the remote branch before the push.\nIt stops the push if the remote branch changes after your last fetch.\n\nExample:\n`git push --force-with-lease origin my-branch`\n\nIf the push stops, run `git fetch`.\nInspect the remote changes.\nPush again only when the changes are safe.\n\nThis is good. But \"It can remove remote commits. It can rewrite remote commits.\" remove/rewrite may be same? OK.\n\nNeed maybe \"remote history changes\" is okay.\n\nCould \"It can rewrite remote commits\" maybe not exactly; rewrites commits, not remote commits? Force push rewrites branch history, old commits may become unreachable. OK.\n\nNeed final with no extra.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 86,
+          "completion_tokens": 2871,
+          "total_tokens": 2957,
+          "cost": 0.00403058,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00403058,
+            "upstream_inference_prompt_cost": 1.118e-05,
+            "upstream_inference_completions_cost": 0.0040194
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2656,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:27:03.685Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 278,
+      "moderation_latency": null,
+      "generation_time": 37575,
+      "tokens_prompt": 34,
+      "tokens_completion": 2853,
+      "native_tokens_prompt": 86,
+      "native_tokens_completion": 2871,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2656,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00403058,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796167623-fUVEHk7VR9uCfc1WZqqk",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796167623-KrZOB1EcoAtLN7aGIGgh",
+      "upstream_id": "chatcmpl-b89bac487ab5a426",
+      "provider_responses": [
+        {
+          "endpoint_id": "214262f7-b9f8-44a9-860d-001c353a9fb7",
+          "id": "chatcmpl-b89bac487ab5a426",
+          "is_byok": false,
+          "latency": 201,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Tenstorrent",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00403058,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Tenstorrent",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "call_id": "181451_deepseek_deepseek-v4-flash_force-push_ste80_r3_0fefb2",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:14:51.892779+00:00",
+  "finished_at": "2026-12-01T21:15:28.764939+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:14:51.892806+00:00",
+      "latency_s": 5.83,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:14:54 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3075",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159691-AeAOV5rFrGP9c0UR8AcN",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=sW8VN.PCpoKqhr0woIOQ0eLXng4l2epR1OBkDkYlejw-1796159691.7302573-1.0.1.1-jw3lIbfr8bNsnOaDWqCkPKgKdLCtxlnLIa0_O3CZPIqno7qfkS_gbIhyDTwohLOnc6AE32A_jK7xdi4aNYpBOGM1uqsmkGweGIkgy0WNb4hlTDlAj30IHJAF5u8xHPN6; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:44:54 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6351a99495a8bc1-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159691-AeAOV5rFrGP9c0UR8AcN",
+        "object": "chat.completion",
+        "created": 1796159691,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Baidu",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Use `git push --force` only when you are certain that no other collaborator has pulled the branch.\n\nOnly use `git push --force` to rewrite history that exists exclusively on your local machine.\n\nIf you overwrite a branch that others have pulled, you will cause merge conflicts.\n\nInstead of `git push --force`, use `git push --force-with-lease`.\n\n`git push --force-with-lease` checks the remote branch state before overwriting.\n\nIf the remote state has changed, the command fails.\n\nUse `git push --force-with-lease` to overwrite only your own work unless the remote branch has moved.\n\nDo not use `git push --force` on shared branches.\n\nUse `git push --force` only to fix commits that have not been pushed before.",
+              "refusal": null,
+              "reasoning": "We need to answer: \"When is it safe to use `git push --force`, and what should I use instead?\" The response must follow Simplified Technical English style: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly as written. State conditions clearly. No claim of formal compliance. Write about 80% of the way to ASD-STE100.\n\nWe need to address safety of `git push --force` and alternatives like `--force-with-lease`. Provide clear guidelines.\n\nStructure: first state when safe, then what to use instead. Use bullet points or short sentences. Ensure each sentence is a complete instruction or statement.\n\nKeep: `git push --force`, `--force-with-lease`.\n\nConditions: only safe if you are certain no one else has pulled your previous pushes. Or safe if you are rewriting history that only you have. Then recommend `--force-with-lease` as safer.\n\nWrite in active voice: \"Use `git push --force` only when ...\" or \"Do not use `git push --force` unless ...\".\n\nOne instruction per sentence. No filler like \"it is important to note that\". Just say: \"Use `git push --force` only when you have verified that no other developer has pulled your branch.\" But keep as ST-ish.\n\nAlso mention: `--force` overwrites remote branch. Alternatives: `--force-with-lease` checks remote state.\n\nWrite concisely.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to answer: \"When is it safe to use `git push --force`, and what should I use instead?\" The response must follow Simplified Technical English style: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly as written. State conditions clearly. No claim of formal compliance. Write about 80% of the way to ASD-STE100.\n\nWe need to address safety of `git push --force` and alternatives like `--force-with-lease`. Provide clear guidelines.\n\nStructure: first state when safe, then what to use instead. Use bullet points or short sentences. Ensure each sentence is a complete instruction or statement.\n\nKeep: `git push --force`, `--force-with-lease`.\n\nConditions: only safe if you are certain no one else has pulled your previous pushes. Or safe if you are rewriting history that only you have. Then recommend `--force-with-lease` as safer.\n\nWrite in active voice: \"Use `git push --force` only when ...\" or \"Do not use `git push --force` unless ...\".\n\nOne instruction per sentence. No filler like \"it is important to note that\". Just say: \"Use `git push --force` only when you have verified that no other developer has pulled your branch.\" But keep as ST-ish.\n\nAlso mention: `--force` overwrites remote branch. Alternatives: `--force-with-lease` checks remote state.\n\nWrite concisely.",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 460,
+          "total_tokens": 573,
+          "cost": 4.62784e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 4.62784e-05,
+            "upstream_inference_prompt_cost": 5.0624e-06,
+            "upstream_inference_completions_cost": 4.1216e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 298,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:14:51.732Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 831,
+      "moderation_latency": null,
+      "generation_time": 5729,
+      "tokens_prompt": 121,
+      "tokens_completion": 518,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 460,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 298,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 4.6278e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159691-vv0yy8Ykfi8jnhvRlvZb",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159691-AeAOV5rFrGP9c0UR8AcN",
+      "upstream_id": "as-2j0f106ay6",
+      "provider_responses": [
+        {
+          "endpoint_id": "fa22fe84-7ea9-49b0-a8eb-4d87ede9de31",
+          "id": "as-2j0f106ay6",
+          "is_byok": false,
+          "latency": 831,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Baidu",
+          "status": 200
+        }
+      ],
+      "total_cost": 4.6278e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Baidu",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

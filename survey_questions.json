@@ -1,0 +1,17 @@
+[
+  {
+    "id": "sql-not-in-null",
+    "topic": "SQL",
+    "question": "Why does my SQL query using `NOT IN (subquery)` return no rows when the subquery contains a NULL, and how should I write it instead?"
+  },
+  {
+    "id": "csharp-iqueryable",
+    "topic": "C#",
+    "question": "In C# with Entity Framework Core, what is the difference between `IEnumerable<T>` and `IQueryable<T>`, and when does it matter for performance?"
+  },
+  {
+    "id": "dday-normandy",
+    "topic": "History",
+    "question": "What happened during the D-Day landings in Normandy on June 6, 1944, and why were they important?"
+  }
+]

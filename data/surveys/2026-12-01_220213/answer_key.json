@@ -1,0 +1,21 @@
+{
+  "model": "google/gemini-3.5-flash-lite",
+  "seed": 946647,
+  "questions": {
+    "sql-not-in-null": {
+      "A": "ste80",
+      "B": "plain",
+      "ste80_is": "A"
+    },
+    "csharp-iqueryable": {
+      "A": "plain",
+      "B": "ste80",
+      "ste80_is": "B"
+    },
+    "dday-normandy": {
+      "A": "plain",
+      "B": "ste80",
+      "ste80_is": "B"
+    }
+  }
+}

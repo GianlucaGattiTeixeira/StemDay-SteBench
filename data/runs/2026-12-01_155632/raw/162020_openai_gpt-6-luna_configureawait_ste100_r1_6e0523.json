@@ -1,0 +1,186 @@
+{
+  "call_id": "162020_openai_gpt-6-luna_configureawait_ste100_r1_6e0523",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:20:20.797862+00:00",
+  "finished_at": "2026-12-01T19:21:00.288125+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:20:20.797887+00:00",
+      "latency_s": 11.04,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:20:26 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3001",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152823-xUEogb8AMX8dQ2AHZXNF",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=dYdJtp6wMFhz2K5Y9hQrljwVp0DblbvgbwR5rv9lvYc-1796152823.6777847-1.0.1.1-.00QvXnKNYhsrs9ygegZ.rKkxMRJnkXb9Qj0etVHBpQoL_HX4I_9rDyEaPEoeqwUGfUqKL19.B1i43q79JWwr3rdCCYU_ult.YaZjoCp5OBM8ftO61eQekd2TmPMcvPF; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:50:26 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63472ebfa0645d6-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152823-xUEogb8AMX8dQ2AHZXNF",
+        "object": "chat.completion",
+        "created": 1796152823,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "## What it does\n\n`ConfigureAwait(false)` tells `await` not to resume on the context that was active before the `await`.\n\nA **context** can control where code runs. For example, a UI context runs code on the UI thread.\n\n```csharp\nawait LoadDataAsync().ConfigureAwait(false);\n```\n\nUse it when the code after the `await` does not need that context. This is common in reusable library code.\n\n## ASP.NET Core on .NET 8\n\nASP.NET Core normally does not use a custom `SynchronizationContext` for request code. Therefore, `ConfigureAwait(false)` usually does not change where the continuation runs in an ASP.NET Core app.\n\nYou can usually omit it in ASP.NET Core app code. You can still use it in a library when the library does not need the caller's context.\n\n## Important points\n\n- In UI code, do not use it if the code after the `await` must access UI controls directly.\n- It does not guarantee a thread switch.\n- It does not make the operation run in parallel.\n- It does not suppress `ExecutionContext`. Values that flow through `AsyncLocal`, such as `HttpContext` in typical ASP.NET Core code, can still flow.\n- It affects only that `await`. Add it to other `await` expressions where you also do not need the context.",
+              "refusal": null,
+              "reasoning": "**Considering async operations**\n\nI'm thinking about how to handle thread pool operations without specific context. It seems important to phrase it correctly, especially regarding resuming on captured context. I'm noting that I'll use async code with `await OperationAsync().ConfigureAwait(false)`, ensuring that I return data without updating the UI. It looks like I have to handle each await separately, and I realize that `ConfigureAwait(false)` only applies to the caller's await, not transitively.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Considering async operations**\n\nI'm thinking about how to handle thread pool operations without specific context. It seems important to phrase it correctly, especially regarding resuming on captured context. I'm noting that I'll use async code with `await OperationAsync().ConfigureAwait(false)`, ensuring that I return data without updating the UI. It looks like I have to handle each await separately, and I realize that `ConfigureAwait(false)` only applies to the caller's await, not transitively.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDx39hmZjO0MCj58Di1plHoPp5m3BbpmLRzDOkZMC9tAE36j4L-yqWzkEVhDSgBu4rcPbmJE3EgOan8Dmi1pKo4cAliUR72noYJbxr_aZUcQffYwc5i4yWkzRMYP67l3JDm8St1Iyl5k0l_d7NIFfEDnmxPoBHEMgb0lg3UkVZCbn4hI9R7wMzF1GVpFacFJvUYskuBlNN5yoH_aZ86IgoL003oaOiDHfUeC_X3Sn-YkUfln5gVR4MuicDfbGLODuhM8b1RBRMXHPY7V99rr3avIq1N7ZwxMr-K4ebw7rzmo1eNBxKKxhXAUlOkotz_Ujk6NwQJxgqUm-p1nQpP37DwZVDSF_d0_iaGBbs3tCQwO5bVnrAOrAkg2qhij2mR2_pC7AMEh5D8aqyVNDDVDGlhTX25fSkViQQXDlH6tTk4ej8127WyJBcVFMAZOx3y4p6e8Jc01g9omrGch_BOfSbzmafrJWxedOyyfym_mJxQExqTnx1V6h2j78qe3Q575IzKesGKP1Nj06vuT_fjzdL2DZHao4O3DzIvxOEJs0pbzMkO5gxH6DIQ-x3O6lpBSdQGTdaTrhy3TPToikzN3Rv3WWijNwJIvhRp_yjdLDOCRWSKliXW-Ox6fWmzivhq6QiZxOo3DXzpRHxek7nbinqrijAUFmuhUS8WIvENKne0edjsbXua9lFD1G6VEfCEZh0gyPyB0BhtzT8j_2qH0CGurqC4v5yNqhGWz3Mq8uKwphzuC5pEZqgi9gPnuG-RIlOjpaKq4PcjtZRvcGOZKkPF7aHwhMZ8HspSuw0P620ksHZftlbQ1Jq_9hemMv0zdSdQ87RTfqp502p2oiyCpQeN2j18nnXV5DARG97ELFJJ3fGzbdsJFtRnQbHu8eZ85ZxBTAM7HKA46aR5uIxCQCpXCRAJKtmGlHkw8bc4yz2YaogfSzO4xE5hMCpi6rt7mHoMHlWfa2msjPJ8JlGb-CX2M3Atuzd_9s08D12EEeHk4xyt4nFa-Sg9T-ePif9qMSCQFVFvq8XCW26PJGvVFV6W3-4HrzMqDE89P5lOMaQoid1FHylEPjF_Ypf84Kb0Pwih2ThNzoVcshni17yXgPrlvRtulfnduBVUUi_9gcUiDWcwJh1oPDmVdcDRR9RnAYZV31b7bTFn9MbeQ96H7KZs0I7oVSoUM7efyts1EE7TnKJdwQrLCp4uT8KeLE5Y_B71caPitaz-I_rfC8El5XALAVwj0SdePbUBnAKDQ_b7tAqUOjROQsG2PhwhbsijnG_Ie5nYyVqwneRG04iNcJS9MLKnjcrGr1wNbIvccn1ejhMd5EjIqfo2L0uFb-gRaBopOBKCbjXuPBme1dphXCgHVC9kYsXVW56Fr4KSG-6RbmKAkHOVsvXw-CM3tLE1ApqaHtWrhOiuyhfqhLKxyp67UoGbRw962DxmtgpIUm8WWTckZ5TXgwgCfPFJ6vSGdOer89u0PmCxTlK31Yu9wL2k-jWhFKy_RxyB_iBp7ya7koA4YRYbVoR3hUOYKzQ6NW3itefI5YxeQ7syB1VqxLuX9zUCnoBa3jrzFdiRS8clByh0IJIpNUPAW2HVJzqRqA_CcSU1nlD1xlej7oRVBknW8s1pwKnklm4hwiXbDSnMCvxKw_6QUe1P0AopxUiSGxvtH3gNaBQ4yvbeLIx37ZA_lkyneynLeT7Zc50sWgc5gvt3jlzP8n0iZxmughH2nowPEBg6bkopumxOeWAnpl8XaqNR7YbJwAzi6ezRCzH9-oV8wwh2uxwC5QBJdYwAkLvO0HK3o9onnRO1tZlu46fpdcNY2nkGKk3fG8XC5k6aBAC6WK4flt3RvLtWMap-YswLU_6L98Dqu5uykjiDwAMzkG7XYn2_NNO-F4TiWiw4IRGiXCrwmvG2rrneNd6G-I-PhDOsQKtVd7b2gqnWqcYuqbt2braS4yeojKMOQEdxJaabtvCBu8EulRM7vi37bnX9pSk8qmLkwJVNSKuppxG5XGgIxZJotSMTyK7mW-ObqsMK8DjgCoeqb1IIpglVo3mWYeBzD_ezodzaErRukCuONO3_64v1mm5vhjIUxDnc3PS8GQ-gIdIVM-THSwJ9mcGAdLojFOGX3It97lXidulY_wGF_YD6JLGGqDd6WrzTxnsFnUdcNWLe8f53iiXpOa8Jw9SPvjOhCzbbQQWB5k7t0XLZFnP6ygJ0gH4O7tu-vjbkhAa2WItnDbKUD25OhRWGSI7R_CWVmUMFWqvjmTTJXT-gQfK4ZidlnYM96-LCEwpTkDXrBeVxhSs0nnLuFLlF2OI2GK8ZyBh-ZFwzcyxjR00XNjjm5NjAADPTe7xlqvpKlHfubFGj0yRjzyXtg7SnurSbPzHgDHiHFPWP9hDBOomrJPIPGQYl2dGPSy8jwACka49wMK8LH2lW5Je7WcU0-9bClXNqruAux6YscZ8OksFNo7H4wX5BqjPVoZnHcnsWvaA-AycaSYt62A8SOJ2RAzaKzfXSOIstlD4e_TKkycaiCJ5ZyMg9EOV-ToOhA6TbdxVvhhuN2vs6jUE5plag01IS_TKetARqYDiPCt3E9aKNFfc95lBihNxXMgd20oziMNbn3i61OU704aB5jtbVZcyozWuzW7slv6pDYOC5hm8P72TZiTiPfDB7wWi3J_7CeWQdKmUpnCqDPFFrjl22rcNgjkKwJgYSRGKJ34fCUIK8ZpE3AKRe46HFI1cVtxbO9SV1mYJSMak6SrKlg14dXyEM-XOTCJ3_szFwglLjMvQbgBoegHIQ60dlPX63iGe4vj1Fmjzp8uO0tXD7lKiN22ZAWKWee0EEfcXj3tUZQA9nZW643IpJueGukJ2he3kgnx5unFa75IgvzrrMe7iX2wwJv8PWMcPq_5bnxEDiygh9ILsgdx5iW-iCzCTpzMajszVw1T5E6IHDWvFW1bFsTLrPMPeDsZqbT4kh3RVst_6kV8gBRs4ytpcXYnwfKkM2rd6dFg1UVUpNLFDIpK-0SI_k8uroBlavWMqoyyDRn_p-5aOraexVQ9z5WqZAaCWuxIARp276ZGKxH20P4aTesliRb80DnS4KWswkfxm-hG0etgtvsYdaIXHyuM6tm2PhRvOr9yaG7a9d5GHwh_c2HC6wQ5IMr9TCmpSt-MNzAiLBhhMTSf9EZyse9qflWmNUe22tz7V_-cUFRTlg_rDjNMyp9_lMl-hCQQZh9sQ_T6gjr7SrebZjOqx17K_bkreEW5PKNgaT79pRO8B-LCMoA3pss6KvOZtgUUaJNSu0U3AE-GdoKFbCqXFkbrE_43-R6Lv5PoNiInkWZDDmtjYT2qYrpJmPil1CoL3poqC2_rV7cLIWwenP4C8S5HNL4BYe0YJF7XnKnzekkpPVapm-J-hyGH7lW83Brixl6PTxfc7Mmpkw3V9cOzsVdTjcdlIK21tozaII555WRP4mDuwaTUwlpuqWJWP5P2ly81UGC_r_iENL3BZPdhWU2B-memgTQntZy8XKsYK4YP57lbbt_fI-Y6yc7xDrR5IADhMsqR_DjdD563zMw8vO1FFHa9FgHLLwZzTf2u2A4EpU0FFJRe6rl5vLYJQ1UFIiFPCXJxXe0AILHokrWoWfWYSu5XeASlIzLrXFSlU_lNMPXvYcM_renMAYb0XluVrFZg5odq5I8K5Ow6F0vNVHANxQbS9UsmTAAA7N3Y8VqiHZYs9jn-VrJuWE0xqLk-JhBECja95PgQdsbk6Ml31BDBQX-50J0EetorqDS5PM2cwad7br1Xa3HL1iItEMysloRCeqaPmD38Pee440DFAJRzniG1A-i7y28HaM01N-vIBm5Gn0aIDlYxiTZu7uQp5FyIRdgMujwd-HW0l7bG0g983tq9Myc9zWKW6--rp71MKdgyV0rR9H1JsWKKN6oSG0HbrUMfcdN9_afFZQkPs1GXUubkcIC41DuMDPSsGOF6C84_hrEItH6g7vhUr9y65FWlmXy-BrlWEmDqAJ1jzAa-tlxIFlrfgCzCw5ls2k0ELsGg631mgGJc72jrOO2MjlTknPVJopL6FSZOEJUJYZqMko58sQPLbzxiIzmmkcwGkfVl_6zgj1nFEqgeAKWG8mmrryoKFwIrUa2ylH17TuOqSgRrDuy0Uo0kz67q-Vhy1-vrUH_tQVWcS43eIKu1KKYfu4tTERFSpOBs-n55-BbzxRJ5bbj5I3AH97syldPh0dhG5PZk3kcmmH6oQJw38jzwVx1_AffAf3lBMIONp1w8joKzWz5BLYuG8V71Ay2Zz_RQFkMNPr8ww0DOfoc87WXHIYndFyZvVgcasxNWh-djIoSJ8B1-ZpLzAuQh4rdCELgQNkPzShGgItTgo27iLxwQx7HPP7WwuxLPRj6ZtcS3zAlKngXbFnmr9sS7qPv-8-yqFmCC3kYoqUHTjcv54xRhj_S6YGzldy0nnEosLxax_WNTqbbnu_Z5Gbd8_-9Kei0KTKpaO8QaZCJa8AKgmEMeJLELrlxq2RGzYQbjVM_mSDGSpTjc1khZQ-ENpgbW-UnuO4uv0E3dqYR7l_IBNoH21xotwBya-frrYGD6DOVVgBT6eICjvo3jWZEXBex0V0HN_d7Uyd8Cd094b7_5hjh0EZ0RWmr6L-dOocBhJ5m9ez3voXAeDlcO2e0oWXC_ASxk3r3RxIrcODApxjWmd7Tp3MSBR-9qjFcDkkDA4VSRJ5uR0OUR4L2b-VAGlrjwfsQf68uGBt1XwiKtCZIh5sQDlwAFPRRMH5EjgIfOuGkbJacAy4CdM3SWuk1eQMdCxz-_evIRUuX2gYqcRnvj3zvycl5W5t_1GmamVlXRyMcA3Fv5skPd8fqRBGho6bHjTsQQTJKjkXMkAlYWvD2GyyUlAQxdhGnou2OiWMMejJ1876GS3gXEXnCL-LFBrlkmxtkPi_xOYKbykW-z3j4YLrBfJviqMvRuBjEDLEFvgtZ69J3S1SKn7swtqZcthPaZVdi39i8HBpz-sI2NRNaTyHdiRXUAk7aIOMKE4mah05Ufyp0sVT566Ya2B7Ly1UPRPvKnKENGOLLEAU4kE2FDcXZE_ptYw2D6ayg-QQ3MUA6flVbsKNyr5MmzLPNb2q17JXWHtRsohINi9GlhRHZXzpXDiYoGdNUV28BFBlx9zYPWjne4CO_6Qcsz1EsPbz97e79hw0voyUdEV8uZVPXUtzyJ2OY68BCAzNENCvke2qDkGUaAAwIMXBEIRyEV3ZqjgugQsEOQYNSZ8yPAAqKfB6pmekLyRl4UlgWS1Rtru8FjnGx40LXC6FTf-Z1_cKNg_UwvhCWHfHBTKjfzNo-d4pc-ogUL280BDqpD_eLH2n-21g0XZdydXm-wBwMlWTpI-wwDF_79Wq1axbHXv-aTQRhjscA4uVRLaU9gV56U6yGBb5ZkNUwxcfhAQM-b99HNSU2C1qcO6lMHnhuhtLRlz_FmlrGd9O2pyzRNzaVwN5EUq1axVSzaSuanseqol2sFZ0gVa0WvliSQZJ0xZEvNSocBlc7rmTdcA87R9OSYJ4II9BewT95jyeSmMzcL8EY0QYX-P3uXdRNqt9yKk5OHqZD28oiYsYbbMtUTRFIrlxtPNQTgxWXdaV7PvamDwJjb6Hg16rHMyV0YjWmz12TF6Cjoh4T6d5XzT_NmHEpXUHmwRkfl4ECANysDsRaw4NVpW-4WBnR06U0d_sFIYLvmRLKZ2uBZe-euBYyhSI9IqNG-NpDDVvEa21u1MZ_hOTYdrmw46Uof6F4B9tAS6dLfi1784IL4POpx7D1egHtdN7YV2_TFkavhvUGwZfPvdl0AFZXsBQPMSvAP3mr0xgQVSPVPE-vB_WmTZzUFXP1D659BDsvKgxFHjvai9liLxFyCgkabn2ftCTmYxcDFakLoIRqwpHhYqFltd88Z82M9ZGCE01kuh0G5TgsER5kGVVhxZsHBvd9Q7kCxavEzI_c8QKpUrtnqIv4o5m5bH-cUdgbbKnL3vAiRwXFPbiTSkgS69xhsziznfv1r0onW8LSDbJPudHfAVXViklp67HGi6UWSyff586M3idXZ76XmSccSmL6DtamTv1AOVNqVf7as4sh7xCdzqa38OV4zNfn88gMH8XPJqTioFllnB5PUuEjMV5Q2VBXTCFLc_WgZ-mZSI6ciik2DzQTUCEJ2IGizum1YA8NYhCq0ZQEu1zrAgKOwbptsotBXXU063d0xjuGCpaIVZaZstamq55H3Xbha3NfFX7X2tX4oe508YSEYhCN1zBjWrXrky9m9nPc9CzEuIU7lvSTn5Yz90vblDiqazrTUtORNK_c7l9GgTRzpszocJqzMBvboI8TDThCs96meISTjIvjvbk977eZj1AoYGVHD1kEkZzzLpkmbF9ghHnohmMSP8xF5zLBrTS_sx--_bV6RhTJVl6rfauhL7TbyD2BnZs91S7zrC3G6K8zXuvkSTKuFa5NDmzynuXjJc0Mu4TJYAQzAH0HCFhpieiyk_CUlycEIeElFOcKjXE6NQtzLQggy7NQvFEuSovb4bbfthZPa6tcyDRECnrVikf24dlyj1fyGALHaf2Ztfxd_EaIxbJNghxaD1D8zeXzv-E-XjEWbHC3MeIZhbclzEsJG_t273fzVoBcE3wV6Jr_x5lkSjjf_YngZSis0oUF9uT5WHLzkFQcSVTU_hCe10veUjTLZC6h7hy1FF33J0V3aD_DBSeXeXUjFDYE84QPUetw3y6rGJ1yEzAU379GG1Mj2PowU21iycu25phxSckQ9nFWcxaNMqdek8fwH-bpjCu-YvFf7rMsU0i-ZvSNBDWrl7RRrv8mw9TKxxfqWUj3hKaZBhi_u-cOP3_e4RgaWp0W7vgebEHhtAkYak3AFpDvoeTulx1WhkOQDNo56gtTYbMPiMUMGyL26ba0NCdZbpUbf3W1hrWNIJoYAbRr4sq2lHnm7ZuhnX5uHn5LVMz2Mn-cwTVbRyjGA8W1y7VdEDHRC6dndY8CLJLZcEowoR9NR_C8iweH4ePwPanY1H-bWUAU5KS8_ZeEyjF3KZE7KNQ_0d4rM5ID1aEzN958zGMSy1AQo8O3kUVEWDBYWKL2lJrcZMwHl-dN7IFWhdZu67Wf_OJQ5zzR7H68xFONEVXSHzkzTM_x12ikkhl3YmxeypyQA4ZY2i6k2Bt-vne-nts-OLkSaQRJos3kCr0o1gUjaBNkPtn89MdN_NM4GQw_QL04CNMOAITRqndcOSZC7bSbUHBfBBXRYlEb1TURIoOLIpNUrmQqtaR1km_y-bWfUS3fk3icgutmM8oDsKbg2JUXGk4wQigoyUnmsrgAuqmxiuUXfBoTFE1-ROnziIR8ZGy2r5IC7GSjaGgozxX3BfUsBmyTNN8fJhC4y6GXOZddJR3BX1zZ-KcFrcE8QHTe5w5o9ES8FkX0gw5PNJT3smN3Hb33mOjK7KtGI-25mSIP2rVE1Y4ltmjcgjwlHR2hrEQ3YOgIEf0-8Myee0FD3vk1AtBD3OwqRI-MPooQwhLRDVHT9Tm4LbSyu2Ai5Hf-jGDIlLWBJ8gaFxE0CWvgJWyI5gh711hNOJLc05zPyYpXOkF4kiXwy4leDKHGxupsV03beCwedF-O3VluNfbwI-njcH9CETlEyyIUPTHQDLkjgqYZABR91fGbyINgzHynIIh9P5tEJRSWfuiUu5NTAYEHaS4QtqxNoYgRV8HCvPPdU4wk_T-6mvjSzVkOVk8nJaChe1mDWplddXWzxe961PkwoIIt5g8IMUyC_jUdB9EIcDPgyp29TgPQvvR2thxNbhse2RZi42IJ2NVGCH7Ea4g-U8wAIXAc6pCouSjHVr2DzjEHOAfQwnIfjRYqknJE0_BdYJYmCdIdKw6_ZSPOZjbhIUOfpMTqaY8AHvPY8xn-klZDB_oAs7z3EkWXJW2ElhOqjNO5VKqWQgV8Yc_R7uR_KWVraw3cC718hZAVTaRzm0CZXoKSbBPc1Ze-9pJ0r5tsNvk4JkEBHOqddV8SsvjcZPPgBN-jb1n96i0SopG2asphOeDpxSiCbFOXmU7ADyOKV490paFqTAaFyJF1IgAi_GSbz1UC4L4O1BtmbwSuQzfUQwKanQkjXz0shICvRqpOWhZNUEzj_8N5u5sO12vLObi0sRC_038PDcAer9InwnIfx2P8BE9SCLovu1AeAJcBIQ2C0eE7ZnsCbQR-eX-JQV1fuOLZPL4AN2RCB71JpfFVWqtyZw1HhsR7ohCHkvwlpRYsvKhd2kp683QIJH-FtSAVlR9mzn4z9_NdXRmgdxfgEV9S2_7Q0bBV9BWhlq7L9ez6_icQSOYk41thnQzhgYeUPT0Q7BfWOgr_Ux-Uu7pT5m0GMaDiiNWKBTbRFxXFCk8zr39ttHCzvws3pjHPW8UkG_HDyMmDm-3qZizo4HXaP38sQwWS7cgnpjCwpUfwoWVnps1OjSaV-MWeep3rOWkE6IbtrDJCC4WHviKxu-wQiw_fVwcrYqVO8m4xY_M2Ot6ix_78Ayvlu1eM5-WudQViSJVD4SGt5AlMdJVZEGPubGkqPV_ZJIGYU_YErfmiOaouhmvVDRim2hpUkAyEJYqUMhz6G7IuwmHocEiYM-v3bPbn1tM7vhqCAIU03gYl2PfpFMRtQg5sJHVKRoOKB6omHN6lZO2SDGBPfF-SBXfmQVqTxY7acxTUO3Is2zX7CUuXebYsuXJCDcCNeoho4AYHFK-cpozGTRsyOKijFq2jmxMHMuJ3WR6aRXZQH7me40v9RTIHqkhVEKTY8FJVvHimcCmuSUXNscOwbOKm3RV-OJP4MN_X14V7yTR46b_r63h0KVWW8oXgHosLhBoufJhfejw9NwpRRRX_G237s2Fn8w9QE8qDRIyfvWZgB7SkFyvJNNMl_VFyfuxb-af0Q234I1UQbRyJwH0c_TMkLMf44K7n7kl2vJyR46R6RsCJTTbUP79S8aiB5Cc9b47g5a_ohRUxNWqaRtqsil8GxBLa4U46cyrSF-zop8bjADrbHqVjCDptctvvXgMuYAZf0gJkFaFV6d7xUkqCHrFUvo4bviCR6FQp3yryoFLZJC3auAnQlT4vqy0DLEQXIkngSXM7XvVKoX1viwq4g_r0ZPbkk52Tv4pAs3QB5g2v-g08o4PbX8NURInt_gJ_jaVoT-K3yie14eqbYJXtx7ZcxQ0oJTPjXY5Lr53N0Gi5oNI6d0Rf2J78endv5zh9mOadQZL3dmSRUvF_zdiexr9AT5hsKodh38qJDtOWwLZSLscAK_ajJqSl0wVq6VakXBWct3tEu9YwNFd6yAqySGru1Zb-gA5NCftGUZ0GWkdpCzYTebupnnrHsFJ4hQGwHkq6c00K_Uv5mNaKvN8oG8VBkqAuqpIbXdrVlGyv2iMTvaZAtHx1ZOy0VOYsK1r56o4hLQ46JPB20RSY2JbSISuzfGKZ9LwAUcchXjcasVWqVSC-egfahm4Dv7IK64_K5pfGbBBknsghf2rh28EykWA660gFdXI9KKrZRFpN0Vvsg_F7lE3ahBwbheTIK_1VIYlWkRVXZfWPW311hsNDO1hdZ1uGdZUb9bEIwQp4_GZLwE7cu8v8Z20klwuo03imSwmwgCBx9CXQihEM80Jka7SawIuiSnRBBrhJd9aGF8EZBincpMSH20AQFwDW-hTAgTw8RytHWiHKHYdUk7fqihXMEBEvbGFZZXenu3diYEauir5gkNolc3E4d2Hl77gGSERPvTLWFKvCznd64ldXDLGDM_G6iwByTka1yalSgFUIlumO6saWhyZ1p.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0ad85f1af9d19e77016b0f1df84c7087d1a3fbe8336bdf671b",
+                  "index": 1
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDx3-Dp-qMui81TqoP39cdQfufSqT5r6yH4ycsvjhy704_jzd7JtYGjuiLxGuDp0HjA6fRD2q0YvoE9LarLe4LDiBoVfYkV61U2faZJ5KMKmRAQ2hPblH6z4VtUV-hYBmFX-1Gq_ToeOnWJFjFbFL161GFSarOy1w_qomLEgDfZJvlnyd4Xw9_NgAzyv_TgA2_kc8JKuzfZuQt-pEpqUljfxGOpuKLL8AVhKsUptcS53kx5ELmvdbq925XEWJ1CkmLpj6SIb5pBErlEf5dD31_RIgL22RyPoGuH7KX2Z5yOVAzNu2QEyhWcoRiS7XfNYiYfoEn29FWRtffkD01zNX2qPet1mvDWvMDp4xHEa0HHR0w8Jak-XKjBUyM-hKXt-ca9hnOv77oZWf0AiU-UOn-GzwC62DwcAnfwCKOLeBzx-ZSr0v5lQarQYUW3qzeASgVKY6E2YYBqBk2mSsxWpPaAp7SZAV5w7TJ6O4MrSE6TNi0oT-h8IacwalUtZnLCFDcq1N-Ob75d3_E6E2bb7frN_3ioeBa5AUmpnL_hPYeXaH9jIGXXYtd-OnGEDNrBza0JJs-aJb9eVvQxprz_8tZqILtS3bIITDQj7fISEjoX1axNS_OE1GHuKOpFLG3VyWe0_zx1BqRE-xfzESO8o7GEshcvfBWUplEUf_UTRXqf2E0EVoQEyymRRA61N2ksjGifbQL5qVq65RjJnZ66uIJn_UnvbsmtNHBmQMuSnc1APoIWT8PtWYO3xtrHuyPZRR68W0j5IlvzreynZqjXlgoZlBX2HW6TYsspVQ3rzo3gieFLgt--m_EBDBzaBP69LVda_RSfj-ojLdlCio2RAKZYDyOvdudtLolD5gZ0stGRwjgYOnWh90p1A8igEx72ZTtd8_cTLtDdO2jtoW9gDB-7xNFMRgVORsGZkHVYaJSb7yWSxpkwRcf-miRZYHWOe_hUY-SI6ZFh-tXyrnokqV-L3XXz9IxNzZUeZfgYROkfFkajRtWdPg17u6SeWuHztskLrCNW9XSuRdRJFcXKA_rCbtQOPklsmbBKu7b3Bim6bDKrSUTtdxEFUJYWkCcbMfODaJ8X_1kRgYxGWHd4VQ6TDJ6mZFsSu2CW6CBn4gAsDLTLIKApQHrkwWT1ma8XS1zELuNRECf1tu01W1JNewWt50f0fOIbeyikRJ8KFzyGA2uJKi6NRDrkkqJDtw3eJMgh5mFcVrINqWiA48BZYTrYjDwlqo3kB0kw0LDeFpUtIRe6l3tSpyO4oSIJ-Jihu722h05W5X0mDqjtyqARtRKhK40LFi-6g_Apx3MNZcVCibpUQn3Th3c5aS-mzJ45VKmLUu6fMTmxAD4q4cLi_IY2wJArCKQY4jMJZ-I_U38hkQbji12AkGHKe0cwqehoAVs-AKHMFhpFzlC4qjR2uEaVBny6QHxL2kzSyVz7LthPwPyeZcL9cq3AL2aT_KjNPAKx64RPbG_t31eLd2ZH2IW1HVp5s_E0APJBUSGmTjGv1DjglTpfmC_CAL6_uO6n83nKbuS_rTAVKi1GEqrWp6tTAg2TC5GAaGUEA2G2aqbR9YcyTHn8qiUGC-MVvc_nvCKFFJYfdpiviWi_6mqDkKD_RxPglpu0YuCBS8hdMHIMhNkgfRUm-Bs5wJXwPKOxMa_2nNYb7crW_B4nSWOHqZKGeTcwTBF8Of3XVNADq6YzIokgEN-OePx8sUDp3qDOuMwI-MlLDrYPcS25Qc6plN3HtBNLm0MLSWZ5ITnK_UBi7c0Acb3eWEMcQVxe9pMjXlsNW7iV5Bp-73hjeEXSLGnf0-jWbRiOyLBAIgAg-tGMTddUl0K31dyrUuCNgLKj1WZ_RProIKbr_QENlTiDSdldI7WpbsusHMsWdnqbWUgSMTFasMMm82gucKO-2wfSeZDBTD2MyioUKNV1ObUetikometbJqz2gb1r4DvkeF5b8MCwa8mYIyykSQKGz_ea00V5soaMZdamqJCHQD8PR0qCYa-Tb7a0EVfv-L5k_eyP8POaFqAVW6mg37-KFE8p46onA02ak035_OwhaycFNuijw6dT6X5LhnfEMoqqftg_Ye5RhId384a9X94rDBxSG5I4KoU752I_wVDEW4uXelzi3MN_fPaFQvDMbg3Wbu9LODg4c99QrielbQRt8xGfCcOe1FR7Pqo783d7-uu0l5Vm0xlY40MfpFVufXOJzr-3O2jsI3k0hfJ_sr0P9FTdp2IU62ElYMZ3Pmx79gldLqiK4dt43lcdkFByDynqNBBez5hQoP2oiHFdnGxgm9OnyEBlApDXjBsZHu8WaYnthiHYk1FYj7gh0HuHLvUFWLj4o4YqH960yN6-a-QeRL77u2bDxbb_T2gneyYAhyTPUjDZ4gJvhQs8XdQbpvjy9jlpTLldVQ_SUOkpPc1Y2PjY-XKflgB4UisaW9Lh1R7hfzgWi_yHBWohj9l__YVuz-lDXQEiRrD26RwvHuopBKyVuVgJQ303ulkk52LV_hSmBsBviRfemLMQtJ4fCqSWYoVjP6qomXFt4xZKEJewRLYyCDnEWJJ5mqC3ZFYH4kGIUwFkjEcF8F1JDUHJeKo776UMnRSfe85dxfAGJHHIU0n0CLMkKsC2lglYN3cfaI3U2XzbOy9om0nyJ2NbLNyl83zrNrkQ27uv3w09rZN4IFJMs15vJGfEbcm5jA_gu8pk0lW5bWJIpQKUg4tDpi5Ht_g7PiglVbQsXPXrfqW5PD8Vj0c7_wWfjKOJe5Fbg2vECCL-7daoh86hX0F4HG1H8h6XhlRf-mO_aRdiV_qDNfiSdpeGTmA_yD0QgEJcEBREsa56bnrt2eYKzHrW_l9ShamkQP69YNzgJnnzBenauH6URfrW9moHI_pI9TXilvuk1A5ZoEhIJ0JNFwpLZosj1u6eQRvdnU5hu5bXzG5wV0TdNy3Tqi0QMN9eDAcoA-J62kjSCz5_M0tiB2zQHgsVF0YvN3ADVsqHKIXiJ-V3e10hdJkBdOXiAI2nhT9gfdBellNdX98cdrXZ60KfZ7Pq1Q3qLW6tadkuHMkucVWyO3AYyR5OhgTlcsqS4WPHHrHlv7sb2MWl6qvP0vRs5SbXKn9Zaj9FKBKVhm-wWQt3BmVq1QT1sLbV_pZMYg9x1uaX2W28aTh_d7JFKPFsJhgconeKYSN-4x3XiUEC3xgvz_Kw3n2MBlxYR9C6kz59AnFrH8jiKZ4Wnmn93YfTldK1ittfRMk53uNZt0Kdng_yjABsqQbSvHw4vkkCGlJPQ-zNCjYBFoUsXP-DZHySjjXAGoTfoDOmykgQ3hBkNGxcKOj5Wy4exK7EkF7mhAaqNhqvG3UMBfT3Mrdkr09qBzqL4MSdJ9twVt2APyZtlQx4lli0Seyq5bXJPClXe6iBSWd3ovzOt9Ztt-n-evL4Swu9moJPwxdfcZDMIdW72-aJvx256t62-B5Sj9ZHTcpfkTwi9v_41JbHJV81yff3ysDa23gpmCYvKTCzaPyq6_K87tYwTDEOuMtBereXmMSWVxY_YywpC9ZAggbFmfupL7h15gs2e03Nb2YuxocbRnb9HCePoF1P6KlJJpZvn9eXziPqvqj-4IrL-xDRuK6QtEPGrVWuIqhBlZliQKuztV6Gs0CgIx5wXKwMdhfTb3bao8GPotTw7s0U1pmSNG7GRIdEB_Fm8F7BaLP_hSaVGayqZKnR0De4O43U9mj0qUzt_VGciPV4Za75Fx_f8xchuqKAipA4tIaLA9o8m3zFlm22UkoxxP_iOWG2VlkwKlYjWEwLAhlPgoksHydGo-mYstUQWkeUPx99kVyowF0ebkKtXf3vTc2y0AK2rlZ-Udum8Msq2cvI053DzFjCX2-gZHmkN5mboMBe8kdIL-ZnXd-Vw80zeoD4qzTdCN5TX9VgY86oRtIYcCKMYNJ3RvxBan6yL4krziKnzUJjDXJoQWqYa3wJkQAzW7YdzJ9t74a6OsYASxqfcJ_YixlecStJtlalBsg8x09BVXFoDsSMmNezpmvMG4XK3bne1HSrOakk5pHn__rKANFn-wK5ooYpzUzQw2b6SlVl5dWc41wd7wpz-l31Cc3fIdIDi3tLbtzwL_n23rvWVanasqnbd7WePUggJIdur_Q_qMUoHJTx4MFQX15X-mZGCol5SLD_cYMY6n-DKYI57lL9Xc4P2js4_NEvvV89u1poYdU7FnPXFxd8QeL8B-xYH4QN4iEDBuiYhbEgBYbugQXUD8_SnuBAyswuxKwgXtHBzA08AevzKFm9dH-BQnr3GdtEcHLT0yhsmQZd7-YNUzOEoN4YBi_rqSLMxtXyyp7RfReAeeU1ImpznNbxkeoSEEwqnLg_Kwe6x6EKXcRLie4QtXT6r9M3F3xu9p7uNqhDoecDqfB21dfesKuyxOWVlx40895rQOdyHj_-tXbsWfd0llE9wwWnZysaCiCYjniCiD6AJLS3ceJc82t-0lyWe-0WUgP50EWYAlEAj9GoSGPuKAa-i4DtjMeQbH1EhqhUutIc4b-yL49BWcBUJqQjOg7o-3hCtGmw2stBhVXLg92_Lg6jJNxGjLU3sVXHgn9o3Km9Ed8mEKW52LagV4Xp6i-EU6oGuJMG1am-eEdIXqITojYue9rhG72dneFxjRiBnt5NfXTpj_-rkdqsN294aCwCQ83e0JStpn7NWUqxpG9ws3k11AEcFeHtE0_CbzyzzAu9mzmpfrvsLLxUk1L9UlEQyWbgekrvn9zjH9QpeonS5daMs5NDaE0QO9N0_mtkHm54F2W7S_LHrMBF-mmVYxFJSRk19ZtnNBeHvJFS2DwurEcgT2Zazji6mkx3n1zHfPq7ymBhRv7ZcLyURn_n-wtMyrOqcQuozwaAAYHIwbgTDywdec8RGEavrv7jQ7uYEjMLhHiI6QT5aE0cY-_Cvm2MElqyUkSfPLMMmCkziMQ_FmTr3n9K_-YmfLoABMBjGdpyh_RLyf8VKnKnJ3meb61jYOdWumU5493r2d4cDdt5AFsJaU87QPqogiTuSI6SYMgJpQqpU5TUWh2pJoh9XJv5YJXKD91c_SBweS0DofuUKxSCDt3vqb-OlFEjJOCT2IITC4Fb3kwbJhyjtrWLmhw3fkbCg_G1ID5qLe-G-qYovdB1OWpJMm-BVNK9DCRWeH08J_TPplclX19ZaCONnr0reJ6i3YCynh52eQgmGgGjEbw27IhB1D8FkalrJ_JtTjwc3iMp2JtuNqZhoOm6Cxhrl1S7VvOdbdZjBZZT5P0VSdDY2Ul9Q17xFrOU3HdEVKIF9HUxebFo4V77d4zfbk7SvdkK9ZFUMhIH32r4FK6vl71zHZdEhmJAOXKS7nlMqkVIDQGk6NVcYXWEWN-MbrDcCtl1CMYsHWBx71GsRsuqtdnOdfnbpe8qkoe3hdlnaGdaFMF5D6ar65L8ADvwHLJo4hGsdgVN9Uu7RA2EttVqNb8bGe4iP1YtF3nL1Qh2d6JYjWXOyZmTXUZ5Vo36focyFjpyfFGaPW9AvFXuLwgI1vWoPxf9aLeiPa0DUobLY=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0ad85f1af9d19e77016b0f1dfd85fc87d1bdff4394075b9ba2",
+                  "index": 2
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 51,
+          "completion_tokens": 1011,
+          "total_tokens": 1062,
+          "cost": 0.0005106,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0005106,
+            "upstream_inference_prompt_cost": 5.1e-06,
+            "upstream_inference_completions_cost": 0.0005055
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 729,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:20:23.679Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 5339,
+      "moderation_latency": null,
+      "generation_time": 7755,
+      "tokens_prompt": 42,
+      "tokens_completion": 436,
+      "native_tokens_prompt": 51,
+      "native_tokens_completion": 1011,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 729,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.0005106,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796152823-8yft189c6yHUbsGzQlQq",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796152823-xUEogb8AMX8dQ2AHZXNF",
+      "upstream_id": "resp_0ad85f1af9d19e77016b0f1df8055487d19d4803b77a0bc076",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_0ad85f1af9d19e77016b0f1df8055487d19d4803b77a0bc076",
+          "is_byok": false,
+          "latency": 383,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0005106,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

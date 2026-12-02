@@ -1,0 +1,155 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "user",
+        "content": "What happened during the D-Day landings in Normandy on June 6, 1944, and why were they important?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T01:04:23.005274+00:00",
+      "latency_s": 6.19,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 01:04:26 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3009",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796173463-AA0McDLKhwsXsmHcLXm9",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;8eb3352c-a8b1-4b14-80fc-c25563801883",
+        "set-cookie": "__cf_bm=FOeeiOKjgIgAXPzBH2QuR56lp4Yh_nnfwKVnPRN463c-1796173463.720663-1.0.1.1-0600wgjvQImJtGilaqtnvno5JPPIGfCQyKFa_aoJVkCghYuLFGiLl30en4Z8l2K_RX1MjoJ3RmbdlVBdZu7gdKGx8vDIak0yf05UytLwRyBgUgHSX8FUlZGEC1JrwlGM; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 01:34:26 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6366ad43f5835c2-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796173463-AA0McDLKhwsXsmHcLXm9",
+        "object": "chat.completion",
+        "created": 1796173463,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "The D-Day landings on June 6, 1944—codenamed **Operation Neptune** (as part of the broader **Operation Overlord**)---was the largest seaborne invasion in history. It marked the beginning of the end of World War II in Europe by opening a long-awaited \"Second Front\" against Nazi Germany. \n\nHere is a detailed breakdown of what happened and why it was so important.\n\n---\n\n### Part 1: What Happened on D-Day?\n\n#### 1. The Strategy and Geography\nThe Allies needed to cross the English Channel from Britain to the heavily fortified coast of German-occupied France. They targeted a 50-mile stretch of the Normandy coastline, divided into five beaches, each assigned to specific Allied forces:\n*   **Utah Beach:** U.S. 4th Infantry Division\n*   **Omaha Beach:** U.S. 1st and 29th Infantry Divisions (faced the heaviest resistance)\n*   **Gold Beach:** British 50th Division\n*   **Juno Beach:** Canadian 3rd Division\n*   **Sword Beach:** British 3rd Division (with French and British commandos)\n\n#### 2. The Night Before (Airborne Drops)\nIn the dark hours before dawn on June 6, more than 24,000 British, American, and Canadian airborne troops were dropped behind enemy lines by parachute and glider. Their mission was crucial: capture bridges, silence coastal artillery batteries, and block German reinforcements from reaching the beaches. Despite severe scattering and heavy casualties, they largely succeeded in disrupting German communications and defenses.\n\n#### 3. The Amphibious Landings\nAs dawn broke, the largest armada ever assembled—consisting of nearly 7,000 ships and landing craft—unleashed a massive naval bombardment on German positions along the coast. \n\nWaves of infantrymen then disembarked from landing craft into the freezing water, heavily weighed down by gear, often under intense machine-gun, artillery, and mortar fire. \n*   **Omaha Beach** came close to disaster. The U.S. troops faced elite German defenders, suffered devastating casualties, and were pinned down on the shingle for hours. Through sheer grit, leadership, and naval gunfire support, troops eventually broke through the seawalls.\n*   The other beaches (**Utah, Gold, Juno, and Sword**) met fierce resistance as well, but secured their objectives more rapidly and managed to push inland by nightfall.\n\n---\n\n### Part 2: Why Were the D-Day Landings Important?\n\n#### 1. The Opening of the Western Front\nSince 1941, Soviet leader Joseph Stalin had been pleading with Britain and the United States to open a \"Second Front\" in Western Europe to force Adolf Hitler to split his military forces. Until D-Day, the vast majority of Nazi Germany’s military might was concentrated on the Eastern Front fighting the Soviet Union. D-Day forced Germany to divert hundreds of thousands of troops, equipment, and resources back to France.\n\n#### 2. The Beginning of the Liberation of Europe\nD-Day was not just a single battle; it was the foothold that allowed the Allies to pour millions of troops, tanks, and supplies into mainland Europe. Within less than a year of the landings, the Allies would liberate France, cross the Rhine River into Germany, and link up with the Soviet forces advancing from the east.\n\n#### 3. Preventing a Stalemate or Defeat\nIf the invasion had failed, the psychological and material blow to the Allies would have been immense. It would have delayed any future invasion for a year or more, giving Germany time to complete secret weapons (like V-2 rockets) and potentially allowing the Soviet Union to conquer all of Germany and Western Europe on its own. \n\n#### 4. The Turning Point of the European War\nWhile the tide of the war had already begun to turn against Germany at places like Stalingrad (1943) and Kursk (1943), D-Day ensured that Western democracies would have a decisive say in the post-war future of Europe. It sealed the fate of Nazi Germany, leading to its unconditional surrender in May 1945 (Victory in Europe Day).\n\n### Casualties\nThe operation came at a terrible cost. On June 6 alone, the Allies suffered an estimated **10,000 casualties** (killed, wounded, and missing), with about 2,500 dead at Omaha Beach alone. German casualties are estimated to have been between 4,000 and 9,000. Thousands of French civilians also lost their lives during the intense aerial and naval bombardment.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a1/jpSp1yjWiYaBzceoSEIb58ad+xSqkrkm7jimo2bgMWojOXYkLbjstc3VJKliyZDAJSf5ywMn1TnugK6IA+J9zW+c3rMu4cybzPseHbqrVo9R8WXBzX8LLfAffqRJ+kG9eWs3eSqA3nH0bK+0BK4CugXCrymqlXNkGQw==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 27,
+          "completion_tokens": 984,
+          "total_tokens": 1011,
+          "cost": 0.0024681,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0024681,
+            "upstream_inference_prompt_cost": 8.1e-06,
+            "upstream_inference_completions_cost": 0.00246
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T01:04:23.723Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1083,
+      "moderation_latency": null,
+      "generation_time": 4895,
+      "tokens_prompt": 25,
+      "tokens_completion": 1089,
+      "native_tokens_prompt": 27,
+      "native_tokens_completion": 984,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0024681,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796173463-E4NsdXax99c8BusLIdQx",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796173463-AA0McDLKhwsXsmHcLXm9",
+      "upstream_id": "l24Pa9qlO66nwrcPopirkAg",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "l24Pa9qlO66nwrcPopirkAg",
+          "is_byok": false,
+          "latency": 1083,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0024681,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

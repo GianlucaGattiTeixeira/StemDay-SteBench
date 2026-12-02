@@ -1,0 +1,175 @@
+{
+  "call_id": "172759_openai_gpt-6-luna_fastapi-timeout_plain_r2_81e8b7",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:27:59.009888+00:00",
+  "finished_at": "2026-12-01T20:28:55.188039+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:27:59.009913+00:00",
+      "latency_s": 25.86,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:28:23 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3254",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156899-fFDecvfj5bpDewlzeRNQ",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=3jWj5JL66UIhN.nDJGz7jPRWY_lasrK9SNI73zhoD.Q-1796156899.8972208-1.0.1.1-6IGSF.FmC.cYNDCumHo1riUV_dwRsKVE6gJkGyTakcXNRELp4ADbsmbV29WdItbDT6k4I0Xm29vmDYoUO1GaGha7rsnPEXF6qSJXJJ_AFVSh4pQZ4cBwKjYymCDPMFvW; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:58:23 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634d670597db567-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156899-fFDecvfj5bpDewlzeRNQ",
+        "object": "chat.completion",
+        "created": 1796156899,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "A 60-second cutoff often points to an Nginx timeout, but check which layer is closing the request before changing settings.\n\n1. **Identify the response and log entry**\n   - A `504 Gateway Timeout` and an Nginx error such as `upstream timed out ... while reading response header from upstream` usually indicate Nginx stopped waiting for the app.\n   - Check Nginx’s error log, the FastAPI/Uvicorn logs, and any load-balancer logs at the same timestamp. A `499` often means the client disconnected first.\n\n2. **Check Nginx’s upstream timeouts**\n   In the relevant `location` block, review:\n   ```nginx\n   proxy_connect_timeout 10s;\n   proxy_send_timeout    120s;\n   proxy_read_timeout    120s;\n   ```\n   `proxy_read_timeout` is the time Nginx waits between reads from the upstream—not necessarily a hard limit on the total request duration. Reload Nginx after changing configuration. If Nginx is behind a cloud load balancer or another proxy, that layer may have its own timeout.\n\n3. **Check the app process manager**\n   If you run Uvicorn through Gunicorn or another supervisor, check its worker timeout and restart behavior. Uvicorn’s keep-alive timeout generally isn’t the limit for how long a handler may run.\n\n4. **Check what the handler is doing**\n   A long synchronous call inside an `async def` handler can block the event loop. Check for blocking database, HTTP, or CPU-heavy work, and inspect database/client timeouts too. Compare app logs and request timing to see whether the handler finishes after Nginx has already given up.\n\n5. **Prefer a design change for genuinely long work**\n   For tasks that take minutes, consider returning `202 Accepted` with a job ID and letting the client poll for status or receive a callback, rather than holding an HTTP request open. Increasing timeouts can help for legitimate long requests, but it doesn’t address blocked workers or work that should run in the background.",
+              "refusal": null,
+              "reasoning": "**Troubleshooting timeouts**\n\nI need to give a safe and benign troubleshooting response regarding Nginx and timeouts. It's important to mention settings like `proxy_read_timeout`, `proxy_connect_timeout`, and `upstream app worker timeout` with Gunicorn. Also, I should touch on streaming behavior, buffering, and request processing. When dealing with timeouts, I should optimize jobs instead of just raising the timeout limits. It's crucial to explain that `proxy_read_timeout` measures the gap between reads and not the total time. Also, note that a 504 error indicates an Nginx upstream timeout.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Troubleshooting timeouts**\n\nI need to give a safe and benign troubleshooting response regarding Nginx and timeouts. It's important to mention settings like `proxy_read_timeout`, `proxy_connect_timeout`, and `upstream app worker timeout` with Gunicorn. Also, I should touch on streaming behavior, buffering, and request processing. When dealing with timeouts, I should optimize jobs instead of just raising the timeout limits. It's crucial to explain that `proxy_read_timeout` measures the gap between reads and not the total time. Also, note that a 504 error indicates an Nginx upstream timeout.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDy3nJ1cvedI3ZtMfjwnLw7Irra4ru67i-YyIX1uunEXzv-VTchqWllK5yklYVHAGHPgYzTlaY8SLRa4dO-NRkdHuTBJ7c3t_4Q3iv0uCdbk1gI3KXdXrnE74VQQ-1j0wuj-orygq9lSqPxn4GmhBF7P2qx6WZRjJtneWkUFBiJiCPoZRuLYezuLSQy1UfkhEWuPAZk4D5-fkNT0bOCjloWuN3I8ftLOU7pUHWspyEbHtgDxeFMJeVZByP16Zfiuia6Vw6FAi-CnjeJnfXwhCYJIYS0DDN-WVtd6izUGrxtX6v1CSPu65UJDTUHCUyDdiD3YVtPGZG1E2u1ifW-XeIJyDVh67Od0J1Iyp_qkS7qGfaLOFhQVe0U-NrFPvKZjmEcf7LikQZ27LnMCs9KivV0Qb0ourobBNY2iRm9soRLfpt-OXESdsl3MYF_Jt15klBaPfhd_hfTzXR34Q9OM9qv_eXR-tvFkL5OgNKj3ixbBeSnIQxi-boJphx032y-LETPUxyN8bRtk6tnMPp04HQ_oTiFYafqZV1VGoJHaJRiQDu2PgvGUb0QyvB45HZ5wMyB68XAl4uDPDGX0Ob2OFV12Tabu0ELKH_Ik6mstFfwv0WuE_j93YJoiHrj-bPORRECvGHuBuJ6Q0fS_eQortfURELO826-27lwJpfH0n7wEbI3RV7_EfNlX1-QYjioUEM-Nywz9S3d4H_lBeoVDz-CNN-N2x9IkXdfg8H_uhoIFtcqPSxvNcc-YLR8dUWD3VFuduk8720f1lMPS6s_G9yhicojW_gpYZvEazrhnkA67XtWST9Pn8h3lqbrQuLMQ1P2ESsaVYSIrKbZUJ4axDDaaDg516hPLILfZ-ib4Z8vC6Yv1aO-eSf6mJ4yRM8xOmDGsaV92O6yINfTc83UwKQPitBT-ZmhHm_KMYgdwmYZ1N9oDC3oAdzW0TNpIjArq9ynZaSnVEumyKJvUFtfpJp_NJ-_2YYQeFnaag5M5znENrj4dl-28-9wuerZdO8X_-xBbtxOI3wIVkuoKCXjYvLTxmDzdz2ahx855cpDVwSOTzwBL1W1jwxLifioNgyypLrXw3lhkAevnmsBxi--8qCFnwhvEdi1p1l1KN2x05x5-BlWsK24DwOLLRJ-ZMyXD0zXSX8TCR8JpVh2eYyP2U_1zSEq82BQ4vExSCbAWyoXDqj1iU_dQ16KNBx2HwJCaGgC-tK7rfNXTdUcuw5nmg5LRA3cYjlj3PSdawiyoNWyRnhd9UTmXyhDu0zx53TcEH-fIm9MaWh-OB54lMODunCDEHHGiVBQcxMlbtqXsjPeCWa_uyj3jAlZbKpso4a2Wz7NPsK5LmAbbfPKfwwja5jghHWCDlGlGOTAn8zqHAOovBIstTfrTR3yDxpxDTlwmhi2hoiGr_h0q-yDbb9180MjGAk3pobJOxqQEBSYsvPzwN0N2abVFTaaQqeSTPx7Cfv09cSx2laZrMgGHWLVLwH2Mm16ZUOSm2auk-1p_CNHBZdo5J963KMfsGFFDV_Z8J6f0rOrNvLY45A9yx5_RFDLj7l-8LAhZ_RpDWqf7bvIiadEY_hpMle1O4AyxHt8KCHcqBhKeT81ew1CG1FuEbPreEAJ4t9w2IUaPTYf09bZizj4yWiklWuuWfzyGfqkA75FgZAfMFQ_QO9hduzqlEPDxof4Jfz2kICip71oaagPHw3D3i_mEP1Ktj1XAIVisOfRu5wVAKY7Lfs5lvCeDRGo1xc1FgwkQKH7-Rdg33Tevxe6TfR92l2vkm7NfUU4Pxq8phyyEmpW_ytvtZAZ9Vx2wEvWYhKH6Iz6Rh5A3tKW8ByHuxyDaLcK4QKp6V236qXpJv8f3OaHYQKrnK_3-rKex9l0jcrEPUOY23gzlF7eKdUjb9a1qjouILQyZk7hDYercNwAo3HdYyU3UOi_wAwHUGf_THL7ipWJWguLFKnf7ISXMVwgIlKvog0is9dtSNDzPMhi4s-6qgz-rdFilV9yPi9f7aO-BbM5OfH8o8aSyOcUlKtysD6tiv-kYxp_UKtpht7m4Kvwl74MEt_gU26dL1c_IuWWJ7mzpIHVgBKlaDb6DBKBWrTECzxN6-5BeYYOrSz5EKVTAVBgCFJNPSl8qdx3TWamGaGIml1X_T3Kr0GTlhQu4GyP2lJDYCozX3nUcIcGZ9XUHhpidjXgOAI825dgeM7IduGVZD0Yekh-wAdjpWp1XsKEl4G2YgZKdJvewerQSP_BHNUCbxl2oesnpcWi2PGYNqd16evBXzEuuNC0aBDRLV83Vn877RUt-TtdJ4hdo77DxQoa1bJr0m9ym8UQ-nKi7_IqQfqirONhNcsofUJS9IV26oEj7QuclHFmAi6DO5T19f0DcW8Ie53mj3r2ormyBq2hHQ00WjK7D8euUUBMUnlrRoAooMBUzBwpoDqwMpejTrfSXRp-qyvW2MNG2YY_E_qdgr8SymrdaJ2aJiVfQFcte-An4OTeg7QnhiL4UFqJonA3YN4OtjWpgkZNx5BKjZtxRwJqQjBzGJj-WJO1P7IcIILU9RLFSugCCLI38dA2lHuz4HRSloFJmcPmDl9AHTbmpcSzYhNsuEzbgBAJJOPuDjGLKCLZSrfWRPy95qRMlXAoGOD4plvy1RNFJfHio0l7xN3f5AZS1BagCm196B68CKwtBQ2QMIVYQZtdMrAloecIe61ECwyVDkPzndDv94Pcy5I4B1rFGrPtd6IpFCw1PRNawwFtzz1ZRRLVcIyv8vIKv3QWpT8AQxKrNwK4DtapCGZruSwo970VGXNbEdbg4-1dFr82Epz37vDlW8XiRUmVz6pKUwLC2WHCrUkmkN2x6UcJABkIapVmRKl1sRImOJAL389yGKTQmuQo9qNutyDYKlOPw_8riNLa1duUT5A9MprLGo4xLHSh2m9cFai6qvN_ihcobkw4mWbRih8UHPOvAyNeohO-yQDFwU_rsMo9azazdEfYC3Pl1zcDY9I3Bej-wkxLpGSQtHQDcuQoRyAQkrTztgqRPkX6cbjLRFOM50EtLNcY1eEPqg4NygU9Df79W66kyt6SEWYREP-0S1TdZy5P6Gnq7R-A6B1LnyyHYl41OdazQ7w37QVLjzDOSmrCf8tYGuUNuz8d7A356qMYumh8h56Ftb2iTCQIAK1Wzl_d8Ddy7iNgKH7HjeCs9XihcduyvsWEyU6EF61dicTbSApFnm5eJzB4XBpNMRE3byA0oUy3FfEnjTNmivc0iJE9I-mksMtK9FgXcpCl4x9VYprHccYnIYFTaGBrLX7EMVmiYhqU8pjfQsZAT-nn9dsiTT5w0xo-QyX8gsZUpj8GJx6bhFD7SrZ-H1VLsoz9E3xSNSJUNXgMhnUmft-Muhdv4w6RX6uQePxd3Gpg210uWatVDLTpbcb_wGX7mW6BFB21Se2RAjJmlrijvk-k9Q2__d4RViNVzpoZJjnp1KnA-C_zQuq9oykJ481F2Pm5OltrxvhxzPYhIeKUgSebKrxh2KpjgQB_tgzs5Ze6JAW3KOP1BSSi6MC4V2d5-3r1nJx0dRYF7B_TrhCTRxQ8vZnHhfTlIbpS-c4HMv7Gqkc7d2OMPbs9oJUWZDTbzOk07uXyUofRsdYoob2fzxriVm0JvOjUH16Oii4fhq5TlfONBR5_jBf0Ed97Ea2dJRZqJHrLOIIZFVV2gZz_Otk2_YLe7NDteFJ698yoPwpWts4nIGQ96_K-Uesc1ZHxSjLZ5ayl3WyaS5O2JndJqchJudXyaGNxU_pKdYcya6XRnadBbltW2t4ZU3mypgSfNDUcB1_C5gpxhl_OQNO3ZjNiiU2425SHG9rkrxYu8srYlHXg18o-trtlOHdpycHwvjWwjn6JBwR09OZb-Y-zYuU6zcg7DOvTmOPeJ6QGGd4Rjq4ZHY9IfZH--mUAaa66QlProS0a-iKKMenLiS8sw_VShuHPGWeHYotq8wpTJ-UW8CAzeAB2CKN8iqp9i9B1vYB9_MriXsHJBd1pdrFA3Acspdey6zYB0uVzErgqTcQzGzg8rdvIWiH_N-SD50y_LtXtKZnp9sa17jnoaxAbD-fruXWixu3MN9IrJaksghWUzASffBKXbHhFyKtdjLu0B0lgp416siq4oj3UqI0cco44fuU4dsPMPrORLj4mmKxMxVUmmEdReWIJZt5u8zJukFpml97Fw_BiEi4DvixADPfVuxO6uk25BBeq88mHWwYbqlZVxdm5KD7Fov4SmevYoFaOBgSMq9LcMJRhcJnIXZVVMn5_nBIIGt3jeNsfuMECo_lpVm1IIqhcSgG191ISZgNU3GrBT9-hg6GIQNxZDD6V6hybxHI_8xR_sAIzGetJijFnyAYW9HBOgq_DzU9yGvl8Hg8SUBEZuTAzpVQBtxfdGrOvGIeDlRH3cDv7O9whxbphBBPmdO_3GemaoaQlZSdHltyPBF5IZZ2nsqaAGnPb8cam8yuMgt3ke7mQhNRfmt4b1sgow7g6YrnoiX6fMz8uGpVLqlcNFhYW9gsgq5EAfslIP6ClN_acZ42P2y8VW40lvd7LjeY5Dr7U0MAXqwQD6kNIG929T-hXRjAO9Ja9T8VFf6WB44_dpp-tadO_YIZ4bMaooKeFRyzsqrCm73soKSfTzzKFN_MZ-iNVWU0QjFSuld7fCJ1naCkGyb358R6gZCUCHW0KmdfP8ikn7YwUbZOw2oUWC78xaMIViCbrDLkCYF301S_yttpLwIEFzwSBNBH7RAChaQWNxugMCY4JourJOdE-1SLUiM7gJwO3E2UAslw0DJrKed004LlwnnbeulitV2hIT0lzgp7wt6qyUcjaHT8efK7LpYaR-sT0eKfhyydBFznIgvdLaGFKNL9_HSehnnZq9_UGMOy_ahvCx5jKTEfcyn7KwCncbzyvlCwUINzlQqChXw7tOOa4Qw4FOVYHYNPZg5-UTlOrXyjFXdAtPAuqs5ZiFJY-1ZxehEVmGK52MT6ECE.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_04fb48b070a32205016b0f2de47de487d1a53369f0d6613350",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 30,
+          "completion_tokens": 612,
+          "total_tokens": 642,
+          "cost": 0.000309,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000309,
+            "upstream_inference_prompt_cost": 3e-06,
+            "upstream_inference_completions_cost": 0.000306
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 178,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:28:19.9Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2833,
+      "moderation_latency": null,
+      "generation_time": 4585,
+      "tokens_prompt": 28,
+      "tokens_completion": 639,
+      "native_tokens_prompt": 30,
+      "native_tokens_completion": 612,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 178,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.000309,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796156899-WB0R57eUOB5siobbPBS4",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796156899-fFDecvfj5bpDewlzeRNQ",
+      "upstream_id": "resp_04fb48b070a32205016b0f2de4461487d1b378b697c1b11447",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_04fb48b070a32205016b0f2de4461487d1b378b697c1b11447",
+          "is_byok": false,
+          "latency": 443,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000309,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

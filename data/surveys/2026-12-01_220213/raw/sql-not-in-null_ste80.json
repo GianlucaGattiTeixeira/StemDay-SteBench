@@ -1,0 +1,159 @@
+{
+  "request": {
+    "model": "google/gemini-3.5-flash-lite",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+      },
+      {
+        "role": "user",
+        "content": "Why does my SQL query using `NOT IN (subquery)` return no rows when the subquery contains a NULL, and how should I write it instead?"
+      }
+    ],
+    "max_tokens": 8000,
+    "usage": {
+      "include": true
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-02T01:03:12.746231+00:00",
+      "latency_s": 3.31,
+      "http_status": 200,
+      "headers": {
+        "Date": "Wed, 02 Dec 2026 01:03:15 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2249",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796173393-zXF1YqvpnBQ4qCDjsokM",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;8eb3352c-a8b1-4b14-80fc-c25563801883",
+        "set-cookie": "__cf_bm=9IJXE.q9Jo3H3QR7lDyGCIP.aX9o0H4KgKqpii9Ui0E-1796173393.4348967-1.0.1.1-0pC4HNAj0B5LU512Ijuie8CzKZJbVui5GqY7yMc5IykXjv.t3ol6YyReUsLa8Hmc49o3ywVO_mXExJTgy_lshFY6bXcFLA6ptl5InARSlwhSE5L7Rp1UF84Ih_iuYOuT; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 01:33:15 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a636691cff5a11ca-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796173393-zXF1YqvpnBQ4qCDjsokM",
+        "object": "chat.completion",
+        "created": 1796173393,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "A SQL query using `NOT IN (subquery)` returns no rows if the subquery contains a `NULL` value. \n\nSQL evaluates the `NOT IN` condition as a series of `AND`ed not-equals comparisons. If a subquery returns `NULL`, the database compares every row to `NULL`. Any comparison with `NULL` results in the unknown truth value. The `NOT` operator does not change unknown to true. Therefore, the overall condition evaluates to unknown or false, and the query returns no rows. \n\nIf you do not want to remove `NULL` values from the subquery, do not use `NOT IN`. \n\nUse `NOT EXISTS` instead. `NOT EXISTS` handles `NULL` values correctly because it checks for row existence rather than value sets. \n\nWrite the query with `NOT EXISTS` like this:\n```sql\nSELECT * \nFROM table_a a\nWHERE NOT EXISTS (\n    SELECT 1 \n    FROM table_b b \n    WHERE b.id = a.id\n);\n```\n\nYou can also use a `LEFT JOIN` if you check for `NULL` in the join column:\n```sql\nSELECT a.* \nFROM table_a a\nLEFT JOIN table_b b ON a.id = b.id\nWHERE b.id IS NULL;\n```\n\n`NOT EXISTS` is usually the safest and most efficient replacement for `NOT IN`.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a1+C3R9kxSonQAZvMyNBNxms0d4WocwAN6gP4caSziv5jHykA0dAiZ1R6x6gIxOLz3Dc7q3926DDvxqaL38Bb3mCGrzETftQUcCCjypyq5PHjGV8M+RL9oP7ltnrIxtJY2zT26UL66aNWh+xcg/vSTYuXfocgygfiZANTw==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 126,
+          "completion_tokens": 301,
+          "total_tokens": 427,
+          "cost": 0.0007903,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0007903,
+            "upstream_inference_prompt_cost": 3.78e-05,
+            "upstream_inference_completions_cost": 0.0007525
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-02T01:03:13.438Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1107,
+      "moderation_latency": null,
+      "generation_time": 2055,
+      "tokens_prompt": 136,
+      "tokens_completion": 281,
+      "native_tokens_prompt": 126,
+      "native_tokens_completion": 301,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0007903,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796173393-JZRE00BUQ2hJ7hMjC2XF",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796173393-zXF1YqvpnBQ4qCDjsokM",
+      "upstream_id": "UW4Pa6CJMLnyitYPrOuBkQ8",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "UW4Pa6CJMLnyitYPrOuBkQ8",
+          "is_byok": false,
+          "latency": 1107,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0007903,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

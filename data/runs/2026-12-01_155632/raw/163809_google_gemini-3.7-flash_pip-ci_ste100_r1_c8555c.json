@@ -1,0 +1,178 @@
+{
+  "call_id": "163809_google_gemini-3.7-flash_pip-ci_ste100_r1_c8555c",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:38:09.291906+00:00",
+  "finished_at": "2026-12-01T19:39:10.476505+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:38:09.291931+00:00",
+      "latency_s": 34.69,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:38:27 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3010",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796153904-AM1QYJ2AHjN5AzUZCQ4x",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=p2zIywE61lmWJrcLpXeC6WSP7RuAccJyFGrGd5dmLGk-1796153904.2278886-1.0.1.1-cjsXNo9rhqcTC8GAHbIHiLjhZZ.Lo4xMpu0XtuY_922m5UWUk1aJBQEWAE3gFsQj_j2Inf5LVE5DB9oWR5_7kf6AGIflHzYqrVfI2F4abac2hvK1l2BrypoQkC8sWa75; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:08:27 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6348d4d6b0d988b-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796153904-AM1QYJ2AHjN5AzUZCQ4x",
+        "object": "chat.completion",
+        "created": 1796153904,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "provisioned",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "The command `pip install -r requirements.txt` can give different results on your computer and on the CI server. This happens because of these reasons:\n\n### 1. Different Python versions\nYour computer and the CI server can use different Python versions. A package can install different files for different Python versions.\n\n### 2. Different operating systems and hardware\nYour computer and the CI server can use different operating systems (for example, macOS and Linux) or different processor types. Some packages contain compiled code that is specific to an operating system.\n\n### 3. Packages without exact version numbers\nIf the `requirements.txt` file does not specify the exact version of each package, `pip` installs the newest compatible version. Also, dependent packages can change if you do not lock their versions. A developer can release a new version of a package at any time.\n\n### 4. Cache differences\nYour computer can use cached package files from a previous installation. The CI server usually starts with an empty cache and downloads all packages again.\n\n### 5. Different configuration settings\nYour local environment and the CI server can have different `pip` configuration files or different environment variables. These settings can change the download source or the installation flags.\n\n---\n\n### How to prevent this problem\n\n- **Use a lock file:** Use a tool (for example, `pip-tools` or `poetry`) to create a lock file. A lock file specifies the exact version and the file hash for every package.\n- **Use the same Python version:** Configure the CI server to use the exact Python version that you use on your computer.\n- **Use containers:** Use software containers (for example, Docker) to make the operating system and the software environment the same on all systems.",
+              "refusal": null,
+              "reasoning": "**Investigating Installation Discrepancies**\n\nI'm currently trying to find the reason behind the differing outcomes when running `pip install -r requirements.txt` between my CI environment and my local machine. I suspect environmental factors or version inconsistencies are at play and am systematically checking each.\n\n**Analyzing Environmental Differences**\n\nI'm now focusing on how OS and Python version variations might explain the installation issues. Specifically, I'm comparing the architecture of binaries and the exact Python interpreter versions used in both environments to pinpoint the root cause.\n\n**Uncovering Root Causes**\n\nI'm drilling down into the specifics, comparing Python versions and OS differences. The divergence in transitive dependencies and potential discrepancies in pip caches are also under scrutiny as I systematically investigate the underlying reasons for these installation variances.\n\n**Diagnosing Dependency Issues**\n\nI'm digging into how operating system and processor differences might explain the install discrepancies. Unpinned versions in `requirements.txt` and potential cache variations between my local setup and the CI environment are also key areas of investigation.\n\n**Addressing Configuration Inconsistencies**\n\nI'm now focusing on potential remedies. The key appears to be standardizing environments via identical Python versions, employing lock files with tools like `pip-tools` or `poetry`, and utilizing containers such as Docker to ensure consistent operating system conditions.\n\n**Pinning Package Versions**\n\nI'm now actively exploring solutions based on the identified issues. My current focus is on implementing a lock file strategy, specifically with `pip-tools` or `poetry`, to ensure precise version pinning for all dependencies. This should mitigate the problems arising from unpinned packages and cache discrepancies.\n\n**Refining Language for Clarity**\n\nI'm ensuring all my descriptions adhere to ASD-STE100 guidelines. This involves strictly limiting sentence length, avoiding passive voice, and selecting approved vocabulary. My focus is on precise, active communication.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Investigating Installation Discrepancies**\n\nI'm currently trying to find the reason behind the differing outcomes when running `pip install -r requirements.txt` between my CI environment and my local machine. I suspect environmental factors or version inconsistencies are at play and am systematically checking each.\n\n**Analyzing Environmental Differences**\n\nI'm now focusing on how OS and Python version variations might explain the installation issues. Specifically, I'm comparing the architecture of binaries and the exact Python interpreter versions used in both environments to pinpoint the root cause.\n\n**Uncovering Root Causes**\n\nI'm drilling down into the specifics, comparing Python versions and OS differences. The divergence in transitive dependencies and potential discrepancies in pip caches are also under scrutiny as I systematically investigate the underlying reasons for these installation variances.\n\n**Diagnosing Dependency Issues**\n\nI'm digging into how operating system and processor differences might explain the install discrepancies. Unpinned versions in `requirements.txt` and potential cache variations between my local setup and the CI environment are also key areas of investigation.\n\n**Addressing Configuration Inconsistencies**\n\nI'm now focusing on potential remedies. The key appears to be standardizing environments via identical Python versions, employing lock files with tools like `pip-tools` or `poetry`, and utilizing containers such as Docker to ensure consistent operating system conditions.\n\n**Pinning Package Versions**\n\nI'm now actively exploring solutions based on the identified issues. My current focus is on implementing a lock file strategy, specifically with `pip-tools` or `poetry`, to ensure precise version pinning for all dependencies. This should mitigate the problems arising from unpinned packages and cache discrepancies.\n\n**Refining Language for Clarity**\n\nI'm ensuring all my descriptions adhere to ASD-STE100 guidelines. This involves strictly limiting sentence length, avoiding passive voice, and selecting approved vocabulary. My focus is on precise, active communication.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 2152,
+          "total_tokens": 2188,
+          "cost": 0.008097,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.008097,
+            "upstream_inference_prompt_cost": 2.7e-05,
+            "upstream_inference_completions_cost": 0.00807
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1789,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:38:24.23Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2329,
+      "moderation_latency": null,
+      "generation_time": 19412,
+      "tokens_prompt": 39,
+      "tokens_completion": 996,
+      "native_tokens_prompt": 36,
+      "native_tokens_completion": 2152,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 1789,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "provisioned",
+      "usage": 0.008097,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796153904-Frxxx8Zz0G55puPgFsXL",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796153904-AM1QYJ2AHjN5AzUZCQ4x",
+      "upstream_id": "MCIPa4yHHbGCn_APocHwoAE",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "MCIPa4yHHbGCn_APocHwoAE",
+          "is_byok": false,
+          "latency": 2329,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.008097,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

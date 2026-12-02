@@ -1,0 +1,174 @@
+{
+  "call_id": "175757_google_gemini-3.7-flash_fastapi-timeout_plain_r2_a8232d",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:57:57.142390+00:00",
+  "finished_at": "2026-12-01T20:58:41.114336+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:57:57.142409+00:00",
+      "latency_s": 17.91,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:58:03 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796158680-nNT3sV5xh1E3TW6oGUaK",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=iayxRjjABsCIUuHGnsKhb2IuFvHtyz3S3PdnbxtiNHQ-1796158679.9951952-1.0.1.1-A8BkczC7DwC7kRQ5m4HUTC5cV_sLeNIo5wv_b2A_HuYV1RjhJIKm59hgLSTIfthB06x7CrDFjJwoLqSaW44Cp3TJnFAfR6tuXeKPGUFjX1ekiCm2rMReG1jiRLZt1Q3o; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:28:03 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63501e5fa550652-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796158680-nNT3sV5xh1E3TW6oGUaK",
+        "object": "chat.completion",
+        "created": 1796158680,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "The **60-second timeout** is almost certainly caused by **Nginx’s default timeout settings**, but there are also architectural and async-related reasons why your FastAPI app might be taking that long in the first place.\n\nHere is a checklist of what to investigate, ordered from the most likely culprit to architectural improvements:\n\n---\n\n### 1. Nginx Timeout Configurations (Most Likely)\nBy default, Nginx will close a connection if the upstream server (Uvicorn) does not respond within **60 seconds**.\n\nCheck your Nginx configuration block for the site (usually in `/etc/nginx/sites-available/` or `/etc/nginx/nginx.conf`):\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n\n    # --- ADD / UPDATE THESE ---\n    proxy_connect_timeout 300s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s; # <--- This is the one causing the 60s drop\n    send_timeout          300s;\n}\n```\n*Run `sudo nginx -t` and `sudo systemctl reload nginx` after changing.*\n\n---\n\n### 2. Blocking the Async Event Loop (FastAPI Issue)\nIf you define an endpoint with `async def`, **everything inside it must be non-blocking**. If you run a synchronous, heavy computation or blocking I/O (e.g., `requests.get()`, `time.sleep()`, heavy Pandas processing) inside `async def`, you freeze Uvicorn's single event loop thread, causing requests to queue up and time out.\n\n**How to check:**\n* **Sync code inside `async def`:**\n  ```python\n  # BAD: Blocks the event loop\n  @app.get(\"/heavy\")\n  async def heavy():\n      time.sleep(70) # or requests.get(...)\n      return {\"done\": True}\n\n  # GOOD: FastAPI will automatically run normal 'def' in an external thread pool\n  @app.get(\"/heavy\")\n  def heavy():\n      time.sleep(70)\n      return {\"done\": True}\n  ```\n\n---\n\n### 3. Response Buffering (If using `StreamingResponse`)\nIf your endpoint generates streaming data or a large file download, Nginx buffers the response by default until it reaches a buffer limit or the timeout hits.\n\n* **Fix in Nginx:** Disable buffering for that location:\n  ```nginx\n  proxy_buffering off;\n  ```\n* **Fix in FastAPI:** Send the header to disable Nginx buffering dynamically:\n  ```python\n  return StreamingResponse(generator(), headers={\"X-Accel-Buffering\": \"no\"})\n  ```\n\n---\n\n### 4. Gunicorn Worker Timeout (If running Uvicorn under Gunicorn)\nIf you run Uvicorn via Gunicorn in production (`gunicorn -k uvicorn.workers.UvicornWorker ...`), Gunicorn has its own worker timeout (default is **30 seconds**, but often set to 60s).\n\nIf this happens, check your Uvicorn/Gunicorn logs for:\n`[CRITICAL] WORKER TIMEOUT (pid:xxxx)`\n\n* **Fix:** Add the `--timeout` flag to Gunicorn:\n  ```bash\n  gunicorn main:app -w 4 -k uvicorn.workers.UvicornWorker --timeout 300\n  ```\n\n---\n\n### 5. Cloud Load Balancers (AWS ALB, GCP, Cloudflare)\nIf Nginx is behind a cloud load balancer:\n* **AWS ALB / ELB:** Default idle timeout is **60 seconds**.\n* **Cloudflare:** Free tier has a fixed **100-second** timeout.\n\nEnsure you increase the Load Balancer idle timeout to match or exceed your Nginx timeout.\n\n---\n\n### Architectural Recommendation\nIf an endpoint genuinely needs more than 10–15 seconds to finish:\n* Do not keep the HTTP request open.\n* Use a background worker (e.g., **Celery**, **ARQ**, or **Redis Queue**).\n* Return a `202 Accepted` response immediately with a `task_id`, and have the client poll for the status or push the result via **WebSockets**.",
+              "refusal": null,
+              "reasoning": "**Investigating Proxy Issues**\n\nI'm currently focusing on how Nginx is interacting with the FastAPI/Uvicorn setup. My thoughts are exploring potential misconfigurations in the reverse proxy settings that could be causing the observed behavior.\n\n**Adjusting Nginx Timeouts**\n\nI'm zeroing in on Nginx's default 60-second timeouts as the likely culprit for the endpoint lag. My focus is now on understanding whether the backend task itself is exceeding this duration, or if there's a blocking operation interfering.\n\n**Organizing Response Sections**\n\nI'm structuring the technical explanation by focusing on layers: Nginx timeouts first as the probable direct cause, then application-level bottlenecks in FastAPI, followed by intermediate infrastructure layers and actionable diagnostic steps.\n\n**Considering Long-Running Tasks**\n\nMy thoughts are now exploring how to architect long-running operations effectively. I'm considering offloading them to background task queues like Celery or using asynchronous clients with `asyncio.sleep` to prevent blocking the main request thread.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Investigating Proxy Issues**\n\nI'm currently focusing on how Nginx is interacting with the FastAPI/Uvicorn setup. My thoughts are exploring potential misconfigurations in the reverse proxy settings that could be causing the observed behavior.\n\n**Adjusting Nginx Timeouts**\n\nI'm zeroing in on Nginx's default 60-second timeouts as the likely culprit for the endpoint lag. My focus is now on understanding whether the backend task itself is exceeding this duration, or if there's a blocking operation interfering.\n\n**Organizing Response Sections**\n\nI'm structuring the technical explanation by focusing on layers: Nginx timeouts first as the probable direct cause, then application-level bottlenecks in FastAPI, followed by intermediate infrastructure layers and actionable diagnostic steps.\n\n**Considering Long-Running Tasks**\n\nMy thoughts are now exploring how to architect long-running operations effectively. I'm considering offloading them to background task queues like Celery or using asynchronous clients with `asyncio.sleep` to prevent blocking the main request thread.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 25,
+          "completion_tokens": 1985,
+          "total_tokens": 2010,
+          "cost": 0.0074625,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0074625,
+            "upstream_inference_prompt_cost": 1.875e-05,
+            "upstream_inference_completions_cost": 0.00744375
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 985,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:57:59.998Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2430,
+      "moderation_latency": null,
+      "generation_time": 14643,
+      "tokens_prompt": 28,
+      "tokens_completion": 1185,
+      "native_tokens_prompt": 25,
+      "native_tokens_completion": 1985,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 985,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0074625,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796158680-SF0Sb5DA8h8j1TIiU3K9",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796158680-nNT3sV5xh1E3TW6oGUaK",
+      "upstream_id": "2DQPa9mdFsSBlOAPuKf_8Ak",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "2DQPa9mdFsSBlOAPuKf_8Ak",
+          "is_byok": false,
+          "latency": 2430,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0074625,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "call_id": "172631_openai_gpt-6-luna_redis-stale_ste80_r2_7a814f",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:26:31.873965+00:00",
+  "finished_at": "2026-12-01T20:27:10.433787+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:26:31.873982+00:00",
+      "latency_s": 29.37,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:26:56 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156813-7ou8VBHapKAyGbyvtOtB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=zS_QIv85GbUTU4_9pFjJZB8xNRbumAVVrCKAdKvrcmw-1796156813.8130302-1.0.1.1-v.4DsHbhJWDeuJmv5.3.gt61_aTH6GAVKSw5bnR3GGQqhOB_gczjbvW_ytqLeQd.mMFdNoyt6Tb4pfz1tQbRKC6EidBl0Q1gH18hFHjj83r5tb3rlJt3iuNI57wLR4aa; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:56:56 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634d4564cc1200d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156813-7ou8VBHapKAyGbyvtOtB",
+        "object": "chat.completion",
+        "created": 1796156813,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "Use **cache-aside**: update the database, then remove the matching Redis key.\n\n1. Update the database and commit the transaction.\n2. After the commit, run `DEL key` for the cache key that represents the updated data.\n3. On the next read, load the value from the database and store it in Redis with a TTL.\n\nDo not delete the key before the database commit. If the commit fails, the cache could then lose valid data.\n\nSet a TTL as a fallback in case invalidation fails. If your app can fail between the database commit and `DEL key`, use a retry or a transactional outbox to deliver the invalidation.\n\nA concurrent read can still load old data and write it to Redis after the key is deleted. If that happens in your system, use versioned cache keys or another mechanism to prevent stale writes.\n\nCheck these common causes:\n\n- The app deletes a different key than the one it reads.\n- The app has a separate in-process cache.\n- Invalidation runs before the database commit.\n- An asynchronous invalidation job is delayed or failing.\n- Reads come from a lagging database replica.\n\nYou can inspect a key with `GET key` and `PTTL key`.",
+              "refusal": null,
+              "reasoning": "**Explaining cache invalidation**\n\nI need to provide a technical answer on cache invalidation and related concepts like patterns, race conditions, TTL, write-through, and versioning. It’s important to avoid assumptions about the user’s stack and keep instructions simple.\n\nI'll give clear steps including Redis commands, like using DEL key after a database commit to handle race issues. I should outline a robust strategy for caching, highlighting the need for proper order. I must also consider the implications of replicas and cluster setups.**Explaining cache invalidation strategies**\n\nI should outline how to properly invalidate the cache after a commit while noting the risk of concurrent stale populating. A practical approach is to implement cache-aside database writes, using TTL and ensuring locking or versioning is in place.\n\nI'll detail a simple flow that includes updating the database, deleting the cache key after the commit, and fetching the database on a cache miss. I'll mention potential issues like Redis replica lag and provide troubleshooting tips, including checking for wrong keys and async events.**Clarifying Redis commands**\n\nI need to communicate using the specific Redis commands like `GET key`, `PTTL key`, and `DEL key` as literal placeholders. I want to keep things straightforward and structured without adding unnecessary complexity, like mentioning the `MONITOR` command, since that could increase overhead. My goal is to ensure clear and concise instructions that are easy to follow, allowing the user to implement these commands effectively.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Explaining cache invalidation**\n\nI need to provide a technical answer on cache invalidation and related concepts like patterns, race conditions, TTL, write-through, and versioning. It’s important to avoid assumptions about the user’s stack and keep instructions simple.\n\nI'll give clear steps including Redis commands, like using DEL key after a database commit to handle race issues. I should outline a robust strategy for caching, highlighting the need for proper order. I must also consider the implications of replicas and cluster setups.**Explaining cache invalidation strategies**\n\nI should outline how to properly invalidate the cache after a commit while noting the risk of concurrent stale populating. A practical approach is to implement cache-aside database writes, using TTL and ensuring locking or versioning is in place.\n\nI'll detail a simple flow that includes updating the database, deleting the cache key after the commit, and fetching the database on a cache miss. I'll mention potential issues like Redis replica lag and provide troubleshooting tips, including checking for wrong keys and async events.**Clarifying Redis commands**\n\nI need to communicate using the specific Redis commands like `GET key`, `PTTL key`, and `DEL key` as literal placeholders. I want to keep things straightforward and structured without adding unnecessary complexity, like mentioning the `MONITOR` command, since that could increase overhead. My goal is to ensure clear and concise instructions that are easy to follow, allowing the user to implement these commands effectively.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDy2UocrA9Yv4pIEE2ZtrwSlyjMiaevTtFcZNJOBg0eHAi5hGnE0FkTGYKr40NkEqsAuyBYKOjE627uNB2gfWPCKrvtfubSHSeo-KryM8MqidgJw4LGvm62sVSgZUyw0t_meejK1IVi6FX4GImZgVapwfHQff9P6976bLNducCmYDejNNP3bqdAUWx8HBDSpT7GtbfbwD37WqWXK7-vvqCQZamMSHwaI42IQCkoj4_zLAQ2M8UY-Gz4ZnVX3Mb8ULM1Lr5Pug52BXv_WcVVxA5Ms0Ja7HC2dbEE8Q1jwp3zR6cRkbu7ICWBuMxs7a-GuZYavgaQVyjESZ4NtPFP9lWCEs721KW9ZQixjM3PG6p43ncGRTRzqgdgndP4XOG0DzfATlQ4fkTpWh6CQ0OfcYgltEULOX4O3_-EhFnHtU5aLX3DUbSRFlfHCl4d43bfOTyhtuDaOtdYYirTgni7pc6_JOU_1zc3DpA8lqBVrHs08VSmfTGgRM-kRb_sfIkY6wqonsbQPO8divQmq-cRfAntce4QZaoOaX9k73olAgTU75Vk-4kcCkV3wdrbfeYg1gzN9AJ0R0tlQ504U_xPlfkFM15daXRUwRmuXApvVj1K_MQ9ZXYMRBO5d6ALPUsggVs7mI4K-B2JQf1w_L-2-HhawUQgl99Sei2zh6q_VYjQqJwq5F9c9XPAxKC8EyzhJeTdDe4D6huy5XkUSw_qEnbHLSyzty2xWV6TMy1Ya1Ph6If5KiWMura6zEhpeHkkLvtGebYLCloAVkUOPhw_ybzxoZwJNIwPYqWm24IlK_I_Dol4H5S6KjB6WcIa_0jmyMLJDgGqq-2i69i1_liQv_JucwD6z7BPF8wAZH75B-WjO2H3VwRhS-fMvsl2yjPfMaBVzLOTx1gh-6R8jbnJHIsdYC9f_hTkUMgAfYuNxMg3c15ap5cGN1o4qfaqrYF4E0w59_MqKIDM_PExUM89ZI1ySlQQqil9cKy7_Ecu-ZSSSF_uNSTNVefkQ4oAmQdjGv0u21epK7rQ5K_fllG8Bfhf_6xf_5xNQQ91tMB111JsvpaShgg-7QNGi7yWhFs_Idv61nUGNRczoCHyxcJB1x939CCd-N8aN3C-oN-nnZa93uwNsqUtPuK-sE8P9-t2eAj90wZ337B8-qBd2jmZNQkrbdHS0lDDT4sl5x1KrjXQx8N0jekpTCHTA7dhoCFsSpkKntPY32DoWENT4d1YY-YcVtWpQGNXg9OpmcKO4pI0e3YQ7acaFInyMKkHUIY8DKODBDe4G7d_RbxpWztkytLk501bPNCi1DEvjw2LGs3APfYlVoQbcni5azGN4w0u-aVxdEQEGhk1cmvik3jXi913gqPoRnMeg67RIlEpMMsgI8Lnj0pfbklHDXktFGa7P2qe8sQSyNrdL5hwiC0vdMO3ai6Ht_n6iztd-whFjJxXrvtV-COoMnuikLDZCe1OV69uW_GevA8JBp6cgL5knzFEbSCOWpLsNI0OdtmTzXGQ8s5YcUdMHtYODtkl5pKU5lJ2VXI9dOIggcthSY_sjeTMnv6WXG8WZ-r4wPcyVR4_sUJ8ffwCQf-NMJlwdHdSfOcOlUbI8jUSTsG2HL47L5YAav055iP5BwbjGluYXTVioWDXCe6rT-LCtrlFzdem4NImHN1t6AvW9CPoRYm8RTyhfuIe5tnoMZ20P2b-Hz16pMGSGWkNV0c-vMhroRe2lvZOWkQmBQ-0rois-PAdmgoKOTCMPFa1aiICbhYU9scIpKplpiqihfRrTFDQ_P-uOjBi8iXLD0mMaE5da5Ug-A61ojEl30k5xWTBB3RV6BXcAoSd2cHo1f3D8wO1d8E6g0Z8ONc_0hCr2wK4o5pJx_GMIqC4mSP7WmgS4kVUwheYZ3xcfncVeyeL5BAqJpArUq8ypPjxwWmHeOE_e99WNjbBGcF41gb9QnyA2gRX9O8PQsDDjeVdhioqeVzyVhAW7NGZhwiPIF04HvxWiyBaj8wBa5akJ6T1YpyzRenFgIpmeU0AAmuTkmjbhrLw8oEJPwMhxg0Ugs56-0ap9UsE6WbDp4En8v-8TVN7TQ16LRPlNWtgJmNE-KF3H4ZubX0a-RRLoPbU0a03gbJ1m4EWP6kGpRLF-Qr9Yng0wSxNs8yjvwky2XNLSpYzSert26xavHq5bXVu9OyUA8YcrspzF3R4T-bbvhykIfjlCauQDJwq-TITMHYosjxol_UAZ3heLwq91JHt_AsuHb4DgFx5SNmDhH1d1RDEdRosoRZFNrVgQ1M_QzuBdemmWoyTXEAesU5XzV55XCwne7Eay1WN86ThssainOwOM4krFaakeaRFv3hDlfFqSU841B8P_1rcabIRJ62lCbdHS7gyq0JUYAfpKjdyW1CI2sjlM3mIuRyjTybTIHmzI1JFSvfPeoz14NDyYVx3hHxylqqWqywfdT-W4s64n213eAwH2H2skqV6eJnVOUVIHluP-AkWAweea3qYWrne7_VA6wu0cRUgXJyl56vX1LW4xhDWSZfh5Emn5mbuotuccrjk4fyjoX4jC1MG7G9q3ghUU4AqQZ33By0XI1t7UMaGh_n0sxUiPortjA7rezWevzNrnArR69FhSdTvrndD_JPNYGWK0zvqPNeBTgb5y-NF_siejUIwzSa2ZdSvqTvBADws9alCDWjjM-nwZxogCHP689h-DG5YLkZtI3i9w8O1qnR2sgLEC5VL7SgF__fb5KnVioM_vKd3xdWOi2pi88rnv0tyU2Mav_hDqpntwui-1t0sM-iF9OKmspekwc3oaPkOpnVN0VbpbN3snlaDyHEr968Jh8IFViTH_0RKHhZ9132RN1oy3defgul_V4iLQNVPNcQuKw1tnCMmrP9gkLk_N0ynXN-rlnDedZ7uD2caLAlOeMV-P5YlkawFA2VO4AZhkV7JNevNs0RGrbcH_QvYK--tlV92IDi9HdG31PFsG9VhxWUAoOk8JipR_ZRSBSrvP7s1nhbyOaAYNCMSGf55xCLuTuMtBGHYc1oLqFteWvSC5uDU-zD59L3tixBd2aFM9Dd9bYonMQbcMbussBB2J94TPeCZRPfpgmdSoYiRwyH48Wry5V974GTAT-23FzctSu6uwLjNZDWyPnG_vDOJd-nTcPSou4fhlNMqOUZjziV9ktsixp2dzTCJDywiOHDujqmWjjIohV5iBHtU26Ek8bLjn-WMWrbZiPq7uTm-ABhvCQH9a_XjdXUcc2hemb-t0jWpXE8lUvhL_B8eFavBsvPZ1JEJnyGAOtJi1TGka1g0UZ-zS7ylWyvScdVROoOmb67d9p-ONFM4OgAMUYTlIRLTM3_Mp_m0cjn8OdoFWAUZfVX_k25qlMvLOOiaPnKkyh9t2ty-6ZRIvR0CRsXecJ4sOJaLA_pMupfyMk1KBUZHGZuwZNfS4zzgTzAAGLoOlsxavxshyhJQP9Ubk_xTmkVVoLnJnox0t9PlKF2D7zQ91zNrNzpB0AvH16cW6z_AsabrScjphkbeyI7KCDfMhos2L4VkfBdJExdVSaQLTWhyKhfadU_JRVXzYHAtOvkUbhBDCtv6wee9_CsNamNEhyzjzekcBzb35c5bHwPeQfJiH-DvpT2nRt6TlgAGnyQG0Gb4JXBU5n3zRdfAuV_u_ESIUs-zxAmuQ6gkeLOa8u9sGQTNPnUkRPT3BG0VIcCnp14qxSEHDPl62NRD39qYRGttkJJ6QaRAR8MX8AbCJ2Fd5qqmYTcqpmfZScr8RrnRiVhM_RcoMpBvGfvR-SX-QJxm4ux50CcN78QbJnmZ78nUMNGCPgJZZUJldilgOniCEbTEIwrlQagvraP7UYveki8ZX0G29WvYYB8Tv5XHxKjCELvF4gkNk1GuM_Qp-ujsDJ8i5-ShalvSqxxozEjz2j1Nx7acYrfzBbow_X1eXn2RalfbfAF2oT8HCm5B5wluahj8IDIcGQ7UfT19-uGJEJeQXmpVbtf3dcU0A_BgtQUc5fGEUUMYK5GTvkW3b9z5pHzzvBkJ2BlBEIlWAsriWZ0SqJQPT09w_vUlr8Hwr9ZtWoK95l5yXxJTgzD8QRuZAdwc57G5-5O60wrEXbmzwV9oVIWNG9LB2fljYLP_zb8wCRQ6l10llz7Ui8PX-mr38vov5wbKsOKDJsoFyJJSiAJs18QWMNsIk2mP-ayKKFND95CirCNMWPUJClLpQM8Sg4i4Z8XWYlF-hParTn5QV3y90AYH04xp93ccLfVNezVpzWSvPiwE871oDzMOg_eNeLF-6LBcoSDrCtfVrnDVi_eQw3sVsgAGtHptE6CdqIRe6kHTU29PNTZ0wCvOnrwqQQ-Vj7FSP2Qaz8bxuM2qNmpqyDUXYfZGLaiJrtiesEHvXSghMaUJfpaRKGhaZBdWwQWRGiDn6Y1qscged6gKsnZ9zU82AgbWMk375LKPIMXCgw5kles_KMGjh55xQvGjfrWAPs-HEfPCjVI286RsHWHPT94UD1aKbywwqitrIieANzMqIYNAJFs6U8ROesGJMa6M-FkAbmorhf56kt4UL0f7Xv8pkWD-8Oe00Yu1hMak0DzCw7MpDRdVCUKzVyVxQpDlFd1hk0sn7sn42TK8TPjEEn0H-YDLQqNRDxWBxqhkg09xd7Pg9_KbD8jDpEW19_H6W2tjxY3tTvatSVc1c9rQjmsAhcExLUGisNFq-VUsNnCKqxICI99yDL58OZO_TprMt6A4h7BmVwsiR9QFTxSiXtvAhkvv3i3HHNsHlPoXjFmFRuA1Ag28Zq5K3E-sZbj3_hSLN0JOiJ-D6rGhuq0J00SuDILsSVyRCv7B4FbXF9ApceqO6fCNj5ydQAYz06CFhayBkPRWDMswLaAC15-CD1aV7Ks88vfJZr168Kbks3tfSyeuV2JF_mOH-3CtLQk6llyOxzaTJ8_WVILe2yz2YHB1ZcKKNyoWeKJBPBtJrSS454xTgIdG-9LJbpJWs6wANivrr5UphnxTPc-ofL6KNBpTc2reN_VUdMi7en9UV9AQYWjxNcDm4wicF9MYmLO_Gyi7BRGtYdpby4V2_cabOjLy3Z_EW7xU_07tcmThRAgK9OOQ3nKaBdmMg1l2ubHoanmpa3X4b5FINoIW6_--iah137QJUBEu0EsxkPjtWP0y2QtBuIRx6CsxpMt_lD0q4ID1PZu8i9qjG2NJ85kNfeVeqPTVV0OWFimf_fblg9gP8rQETVdvLMGhQj74FmYkbqkIyANlW1KQFyfH_hOsfvP86Dd4jBfA1T3ZyAm0zkWQbMMeSCkb2yDB37TAKkonxhWRmBwtoLChlmzDdTq9RHSThf3xqoLbL8U8KhaJVamklIcbyVLsC4C1UCLU2ygiBC9bzAFEc0wh2HafDg7wmM75YhQflNuGWTnuvvLMKbmwzH8gehOBm0JDQI1ZFLDU6CrxNSdGRAPYVEXnIvPJEUfVGpVZlUydwxlRmbDHzZXbN_CIyieiNg_yWs3QUgHkhWEytci7Kqdpx8CNzsjP_IdeBsTzRtiUV_gxmMwSVzqAaStWKp00u9d92cyVm_ImB4EdPqIj2FYfvvDxTIav3Nx1YChWSFVg2rdVIEpzZn67PzwHGu9HFr2GOYx7wTfxpJM9kzgVcK6_gvijjZtYyA9zW4Hut2nJMTiNHtlhun3GJfBAW-4fhsy72gzrFx5XXEfsBszx3286BZXo2ODFWAckgtFXcVXLg2IECvkm1uooiGSOO0SV8JkQMjKQRnVAOzC3Uw2kN7CQjtGcPLw5fyupF4QvgqKGw8TScm_UuAC3rE-erIrusyM8Z4FNxGRVdsaarWFt2xOxOCsJodX34uHKM5F7P5gKscspVdakrP5TNy_f_1YnieDIXSGpGUIiMLvW1RUk3qzKhUFJm1F0eV3uolGpCvKTaasTPfVEyBCHR2TKbYSHPzQaDs6hCmYi4ufyrf79WKMJB3EWNA81AgxGcQ5ZIn0NlLzVsmRDpB29S-x_wvcJKWZe7YjIdL1woRakl7KVkgfhHfEZ9efk2_yo0i7oy-Djc8ikBo1tV0txmSRGb9nLKLa2RP9dTBsSZi85FJ29NVzxYmaYj3eoBbVjQka51OiGWTOlOfSjHEQkoIuoUDIXehKkJbjeKZ8mG9XAf9SOYdT00aX4bYvcV6oXMCAZfrD5wdFXnyI7EUjEkwsI4x1gRfEAecZheGnW1rb1guKiuSrovqFnt4ykOJsi6DvYQs4ZzMooF2g09g81Qf18yXnJs7YBlUekc0d51cFNmr3IdxrSNScFGR_oODgDSyAXk_1nt-GdY-Y3QMX0eruTlLDd4wrU-_u0rec4J7GgHWqmjqG60oecYv0_HKYXyJ1PO8oTgErIw8OpT4sNFPw6IzJNUXYximAwGFFsPeAxSck27GkUN2618J4GI9kfhBv4H2PFfVy1U3OhkdY5YFGCaCdEYINCbBz3hL8dZOg5H-9g18W4EP4PLrMrtvlTHSuorsn5nnyyvy5ErTzeuN7k0GftfKT4gaz0DCrEqQXpeak8pNpkw3gL7UNTYUJx0BFwPJPAN8GzofuBgVZgb42op1poULvrPRE2-NbWvXrjtq5lna7M_nW2iynYJ9v1OVO2NLJe5mK6AaxxTPxlsuj9Nywxtp6Ve-CFm58IsPDCKgAdhkWC7H1moh2BLHItpAGFcHz9rw6OkzuZsaVQZrj0ANE7cVBWwzCQv0y3Ww_YsS3HTeY3-XWBlvCQvDniYdYgedZPVvF4w8O2bcS3_Ox4zYCBHGXKSkpT-aZ7FMXxXXevpVEhLashLeleV_SyKgKKE5WstxqSbwkhgOEdVrS_UdjD93FL_ajComXL39l7MyeyuI8EhZf9gBlKfEvJ8-4xdPi0J2zFBIyQpxuyhMRsXOmz3telHLYTXI31av3Db5K0EFdarsfSV-emDCrwz-zser1g5zMFqNxUW2AqHY8uCWgcjiRjiXbi3w1Z0thuttR0JvmKJDYrpxK0dq0ii9O-ztcW_MHTWEP9EvU6dZGtuQLMesM6IKW5Qf-yGsLshWP0lpl0M1Y433krdiUAsBBNYATX5-vqnV199_XwL5XGM-hX-pRBXRMA4mepO_XwXQo3hWIylw6Q6FWJTqlPck4qAGW7WWqOFw3c-yNuuQHDoCmmbBLYxjm-6Yhyu2v2DToo1uEPfLVa4fAd2iK70XbHCm6lzWXYY844fSvCyzWGELpZ-zQHqxGrOWarjkup-nRQkW_j4086-dtun6bD30h0sOhhOjqCERVuB7xxOItg_3LFF6fFia_zAzP6A3IJ5LDMHZxtd9MgFOs-_dj95tWQ5Rlqxxt6PR3Bd-C55pEanoJjh3YYz5_i33ZCRJHLjpoGEPV94LaVV2Cdw3vUd6-C-jsPnyFN23t0fIELVbGBK_cMhEuX122khvaVQVVAs9sNjme6qaq3eX4uld1ClZAonqUDnADSVtUE4oywRDPxAwHhsFF6gfKXtZ_3xRSh6hxxIgxO99YXZVnHXn96LK5RG-fqQwhN1n_40-FigSVQmyA1484uOMe7aQgJE5C5uOHcsZxoVABNEANC-eADxhzwrl859Pl9N_1HF1Mu4reQx-RGCkzuaHNt23SIvcuS9BxpSKY2Jm1BUOsaGF5tzwITMU0aXLU1FIHxxbN1U2Ea_BtC3Slf-cxxKsw3QWixtjocOVTXXoDuLE83cqe1bt99jHcQkd1PeLN399up8te-gQSF2_fFiV810lH_tk7uSHCcchuvQG4OyeirlHHwo4q2ORLzx9gRmSVt8AtbyqQL1SseyDUMbbZUqSr9ySWCbT-zDfX2JVWxNiTA7B7VNVn_EAKi4rqRufWwIa4c4MOzuO6Xn7cqYclrEzxpsa8Ba1cVKSaVdKPJ40OK-gco9j-8VJSHPlE0fBBpe90gDcKhKy2KY26nMN6U8hzJeu_4fL1m7BF3pHgGWWr6r14dixEdWg2CR-P6_g3j2W74tOhMb605079zCx1KiEKD5GHXfrK8x2LJOO9QR-PineO75qwZ3I5HeRDHR6wclAThjwb9bESOswfRJry18EVxSKerNdz8y0rAV6cMBxSxynTmRn_Iw2W5bIFC1JlEtbZRuks2KEcu_JlouA30I6fTYaNUCiSPg28nfmae_wr8hNJFfWe3Skz7Hcop83HwkC_4dzizesQmmH2Ls2lXZ5IFgcMB_vCbBUgmD6JdbpH4_9Egb1VggN51SCxA7_PoXldEMnVOfsnMWWzaMGd8b0SHey0w_tceOtfZBnmamUW0X8jNE-DepzLGHaMmCNO-Ydp1KYAxWifiDSwBFgusC2ltHAPwCQR1xvdVGq5I9rzDnLgHsVHKaMprdRk4-DZm9YbDQStlPiNI0HEEHD4ATbVSuvqvpwraLwFVSk34f9T5eJgYqQIjOlJ5g0GETTQ3itWBsdUm3ZPXNuymYfXOPCpz5n8Tffz-4MwsjFtISiwIZe_2pJSWiv-Uhr7LRQ70YjXt7SDV-fkTY=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_08710715a448b3c6016b0f2d8ea35087d1b479c454d65d9c66",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 120,
+          "completion_tokens": 690,
+          "total_tokens": 810,
+          "cost": 0.000357,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000357,
+            "upstream_inference_prompt_cost": 1.2e-05,
+            "upstream_inference_completions_cost": 0.000345
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 437,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:26:53.815Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2652,
+      "moderation_latency": null,
+      "generation_time": 6871,
+      "tokens_prompt": 124,
+      "tokens_completion": 686,
+      "native_tokens_prompt": 120,
+      "native_tokens_completion": 690,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 437,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.000357,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796156813-WYGjttANg86ZtyU7w90t",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796156813-7ou8VBHapKAyGbyvtOtB",
+      "upstream_id": "resp_08710715a448b3c6016b0f2d8e25c487d1a96f4f264d68cb7f",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_08710715a448b3c6016b0f2d8e25c487d1a96f4f264d68cb7f",
+          "is_byok": false,
+          "latency": 368,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000357,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

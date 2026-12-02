@@ -1,0 +1,164 @@
+{
+  "call_id": "181823_deepseek_deepseek-v4-flash_fastapi-timeout_ste80_r3_39448a",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:18:23.681778+00:00",
+  "finished_at": "2026-12-01T21:19:06.643452+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:18:23.681805+00:00",
+      "latency_s": 4.84,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:18:28 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1759",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159906-jIcxSuUwT9dAV3hhUHMR",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=ZkLCJ34LVH6Zq5WV15ZoikIYGVA.7buT5r_mCFRPih8-1796159906.5228822-1.0.1.1-yttvVOihbj07xw41iHkI_KIJ3JNLAT9.wi9dlmdI.BrQkImW3fguJeB3Xfq4GP_H9_pa4Obxz8qwKQl2ZiwzLbS17SRglQLeIyLNN8z9SMhBnrAMCHrNA90zMcgoLNbf; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:48:28 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6351fd7ca30acf7-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159906-jIcxSuUwT9dAV3hhUHMR",
+        "object": "chat.completion",
+        "created": 1796159906,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Check your nginx `proxy_read_timeout` setting.\n\nThe default `proxy_read_timeout` is 60 seconds. If your endpoint takes longer than 60 seconds to respond, nginx terminates the connection.\n\nSet `proxy_read_timeout` to a higher value in the nginx configuration for that location block:\n\n```\nlocation /your-endpoint {\n    proxy_pass http://your_fastapi_app;\n    proxy_read_timeout 300s;\n}\n```\n\n300 seconds is one example. Set the value to match your expected maximum response time.\n\nAlso check these settings:\n\n- `proxy_send_timeout` – time to send request data to upstream\n- `proxy_connect_timeout` – time to connect to upstream\n- If your endpoint uses streaming or long-lived connections, check `proxy_buffering` and `proxy_http_version`.\n\nIf you use a WebSocket endpoint, you must set `proxy_read_timeout` to a high value and set `proxy_http_version 1.1`.\n\nDo not change the timeout inside your FastAPI application unless you also changed the uvicorn timeout.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 120,
+          "completion_tokens": 226,
+          "total_tokens": 346,
+          "cost": 5.282e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 5.282e-05,
+            "upstream_inference_prompt_cost": 1.44e-05,
+            "upstream_inference_completions_cost": 3.842e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:18:26.525Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 406,
+      "moderation_latency": null,
+      "generation_time": 1564,
+      "tokens_prompt": 131,
+      "tokens_completion": 248,
+      "native_tokens_prompt": 120,
+      "native_tokens_completion": 226,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 5.282e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159906-7udnLCTnk9bx0yVoVadj",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159906-jIcxSuUwT9dAV3hhUHMR",
+      "upstream_id": "0d147c79e74f42a2ac410e106792db44",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "0d147c79e74f42a2ac410e106792db44",
+          "is_byok": false,
+          "latency": 406,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 5.282e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

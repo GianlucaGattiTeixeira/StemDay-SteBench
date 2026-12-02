@@ -1,0 +1,168 @@
+{
+  "call_id": "165656_deepseek_deepseek-v4-flash_pip-ci_plain_r2_2f3184",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T19:56:56.207250+00:00",
+  "finished_at": "2026-12-01T19:57:35.668467+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:56:56.207277+00:00",
+      "latency_s": 13.24,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:56:59 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3002",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155016-4wwVYujQZeTajvSAaw0f",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=zS8_EnnXaCxvJMbbC43njGMgOFA0Bc.wO8kQHxVjdiA-1796155016.0797582-1.0.1.1-IFDDfzbBB2J47RIdxQlhqdc9h4N0PQTi8e7500CUmfEO_6tqJMzk8E7yVpFR0uYjcVYC5zOEPsgXA9jrU5N75N85deAP43DX0WgqgB4tP97TOG9iKX6BLAPljELrncqY; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:26:59 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634a8727b38d841-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155016-4wwVYujQZeTajvSAaw0f",
+        "object": "chat.completion",
+        "created": 1796155016,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Baidu",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "There are several common reasons why `pip install -r requirements.txt` produces different results on CI versus your local machine:\n\n---\n\n### 1. **Python version mismatch**  \nCI often runs a different Python version (e.g., 3.8 vs 3.13). Even if `requirements.txt` is pinned, some packages ship different wheels per Python version, and dependency resolution can diverge when the Python minor version changes.\n\n### 2. **Operating system differences**  \nIf `requirements.txt` contains environment markers (e.g.  \n`package; sys_platform == \"win32\"` ), the resolved set of dependencies will change between Linux (CI) and Windows/macOS (laptop).  \nWheel availability and naming also differ per OS.\n\n### 3. **pip version**  \nOld `pip` uses a simpler resolver; newer versions (≥21.0) use the **resolvelib** resolver, which handles conflicts differently. Different resolver behaviors can lead to different installation orders or raise errors on one side but not the other.\n\n### 4. **Cached packages**  \nYour laptop may have many packages already cached from previous installs, while CI has an empty cache. If `requirements.txt` doesn’t pin exact versions (e.g., `numpy>=1.21`), caching can mask resolution differences.\n\n### 5. **Index / mirror settings**  \nCI may be configured to use a different PyPI mirror or a private index (via `PIP_INDEX_URL` or `pip.conf`). This can alter which versions are available, especially if some mirrors don’t fully synchronize on all packages.\n\n### 6. **System‑level dependencies**  \nSome Python packages require native libraries (e.g., `libpq-dev` for `psycopg2`). If those are missing on CI, pip may fall back to a source build (which can fail or produce a different binary). On your laptop, you might already have the libraries installed, so a wheel is used directly.\n\n### 7. **Pre‑existing environment**  \nIf your laptop’s environment already contains packages not listed in `requirements.txt`, pip may choose different dependency versions because those packages satisfy constraints. CI starts from a fresh environment, so the solver sees a different dependency graph.\n\n### 8. **`requirements.txt` not truly pinned**  \nEven if you think versions are fixed, a common mistake is using operators like `>=`, `~=`, `!=`, or omitting a version altogether. This allows pip to install the latest available version at install time, which can differ between CI and your machine.\n\n### 9. **CI uses `pip install --no-deps` or ignores extras**  \nSome CI setups modify the `pip install` command (e.g., `pip install -r requirements.txt --no-deps`), leading to missing transitive dependencies.\n\n### 10. **Network / time‑of‑day differences**  \nPackage versions are occasionally yanked or updated on PyPI. Running the install at different times can yield different results, even with the same `requirements.txt`.\n\n---\n\n## How to make `pip install -r requirements.txt` reproducible\n\n1. **Pin exact versions**  \n   Use `pip freeze > requirements.txt` right after a successful install. Avoid `>=`, `~=`, etc.\n\n2. **Lock transitive dependencies**  \n   Include all direct **and** indirect dependencies. Use tools like `pip-tools` or `pipenv` to generate a lock file.\n\n3. **Use the same Python version**  \n   On CI, explicitly set the Python version to match your local environment (e.g., `pyenv`, `actions/setup-python`).\n\n4. **Check pip version**  \n   Use the same pip major version on both sides: `pip install --upgrade pip==22.3.1` (example).\n\n5. **Avoid system‑specific markers**  \n   Unless you truly need different packages per OS, remove markers like `sys_platform` from `requirements.txt`.\n\n6. **Use `--no-cache-dir`**  \n   Run `pip install --no-cache-dir -r requirements.txt` on both sides to rule out cache differences.\n\n7. **Set an explicit index URL**  \n   If you use a private mirror, configure `PIP_INDEX_URL` consistently.\n\n8. **Test locally with a fresh virtualenv**  \n   Create a brand‑new virtual environment and run the same `pip install` command. This mimics the CI environment.\n\n---\n\nIf you’ve already pinned everything and still see differences, run `pip install -v -r requirements.txt` on both sides and compare the log output — especially the lines where pip says  \n`Processing / Collecting / Installing ...`. That will reveal exactly which package versions are being chosen and why.",
+              "refusal": null,
+              "reasoning": "We need to analyze why `pip install -r requirements.txt` might give different results on CI vs laptop. The user is asking for reasons. Should provide common causes: different Python versions, operating systems, pip versions, environment variables (like PIP_INDEX_URL), platform-specific dependencies, pre-built wheels vs source distributions, dependency resolution changes due to different set of installed packages, caching, requirements.txt may not be pinned exactly (e.g., using >= or without explicit versions), or CI may have different network access or mirrors. Also mention that CI may use a different Python installation (e.g., system Python vs pyenv). Provide actionable advice: lock dependencies using pip freeze > requirements.txt, use constraints or pip-tools, ensure consistent Python version, use --no-cache-dir, verify pip version. Also mention that requirements.txt might have conditional dependencies via environment markers (e.g., platform_system == \"Linux\") that resolve differently on different OS. Provide concise answer.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to analyze why `pip install -r requirements.txt` might give different results on CI vs laptop. The user is asking for reasons. Should provide common causes: different Python versions, operating systems, pip versions, environment variables (like PIP_INDEX_URL), platform-specific dependencies, pre-built wheels vs source distributions, dependency resolution changes due to different set of installed packages, caching, requirements.txt may not be pinned exactly (e.g., using >= or without explicit versions), or CI may have different network access or mirrors. Also mention that CI may use a different Python installation (e.g., system Python vs pyenv). Provide actionable advice: lock dependencies using pip freeze > requirements.txt, use constraints or pip-tools, ensure consistent Python version, use --no-cache-dir, verify pip version. Also mention that requirements.txt might have conditional dependencies via environment markers (e.g., platform_system == \"Linux\") that resolve differently on different OS. Provide concise answer.",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 26,
+          "completion_tokens": 1198,
+          "total_tokens": 1224,
+          "cost": 0.00021768936,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00021768936,
+            "upstream_inference_prompt_cost": 2.33688e-06,
+            "upstream_inference_completions_cost": 0.00021535248
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 196,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:56:56.082Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 993,
+      "moderation_latency": null,
+      "generation_time": 12980,
+      "tokens_prompt": 24,
+      "tokens_completion": 1366,
+      "native_tokens_prompt": 26,
+      "native_tokens_completion": 1198,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 196,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.000217689,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155016-IPz4iEwYU3z7m3lHSNlK",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155016-4wwVYujQZeTajvSAaw0f",
+      "upstream_id": "as-rqgfpghc4j",
+      "provider_responses": [
+        {
+          "endpoint_id": "fa22fe84-7ea9-49b0-a8eb-4d87ede9de31",
+          "id": "as-rqgfpghc4j",
+          "is_byok": false,
+          "latency": 993,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Baidu",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000217689,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Baidu",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

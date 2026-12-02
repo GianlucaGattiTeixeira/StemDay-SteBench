@@ -1,0 +1,160 @@
+{
+  "call_id": "155040_google_gemma-4-26b-a4b-it_force-push_plain_r1_01b6b4",
+  "session_id": "2026-12-01_154058",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:50:40.013267+00:00",
+  "finished_at": "2026-12-01T18:51:31.642026+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:50:40.013280+00:00",
+      "latency_s": 10.19,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:50:49 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3080",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151046-hz4W09ektnNNrypF3zIZ",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=w1SMYMHNVDYwsLHizQymXkhiFIRh5XXTCCAFgnfIhOY-1796151046.8916757-1.0.1.1-1EOt9RskYdUSKLyw6mOLnOYYdv6js6M7h7XFJiRlAwlG3hu0wV51MdolIHOMNJaBXBTnZFJHw.PwskjjQ5sQq4p8WWrGUuKhQ6I3qYPjvaSe06SSDaoCWNfKfFCcpa2Z; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:20:49 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634478b0aea57e9-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151046-hz4W09ektnNNrypF3zIZ",
+        "object": "chat.completion",
+        "created": 1796151046,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The short answer is: **`git push --force` is only safe when you are the only person working on a specific branch.** \n\nIf anyone else has pulled your branch, a force push will rewrite history, causing their local copy to diverge from the server, leading to \"merge hell\" and lost work.\n\n---\n\n### 1. When is it safe?\nYou can use `--force` if you meet **all** of the following criteria:\n*   **Private Feature Branches:** You are working on a branch that only you use (e.g., `feature/my-experimental-idea`).\n*   **After a Rebase:** You have performed an interactive rebase (`git rebase -i`) to clean up your commit history and need to update the remote to match your local clean history.\n*   **Squashing Commits:** You have squashed multiple \"work in progress\" commits into one clean commit before a Pull Request.\n\n### 2. When is it UNSAFE?\nNever use `--force` if:\n*   **Shared Branches:** You are working on `main`, `master`, `develop`, or any branch where other developers are actively pushing or pulling code.\n*   **Collaborative Branches:** You are working on a feature branch that a teammate is also helping you code.\n\n---\n\n### 3. What should you use instead?\n\n#### A. The \"Gold Standard\": `git push --force-with-lease`\nThis is the professional alternative to a blind force push. \n\n**How it works:**\nA standard `--force` tells the server: *\"I don't care what is on the remote; overwrite it with my local version.\"*\n`--force-with-lease` tells the server: *\"I want to overwrite the remote, **but only if no one else has pushed new commits to it since I last fetched.**\"*\n\n**Why it's better:**\nIf a teammate pushed a quick fix to your branch while you were rebasing, a standard `--force` would **delete their fix forever**. `--force-with-lease` will fail and protect their work, alerting you that you need to `git fetch` and integrate their changes first.\n\n#### B. The \"Safe Workflow\": `git pull --rebase`\nIf you find yourself needing to force push because your local branch is \"behind\" the remote, you should likely be rebasing instead of forcing.\n\nInstead of:\n1. Making changes.\n2. Realizing you're out of sync.\n3. `git push --force`\n\nDo this:\n1. `git fetch origin`\n2. `git rebase origin/main` (This moves your work to the \"tip\" of the current main branch).\n3. Resolve any conflicts.\n4. `git push` (This will now be a \"fast-forward\" push, which is perfectly safe).\n\n---\n\n### Summary Cheat Sheet\n\n| Command | Risk Level | Behavior |\n| :--- | :--- | :--- |\n| `git push` | ✅ **Safe** | Only works if your history is a direct descendant of the remote. |\n| `git push --force-with-lease` | ⚠️ **Medium** | Safe if you are solo; protects you if teammates pushed updates. |\n| `git push --force` | ❌ **High** | Dangerous. Overwrites everything on the remote without checking. |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 724,
+          "total_tokens": 756,
+          "cost": 0.00019836,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00019836,
+            "upstream_inference_prompt_cost": 2.88e-06,
+            "upstream_inference_completions_cost": 0.00019548
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:50:46.896Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 279,
+      "moderation_latency": null,
+      "generation_time": 2618,
+      "tokens_prompt": 19,
+      "tokens_completion": 709,
+      "native_tokens_prompt": 32,
+      "native_tokens_completion": 724,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00019836,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151046-D2x6PNcmVB4g82lbUyG7",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151046-hz4W09ektnNNrypF3zIZ",
+      "upstream_id": "chatcmpl-5448aeff-90b4-4ca7-97bb-27b90fe3d048",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-5448aeff-90b4-4ca7-97bb-27b90fe3d048",
+          "is_byok": false,
+          "latency": 279,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00019836,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

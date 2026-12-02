@@ -1,0 +1,160 @@
+{
+  "call_id": "155746_deepseek_deepseek-v4-flash_configureawait_plain_r1_097f0f",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "configureawait",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:57:46.522075+00:00",
+  "finished_at": "2026-12-01T18:58:34.613394+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:57:46.522090+00:00",
+      "latency_s": 31.22,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:58:13 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3009",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151490-rjqZI4Mh5V473kSANeFv",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=2R38gnOJLZVZMUk9hjNC0OWEYrTKGfIzomv6OZZSLic-1796151490.4467442-1.0.1.1-P8_AcrofOKEqfFd2Ai8FyEIz27.zbKDuKmeNtmpmJ3O.Uj7NhraR6g4UtaoKv.S1KQRv5VTXQSGfZbwAVfzja75PmEgtbXoC1yCEbigH7BvQb7irGwiRBDUcJl3QPZ8f; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:28:13 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634525f4f0fc827-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151490-rjqZI4Mh5V473kSANeFv",
+        "object": "chat.completion",
+        "created": 1796151490,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "In short: **`ConfigureAwait(false)` still matters in .NET 8**, but its importance and typical usage patterns have shifted significantly, especially in ASP.NET Core.\n\n## When to Use `ConfigureAwait(false)`\n\nUse `ConfigureAwait(false)` when:\n\n### 1. **Library code that doesn't need the synchronization context**\n```csharp\npublic async Task<string> LoadDataAsync()\n{\n    // In a library, you rarely need to resume on the original context\n    var result = await SomeExternalApiAsync().ConfigureAwait(false);\n    return result;\n}\n```\n\n### 2. **CPU-bound or I/O-bound operations in a library**\n```csharp\npublic async Task ProcessItemsAsync(IEnumerable<string> items)\n{\n    foreach (var item in items)\n    {\n        await ProcessSingleItemAsync(item).ConfigureAwait(false);\n    }\n}\n```\n\n### 3. **ContinueWith-style tasks or parallel operations**\n```csharp\npublic async Task DownloadFilesAsync()\n{\n    var tasks = urls.Select(url => DownloadAsync(url).ConfigureAwait(false));\n    await Task.WhenAll(tasks);\n}\n```\n\n## Does it Matter in ASP.NET Core (.NET 8)?\n\n**Yes, but the impact is smaller than in ASP.NET (classic).**\n\n### Key Differences in ASP.NET Core:\n\n**ASP.NET (Framework):**\n- Has a `SynchronizationContext` (AspNetSynchronizationContext)\n- `ConfigureAwait(false)` prevents deadlocks in synchronous blocking scenarios\n- Required to avoid context capturing overhead\n\n**ASP.NET Core:**\n- **No `SynchronizationContext`** by default\n- `SynchronizationContext.Current` is typically null\n- The performance improvement from `ConfigureAwait(false)` is minimal (microseconds)\n\n### The Real Benefit in ASP.NET Core\n\nThe main value is **preventing accidental deadlocks** when someone calls your async method synchronously:\n\n```csharp\n// Without ConfigureAwait(false) - DANGER in library code\npublic async Task<string> GetDataAsync()\n{\n    var data = await _service.FetchAsync(); // Captures context\n    return data;\n}\n\n// If someone calls this synchronously:\nvar result = GetDataAsync().Result; // DEADLOCK possible!\n```\n\nWith `ConfigureAwait(false)`:\n```csharp\npublic async Task<string> GetDataSafeAsync()\n{\n    var data = await _service.FetchAsync().ConfigureAwait(false);\n    return data;\n}\n// Now safe to call with .Result (though still not recommended)\n```\n\n## Current Best Practices (.NET 8)\n\n| Scenario | Use ConfigureAwait(false)? | Why |\n|----------|---------------------------|-----|\n| **Library code** | **Yes** | Prevent deadlocks in consuming apps |\n| **Class Library project** | **Yes** | Defensive coding against unknown consumers |\n| **ASP.NET Core controller action** | **No** | Unnecessary, no context to capture |\n| **ASP.NET Core middleware** | **No** | Keep it simple, no perf benefit |\n| **WinForms/WPF app** | **Yes** | UI context needs marshalling |\n| **Blazor Server** | **No** | No SynchronizationContext in Blazor |\n\n## Performance Impact\n\nIn ASP.NET Core on .NET 8, the performance difference is **negligible** (nanoseconds per await). The old wisdom about \"every await should have ConfigureAwait(false) unless you need the context\" has been relaxed.\n\n## Recommendation for .NET 8\n\n1. **Library code**: Always use `ConfigureAwait(false)` as a defensive measure\n2. **ASP.NET Core application code**: Don't bother - it adds noise without benefit\n3. **Any code that might be called by .NET Framework apps**: Use it\n4. **When using `Task.Wait()` or `.Result`**: Fix the blocking, don't just use ConfigureAwait\n\n**The most important thing**: Never block on async code with `.Result` or `.Wait()`. `ConfigureAwait(false)` is a workaround, not a solution to this antipattern.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 34,
+          "completion_tokens": 859,
+          "total_tokens": 893,
+          "cost": 0.00015011,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00015011,
+            "upstream_inference_prompt_cost": 4.08e-06,
+            "upstream_inference_completions_cost": 0.00014603
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:58:10.449Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 414,
+      "moderation_latency": null,
+      "generation_time": 6877,
+      "tokens_prompt": 27,
+      "tokens_completion": 922,
+      "native_tokens_prompt": 34,
+      "native_tokens_completion": 859,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00015011,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151490-FksqYbktp0ii0Iw6Qdhu",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151490-rjqZI4Mh5V473kSANeFv",
+      "upstream_id": "c37e1ec1496e4ebca2286951b2fa1fc7",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "c37e1ec1496e4ebca2286951b2fa1fc7",
+          "is_byok": false,
+          "latency": 414,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00015011,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

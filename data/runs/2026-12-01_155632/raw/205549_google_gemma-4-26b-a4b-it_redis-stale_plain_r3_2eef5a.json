@@ -1,0 +1,160 @@
+{
+  "call_id": "205549_google_gemma-4-26b-a4b-it_redis-stale_plain_r3_2eef5a",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:55:49.875823+00:00",
+  "finished_at": "2026-12-01T23:56:10.489829+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:55:49.875848+00:00",
+      "latency_s": 5.45,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:55:52 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3020",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796169349-87HQLCKDaJx6BXJ9wGm2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=NW0XlVIMl2BMEz_HLslnhjGtBPyH3u5j8F3sl2HxvWc-1796169349.6270778-1.0.1.1-DQY0qQ2CbjLYfB3N.zJg5GcmP.Lbtt29sBuuiuhPrhwrpzxR2Pa1dFLVdWCYzzkG6FZoYxF7JNs651FE._A2nK5jZHF1YB67Ku2Q.NYzee.TnHkMTF7PCshRLeLg0w.P; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:25:52 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63606632dda4c58-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796169349-87HQLCKDaJx6BXJ9wGm2",
+        "object": "chat.completion",
+        "created": 1796169349,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "CoreWeave",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Stale data in Redis occurs because of a **desynchronization** between your source of truth (the Database) and your cache (Redis). When you update the DB, the old value remains in Redis until it either expires or is manually removed.\n\nTo fix this, you must implement a **Cache Invalidation Strategy**. Here are the four most common patterns, ranked from most to least recommended.\n\n---\n\n### 1. Cache Aside (Lazy Loading + Write Invalidation)\nThis is the industry standard for most web applications. \n\n**The Logic:**\n1.  **Read:** Check Redis. If it's a *miss*, read from DB, write to Redis, and return.\n2.  **Write:** Update the Database first, then **immediately delete the key from Redis.**\n\n**Why delete instead of update?** \nIf you try to *update* the cache with the new value during a write, you run into **race conditions**. If two processes update the same key simultaneously, the cache might end up with the \"older\" update while the DB has the \"newer\" one. Deleting the key forces the next reader to fetch the absolute truth from the DB.\n\n**Pros:** Simple, resilient to cache failures.\n**Cons:** The next read after a write will be a \"cache miss\" (slower).\n\n---\n\n### 2. Write-Through Cache\nIn this pattern, the application treats the cache as the primary data store.\n\n**The Logic:**\n1.  The application writes data to the **Cache**.\n2.  The Cache (or a middleware layer) synchronously writes that data to the **Database**.\n3.  The write is only considered successful once *both* are updated.\n\n**Pros:** Data in the cache is never stale; reads are extremely fast.\n**Cons:** Higher write latency; if the DB write fails, you have a consistency nightmare.\n\n---\n\n### 3. Write-Behind (Write-Back)\nUsed for high-write volume systems (like gaming leaderboards or real-time analytics).\n\n**The Logic:**\n1.  The application writes data **only to the Cache**.\n2.  The application returns \"Success\" immediately.\n3.  A separate background process/worker asynchronously updates the Database in batches.\n\n**Pros:** Incredible write performance.\n**Cons:** Risk of **data loss**. If the Redis node crashes before the background worker saves to the DB, that data is gone forever.\n\n---\n\n### 4. The \"Safety Net\": TTL (Time To Live)\nRegardless of which strategy above you choose, **you must always set an expiration time (TTL) on your keys.**\n\nEven with perfect invalidation logic, bugs happen (e.g., a failed network request, a partial transaction, or a race condition). A TTL ensures that even if your invalidation fails, the stale data will eventually \"self-destruct.\"\n\n*   **Bad:** `SET user:123 \"{...}\"` (No expiration)\n*   **Good:** `SET user:123 \"{...}\" EX 3600` (Expires in 1 hour)\n\n---\n\n### Summary Checklist for your Code\n\nIf you are currently seeing stale data, check these three things in order:\n\n1.  **Are you deleting the key on update?** Ensure your `updateUser()` function calls `redis.del('user:123')` immediately after the DB transaction commits.\n2.  **Are you using Transactions?** Ensure the DB update and the Redis deletion happen in a way that if the DB fails, you don't delete the cache (and vice versa). Ideally: `DB Update` $\\rightarrow$ `Commit` $\\rightarrow$ `Redis Delete`.\n3.  **Do you have a TTL?** If you don't have an expiration set, a single failed `del` command will result in stale data being served forever.\n\n#### Pro-Tip: The \"Double Delete\" Strategy\nIf you are in a high-concurrency environment with many simultaneous reads and writes, use **Delayed Double Deletion**:\n1.  Update DB.\n2.  Delete Redis key.\n3.  Wait 500ms.\n4.  Delete Redis key *again*.\n*This clears out any stale data that might have been re-cached by a concurrent read during the update window.*",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 924,
+          "total_tokens": 956,
+          "cost": 0.0002804,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002804,
+            "upstream_inference_prompt_cost": 3.2e-06,
+            "upstream_inference_completions_cost": 0.0002772
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:55:49.632Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 222,
+      "moderation_latency": null,
+      "generation_time": 5223,
+      "tokens_prompt": 22,
+      "tokens_completion": 940,
+      "native_tokens_prompt": 32,
+      "native_tokens_completion": 924,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0002804,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796169349-Y4dJXcvwS3R3MuXXmAux",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796169349-87HQLCKDaJx6BXJ9wGm2",
+      "upstream_id": "chatcmpl-57c1f26e-b0c5-4ebb-ba56-0198b1d3ffb1",
+      "provider_responses": [
+        {
+          "endpoint_id": "78d135a1-6256-443f-9222-fbd9915ae306",
+          "id": "chatcmpl-57c1f26e-b0c5-4ebb-ba56-0198b1d3ffb1",
+          "is_byok": false,
+          "latency": 222,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "CoreWeave",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002804,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "CoreWeave",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

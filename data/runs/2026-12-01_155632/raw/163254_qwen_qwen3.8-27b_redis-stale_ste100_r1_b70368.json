@@ -1,0 +1,172 @@
+{
+  "call_id": "163254_qwen_qwen3.8-27b_redis-stale_ste100_r1_b70368",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:32:54.375865+00:00",
+  "finished_at": "2026-12-01T19:33:15.012482+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:32:54.375890+00:00",
+      "latency_s": 12.26,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:32:57 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3040",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796153574-ESjk88zqhoYxMJtsd3V6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=Zy_KfGIQlpD5lVjtO5FOL6TWJMlY1h_0DcVZ524TUUE-1796153574.2461534-1.0.1.1-A._vVe__HOFcTfiaLuIGjtCz93qk_e1sIwKby6EFrdyjMwFD2d6lL4wf9II17GRzqcdB7Z3fwiSZ0ZeuF3LB9cDMIfhCB59W7lmt3UW8AAnmJJl_TyhFiRc5Efvdhnms; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:02:57 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634853f08e13f3a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796153574-ESjk88zqhoYxMJtsd3V6",
+        "object": "chat.completion",
+        "created": 1796153574,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "ModelRun",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Your Redis cache serves old data. The code must remove the old cache value. The database update happens first. Then the code removes the old value.\n\nUse one method:\n\n1. The database write succeeds. Then delete the Redis key. The next request reads new data from the database. Then it writes the new data to Redis.\n2. Add a version number to the key. Use the form user:10. The code updates the database. Then it raises the version number. The code uses the new key. The old key is not used.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. The data changes often. Use 10 to 60 seconds.\n\nThe delete step can fail. Do not skip it. The database commit succeeds. Then delete the key. A delete can fail. Retry the delete. Set a short expiration time on the key. The key expires.\n\nSend your code for a specific fix.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"My Redis cache keeps serving stale data after I update the database. How do me fix it? User asks in English. Must write in strict ASD-STE100 Simplified Technical English. Need think about ASD-STE100. We need produce final in strict ST English. Need maybe ask clarifying? But can give general steps. Need strict ASD-STE100: simple words, one idea per sentence, short sentences, active voice, no idioms, no phrasal verbs? Need avoid complex nouns, use verbs. ST English: use specific verbs, no compound sentences? Actually ASD-STE100: one main idea per sentence, one action per sentence, no compound or complex sentences? Use active voice. Use common words. No abbreviation? But Redis, DB, API? Might be okay? ST English restricts? But technical terms? Use defined terms? Need likely acceptable. We need answer.\n\nNeed ensure not using \"keeps\" maybe okay? User's phrase. We need say: check update transaction. Use cache invalidation. If Redis has TTL, set short TTL. Add version number to key. Delete Redis key after commit. Use write-through or bypass cache during write. If database update succeeds but Redis not updated, add failure handling. Use database trigger not recommended? Maybe event/outbox.\n\nNeed strict ST: short sentences. Avoid \"after\" clause? Use simple. Need maybe \"Your Redis cache can serve old data. Fix the code so it deletes or updates Redis when the database changes.\" But \"when\" clause? Complex? Maybe okay? ST English allows dependent clauses? It says use one main idea. Could use \"The code must delete the cache key when the database update succeeds.\" That has when clause. Might be okay? Strict? Could use separate: \"First update the database. Then delete the Redis key. Then the next request writes fresh data.\" This is safe.\n\nNeed maybe ask user for code? But likely provide solution. We can say: \"Send me your code if you need a specific fix.\" But ST English: \"Send your code if you need help.\" Good.\n\nNeed final only ST. Let's draft:\n\n\"Your Redis cache returns old data. The code must remove the old cache value when the database changes.\n\nUse one of these methods:\n- Set the database. Then delete the Redis key. Then the next request loads fresh data. This is the common fix.\n- Use a version number in the key. For example, user:10. Raise the version after each change. The old key does not match.\n- Use write-through. The code writes to the database. Then the code writes the new value to Redis.\n- Use a short time-to-live. Set the TTL to 10 to 60 seconds. The data expires.\n\nIf one update fails, do not delete the wrong key. Put the delete step in a reliable process. Use a database commit first. Then delete the key. If the delete fails, set a short TTL so it can refresh.\n\nDo not read stale data during a write. Do not use a very long TTL for data that changes often.\"\n\nNeed check ASD-STE100: \"returns\" allowed? Yes. \"old data\" okay. \"The code must remove\" okay. \"when\" maybe avoid? We can avoid when. \"The code must remove the old cache value. The database changes. Then remove the value.\" Hmm.\n\nNeed no hyphen? \"write-through\" compound noun? ST might allow? Better: \"Use write method.\" \"The code writes to the database. Then the code writes to Redis.\" No term write-through.\n\nNeed \"time-to-live\" compound? Could say \"Set an expiration time.\" \"Set the expiration to 10 to 60 seconds.\" Good.\n\nNeed \"stale\" maybe not common? User used stale. ST uses \"old\" maybe. Use \"old\".\n\nNeed no \"If one update fails\"? Maybe \"A delete can fail.\" \"Do not skip the delete step.\" \"Use a queue to retry the delete.\" Is queue okay? Maybe.\n\nNeed be careful with contractions? None.\n\nNeed maybe \"database\" allowed? Yes.\n\nNeed final in strict ASD-STE100: each sentence short. Numbered list? ST can use lists? It's okay? Use simple bullets. Need maybe no \"For example\"? It's a dependent? It's okay? Could avoid.\n\nLet's craft final:\n\n\"Your Redis cache serves old data. The code must remove or update the cache after the database changes.\n\nUse one method:\n\n1. Delete the Redis key after the database write succeeds. The next request reads fresh data from the database. Then it writes the fresh data to Redis.\n2. Add a version number to the key. The key uses this form: user:10. The code raises the version number after a change. The old key does not match.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. Use 10 to 60 seconds for data that changes often.\n\nProtect the delete step. Use a commit. Then delete the key. If the delete fails, retry the delete. Set a short expiration time on the key so old data can leave.\n\nSend your code if you need a specific fix.\"\n\nNeed \"after the database write succeeds\" is subordinate clause. Could simplify: \"The database write succeeds. Then delete the Redis key.\" Better.\n\nItem 1: \"The database write succeeds. Then delete the Redis key. The next request reads fresh data from the database. Then it writes the fresh data to Redis.\"\n\nItem 2: \"Add a version number to the key. Use the form user:10. The code raises the version number after a change. The old key does not match.\" \"after a change\" clause? Could say \"The code changes a row. Then it raises the version number.\" But row maybe. \"The code changes data. Then it raises the version number.\" Good.\n\nItem 3: \"Write to the database. Then write the new value to Redis. Both writes must succeed.\" Good.\n\nItem 4: \"Set an expiration time. Use 10 to 60 seconds for data that changes often.\" \"that changes often\" relative clause. Could say \"The data changes often. Use 10 to 60 seconds.\" Good.\n\nProtect: \"Protect the delete step.\" \"Use a commit.\" maybe unclear. \"The database commit succeeds. Then delete the key.\" \"A delete can fail. Retry the delete. Set a short expiration time. Old data can leave.\" \"so\" clause? Avoid. \"Set a short expiration time on the key.\" \"The key expires.\" Good.\n\nNeed \"fresh data\" maybe okay? Use \"new data\". \"reads new data\".\n\nLet's refine:\n\n\"Your Redis cache serves old data. The code must remove the old cache value. The database changes first. Then the code removes the old value.\n\nUse one method:\n\n1. The database write succeeds. Then delete the Redis key. The next request reads new data from the database. Then it writes the new data to Redis.\n2. Add a version number to the key. Use the form user:10. The code changes data. Then it raises the version number. The old key does not match.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. The data changes often. Use 10 to 60 seconds.\n\nThe delete step can fail. Do not skip it. The database commit succeeds. Then delete the key. A delete can fail. Retry the delete. Set a short expiration time on the key. The key expires.\n\nSend your code if you need a specific fix.\"\n\nNeed \"The delete step can fail.\" good. \"Do not skip it.\" good. \"The database commit succeeds. Then delete the key.\" Could be if commit? It says commit succeeds, then delete. Good.\n\nNeed \"Send your code if you need a specific fix.\" \"if\" clause. Could say \"Send your code. It helps me fix your code.\" But ST? \"Send your code for a specific fix.\" Good.\n\nNeed \"specific\" maybe okay. \"fix\" okay.\n\nCheck ST: one main idea per sentence, active voice. \"Both writes must succeed.\" active? \"must\" modal. Okay. \"Do not skip it.\" imperative.\n\nNeed no \"one of these methods\"? We have \"Use one method:\". Good.\n\nNeed \"Redis\" okay. \"database\" okay.\n\nNeed maybe mention cache penetration? Not necessary.\n\nNeed be careful with \"the old key does not match.\" maybe missing object. \"The old key does not match the new key.\" But okay? Could say \"The old key is not used.\" Better. \"The code uses the new key. The old key is not used.\" Good.\n\nLet's final. Ensure strict. Maybe include \"cache\" as noun. Good.\n\nNeed maybe \"old cache value\" and \"new value\". Good.\n\nFinal:\n\n\"Your Redis cache serves old data. The code must remove the old cache value. The database changes first. Then the code removes the old value.\n\nUse one method:\n\n1. The database write succeeds. Then delete the Redis key. The next request reads new data from the database. Then it writes the new data to Redis.\n2. Add a version number to the key. Use the form user:10. The code changes data. Then it raises the version number. The code uses the new key. The old key is not used.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. The data changes often. Use 10 to 60 seconds.\n\nThe delete step can fail. Do not skip it. The database commit succeeds. Then delete the key. A delete can fail. Retry the delete. Set a short expiration time on the key. The key expires.\n\nSend your code for a specific fix.\"\n\nIs \"The database changes first.\" weird? It says database changes? Better: \"The database update happens first.\" \"update\" noun. \"The database update happens first.\" Good. \"Then the code removes the old value.\" Good.\n\nNeed \"The code changes data\" in 2 maybe too generic. It means data in database. Could say \"The code updates the database.\" Then raises version. But \"updates\" okay. \"The code updates the database. Then it raises the version number.\" Good.\n\nCould use \"write\" instead of update.\n\nNeed \"The next request\" maybe active.\n\nNeed \"Use the form user:10.\" Good.\n\nPotential issue: \"Both writes must succeed.\" If database write succeeds then Redis write? But okay.\n\nNeed \"Set a short expiration time on the key. The key expires.\" Good.\n\nNeed maybe \"do not use long TTL\"? Already.\n\nFinal with ST. Ensure no \"after\" maybe none? \"Then\" okay. \"if\" none. \"Use 10 to 60 seconds.\" Good.\n\nNeed maybe \"The data changes often.\" Good.\n\nLet's produce.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"My Redis cache keeps serving stale data after I update the database. How do me fix it? User asks in English. Must write in strict ASD-STE100 Simplified Technical English. Need think about ASD-STE100. We need produce final in strict ST English. Need maybe ask clarifying? But can give general steps. Need strict ASD-STE100: simple words, one idea per sentence, short sentences, active voice, no idioms, no phrasal verbs? Need avoid complex nouns, use verbs. ST English: use specific verbs, no compound sentences? Actually ASD-STE100: one main idea per sentence, one action per sentence, no compound or complex sentences? Use active voice. Use common words. No abbreviation? But Redis, DB, API? Might be okay? ST English restricts? But technical terms? Use defined terms? Need likely acceptable. We need answer.\n\nNeed ensure not using \"keeps\" maybe okay? User's phrase. We need say: check update transaction. Use cache invalidation. If Redis has TTL, set short TTL. Add version number to key. Delete Redis key after commit. Use write-through or bypass cache during write. If database update succeeds but Redis not updated, add failure handling. Use database trigger not recommended? Maybe event/outbox.\n\nNeed strict ST: short sentences. Avoid \"after\" clause? Use simple. Need maybe \"Your Redis cache can serve old data. Fix the code so it deletes or updates Redis when the database changes.\" But \"when\" clause? Complex? Maybe okay? ST English allows dependent clauses? It says use one main idea. Could use \"The code must delete the cache key when the database update succeeds.\" That has when clause. Might be okay? Strict? Could use separate: \"First update the database. Then delete the Redis key. Then the next request writes fresh data.\" This is safe.\n\nNeed maybe ask user for code? But likely provide solution. We can say: \"Send me your code if you need a specific fix.\" But ST English: \"Send your code if you need help.\" Good.\n\nNeed final only ST. Let's draft:\n\n\"Your Redis cache returns old data. The code must remove the old cache value when the database changes.\n\nUse one of these methods:\n- Set the database. Then delete the Redis key. Then the next request loads fresh data. This is the common fix.\n- Use a version number in the key. For example, user:10. Raise the version after each change. The old key does not match.\n- Use write-through. The code writes to the database. Then the code writes the new value to Redis.\n- Use a short time-to-live. Set the TTL to 10 to 60 seconds. The data expires.\n\nIf one update fails, do not delete the wrong key. Put the delete step in a reliable process. Use a database commit first. Then delete the key. If the delete fails, set a short TTL so it can refresh.\n\nDo not read stale data during a write. Do not use a very long TTL for data that changes often.\"\n\nNeed check ASD-STE100: \"returns\" allowed? Yes. \"old data\" okay. \"The code must remove\" okay. \"when\" maybe avoid? We can avoid when. \"The code must remove the old cache value. The database changes. Then remove the value.\" Hmm.\n\nNeed no hyphen? \"write-through\" compound noun? ST might allow? Better: \"Use write method.\" \"The code writes to the database. Then the code writes to Redis.\" No term write-through.\n\nNeed \"time-to-live\" compound? Could say \"Set an expiration time.\" \"Set the expiration to 10 to 60 seconds.\" Good.\n\nNeed \"stale\" maybe not common? User used stale. ST uses \"old\" maybe. Use \"old\".\n\nNeed no \"If one update fails\"? Maybe \"A delete can fail.\" \"Do not skip the delete step.\" \"Use a queue to retry the delete.\" Is queue okay? Maybe.\n\nNeed be careful with contractions? None.\n\nNeed maybe \"database\" allowed? Yes.\n\nNeed final in strict ASD-STE100: each sentence short. Numbered list? ST can use lists? It's okay? Use simple bullets. Need maybe no \"For example\"? It's a dependent? It's okay? Could avoid.\n\nLet's craft final:\n\n\"Your Redis cache serves old data. The code must remove or update the cache after the database changes.\n\nUse one method:\n\n1. Delete the Redis key after the database write succeeds. The next request reads fresh data from the database. Then it writes the fresh data to Redis.\n2. Add a version number to the key. The key uses this form: user:10. The code raises the version number after a change. The old key does not match.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. Use 10 to 60 seconds for data that changes often.\n\nProtect the delete step. Use a commit. Then delete the key. If the delete fails, retry the delete. Set a short expiration time on the key so old data can leave.\n\nSend your code if you need a specific fix.\"\n\nNeed \"after the database write succeeds\" is subordinate clause. Could simplify: \"The database write succeeds. Then delete the Redis key.\" Better.\n\nItem 1: \"The database write succeeds. Then delete the Redis key. The next request reads fresh data from the database. Then it writes the fresh data to Redis.\"\n\nItem 2: \"Add a version number to the key. Use the form user:10. The code raises the version number after a change. The old key does not match.\" \"after a change\" clause? Could say \"The code changes a row. Then it raises the version number.\" But row maybe. \"The code changes data. Then it raises the version number.\" Good.\n\nItem 3: \"Write to the database. Then write the new value to Redis. Both writes must succeed.\" Good.\n\nItem 4: \"Set an expiration time. Use 10 to 60 seconds for data that changes often.\" \"that changes often\" relative clause. Could say \"The data changes often. Use 10 to 60 seconds.\" Good.\n\nProtect: \"Protect the delete step.\" \"Use a commit.\" maybe unclear. \"The database commit succeeds. Then delete the key.\" \"A delete can fail. Retry the delete. Set a short expiration time. Old data can leave.\" \"so\" clause? Avoid. \"Set a short expiration time on the key.\" \"The key expires.\" Good.\n\nNeed \"fresh data\" maybe okay? Use \"new data\". \"reads new data\".\n\nLet's refine:\n\n\"Your Redis cache serves old data. The code must remove the old cache value. The database changes first. Then the code removes the old value.\n\nUse one method:\n\n1. The database write succeeds. Then delete the Redis key. The next request reads new data from the database. Then it writes the new data to Redis.\n2. Add a version number to the key. Use the form user:10. The code changes data. Then it raises the version number. The old key does not match.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. The data changes often. Use 10 to 60 seconds.\n\nThe delete step can fail. Do not skip it. The database commit succeeds. Then delete the key. A delete can fail. Retry the delete. Set a short expiration time on the key. The key expires.\n\nSend your code if you need a specific fix.\"\n\nNeed \"The delete step can fail.\" good. \"Do not skip it.\" good. \"The database commit succeeds. Then delete the key.\" Could be if commit? It says commit succeeds, then delete. Good.\n\nNeed \"Send your code if you need a specific fix.\" \"if\" clause. Could say \"Send your code. It helps me fix your code.\" But ST? \"Send your code for a specific fix.\" Good.\n\nNeed \"specific\" maybe okay. \"fix\" okay.\n\nCheck ST: one main idea per sentence, active voice. \"Both writes must succeed.\" active? \"must\" modal. Okay. \"Do not skip it.\" imperative.\n\nNeed no \"one of these methods\"? We have \"Use one method:\". Good.\n\nNeed \"Redis\" okay. \"database\" okay.\n\nNeed maybe mention cache penetration? Not necessary.\n\nNeed be careful with \"the old key does not match.\" maybe missing object. \"The old key does not match the new key.\" But okay? Could say \"The old key is not used.\" Better. \"The code uses the new key. The old key is not used.\" Good.\n\nLet's final. Ensure strict. Maybe include \"cache\" as noun. Good.\n\nNeed maybe \"old cache value\" and \"new value\". Good.\n\nFinal:\n\n\"Your Redis cache serves old data. The code must remove the old cache value. The database changes first. Then the code removes the old value.\n\nUse one method:\n\n1. The database write succeeds. Then delete the Redis key. The next request reads new data from the database. Then it writes the new data to Redis.\n2. Add a version number to the key. Use the form user:10. The code changes data. Then it raises the version number. The code uses the new key. The old key is not used.\n3. Write to the database. Then write the new value to Redis. Both writes must succeed.\n4. Set an expiration time. The data changes often. Use 10 to 60 seconds.\n\nThe delete step can fail. Do not skip it. The database commit succeeds. Then delete the key. A delete can fail. Retry the delete. Set a short expiration time on the key. The key expires.\n\nSend your code for a specific fix.\"\n\nIs \"The database changes first.\" weird? It says database changes? Better: \"The database update happens first.\" \"update\" noun. \"The database update happens first.\" Good. \"Then the code removes the old value.\" Good.\n\nNeed \"The code changes data\" in 2 maybe too generic. It means data in database. Could say \"The code updates the database.\" Then raises version. But \"updates\" okay. \"The code updates the database. Then it raises the version number.\" Good.\n\nCould use \"write\" instead of update.\n\nNeed \"The next request\" maybe active.\n\nNeed \"Use the form user:10.\" Good.\n\nPotential issue: \"Both writes must succeed.\" If database write succeeds then Redis write? But okay.\n\nNeed \"Set a short expiration time on the key. The key expires.\" Good.\n\nNeed maybe \"do not use long TTL\"? Already.\n\nFinal with ST. Ensure no \"after\" maybe none? \"Then\" okay. \"if\" none. \"Use 10 to 60 seconds.\" Good.\n\nNeed maybe \"The data changes often.\" Good.\n\nLet's produce.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 86,
+          "completion_tokens": 2606,
+          "total_tokens": 2692,
+          "cost": 0.0065322,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0065322,
+            "upstream_inference_prompt_cost": 1.72e-05,
+            "upstream_inference_completions_cost": 0.006515
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2394,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:32:54.248Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 523,
+      "moderation_latency": null,
+      "generation_time": 11975,
+      "tokens_prompt": 37,
+      "tokens_completion": 2669,
+      "native_tokens_prompt": 86,
+      "native_tokens_completion": 2606,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2394,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0065322,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796153574-BkIjhtO5eGUwTB0Ah3MZ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796153574-ESjk88zqhoYxMJtsd3V6",
+      "upstream_id": "chatcmpl-babab8b2-e4b5-9e30-87c4-c157a50c862d",
+      "provider_responses": [
+        {
+          "endpoint_id": "20f01041-8f57-482c-adc3-3f3e5feff1cd",
+          "id": "chatcmpl-babab8b2-e4b5-9e30-87c4-c157a50c862d",
+          "is_byok": false,
+          "latency": 523,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "ModelRun",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0065322,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "ModelRun",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

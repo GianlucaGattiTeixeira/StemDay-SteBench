@@ -1,0 +1,164 @@
+{
+  "call_id": "165739_deepseek_deepseek-v4-flash_pip-ci_ste80_r2_38e772",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T19:57:39.673007+00:00",
+  "finished_at": "2026-12-01T19:58:27.001403+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:57:39.673027+00:00",
+      "latency_s": 3.1,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:57:42 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=2020",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155060-cqecb3oJDsVaugvVWGe7",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=6v_FN2GttRbz6E2L59TwR3OL0k1zcTLjQ5vmdxWOyfM-1796155060.547873-1.0.1.1-eH42.CRqUo0RFA5rUwjv_phLRGpa0pGYVISrlwX8HAvO7tDYC3AgcQixIxdnQtIykWGTwiw5d.o66MTxX09K4sXKtaFIiaJJAeUr_5yX80u6Y1rr_VTW1_wpdLWQYFF3; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:27:42 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634a9886f861ea3-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155060-cqecb3oJDsVaugvVWGe7",
+        "object": "chat.completion",
+        "created": 1796155060,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "`pip install -r requirements.txt` gives a different result on your CI than on your laptop for these reasons:\n\n1. **Python version mismatch.** Use the same Python version in both environments. Specify the version in your CI configuration.\n\n2. **Operating system differences.** Some packages have platform-specific wheels. Use the `--only-binary=:all:` flag to force binary-only installations if the package supports it.\n\n3. **Inconsistent dependency resolution.** `pip` does not guarantee deterministic resolution unless you pin all dependencies. Use `pip freeze` after a successful installation to generate a complete `requirements.txt` with exact versions.\n\n4. **Missing or extra system dependencies.** Some Python packages require system libraries (e.g., `gcc`, `libssl-dev`). Install the same system packages on your CI as on your laptop.\n\n5. **Different `pip` versions.** Use the same `pip` version. Run `pip install --upgrade pip` in both environments.\n\nIf you need exact reproducibility, create a `constraints.txt` or use a lockfile tool like `pip-tools` or `Poetry`. The tradeoff: pinning every dependency gives stability but requires manual updates for security patches.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 116,
+          "completion_tokens": 248,
+          "total_tokens": 364,
+          "cost": 5.608e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 5.608e-05,
+            "upstream_inference_prompt_cost": 1.392e-05,
+            "upstream_inference_completions_cost": 4.216e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:57:40.551Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 406,
+      "moderation_latency": null,
+      "generation_time": 1832,
+      "tokens_prompt": 126,
+      "tokens_completion": 298,
+      "native_tokens_prompt": 116,
+      "native_tokens_completion": 248,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 5.608e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155060-XW6PbZugkjwx20WttExz",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155060-cqecb3oJDsVaugvVWGe7",
+      "upstream_id": "094e07302c394dd2a17ac0de485ed67e",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "094e07302c394dd2a17ac0de485ed67e",
+          "is_byok": false,
+          "latency": 406,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 5.608e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

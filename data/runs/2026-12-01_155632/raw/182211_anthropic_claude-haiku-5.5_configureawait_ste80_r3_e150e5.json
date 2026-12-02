@@ -1,0 +1,172 @@
+{
+  "call_id": "182211_anthropic_claude-haiku-5.5_configureawait_ste80_r3_e150e5",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:22:11.564239+00:00",
+  "finished_at": "2026-12-01T21:23:03.574843+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:22:11.564264+00:00",
+      "latency_s": 40.51,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:22:42 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160159-MwXL51DWOpl5f4OxYmxq",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=3Km2Dynjc6SfaoslBiLT6VKIQDLHqi6ZCGMKrELxkkU-1796160159.46914-1.0.1.1-iEUGbV17u80lvk3lciv4hVv0sLzbiQO.7gheXdcwlHJr2C.cWGKAbInx3Q11CJ__6p_eFveLneRt20wJs4G00gVaSI4u5F0Ao3K4g0lh1lu1shj01mFVZKVoo.9Uw6qN; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:52:42 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6352604abd42032-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160159-MwXL51DWOpl5f4OxYmxq",
+        "object": "chat.completion",
+        "created": 1796160159,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "## Short answer\n\nUse `ConfigureAwait(false)` in library code. In an ASP.NET Core app on .NET 8, you do not need it for correctness.\n\n## What it does\n\n`ConfigureAwait(false)` tells the `await` not to resume on the captured context. The captured context is the `SynchronizationContext`, or the `TaskScheduler` if no `SynchronizationContext` exists. Without `ConfigureAwait(false)`, the continuation runs on the captured context.\n\n## When to use it\n\nUse `ConfigureAwait(false)` when:\n\n- The code is a library that other projects call.\n- The code does not need to return to a specific context.\n\nDo not use `ConfigureAwait(false)` when:\n\n- The code updates UI controls in WPF, WinForms, or .NET MAUI. These frameworks need the UI thread after the `await`.\n- The code needs the captured context for another reason.\n\n## ASP.NET Core on .NET 8\n\nASP.NET Core does not install a `SynchronizationContext` for app code. The classic deadlock does not occur in ASP.NET Core app code. You can omit `ConfigureAwait(false)` in controllers, minimal APIs, and application services.\n\n```csharp\n// ASP.NET Core app code: ConfigureAwait is not required\napp.MapGet(\"/data\", async (IDataService service) =>\n{\n    var data = await service.GetDataAsync();\n    return Results.Ok(data);\n});\n```\n\nBlocking still causes problems. Do not call `.Result` or `.Wait()` on a `Task`. These calls block a thread pool thread. Under load, this reduces throughput and can starve the thread pool. Use `await` instead.\n\n## Library code\n\nUse `ConfigureAwait(false)` in library code. A library can run in a caller's app that has a `SynchronizationContext`, such as a WPF app or classic ASP.NET. If the library omits it, a caller that blocks on the result can deadlock.\n\n```csharp\n// Library code\npublic async Task<string> ReadAsync(Stream stream)\n{\n    using var reader = new StreamReader(stream);\n    return await reader.ReadToEndAsync().ConfigureAwait(false);\n}\n```\n\nThe tradeoff: after the `await`, the code can run on any thread pool thread. Do not assume a specific thread after the `await`.\n\n## Enforce it with an analyzer\n\nEnable CA2007 (Do not directly await a Task) in library projects only. It warns on each `await` that lacks `ConfigureAwait`. Do not enable it in app projects. It adds noise without benefit there.\n\n## Notes\n\n- `ConfigureAwait(false)` does not stop `AsyncLocal<T>` values from flowing across the `await`.\n- `ConfigureAwait(false)` does not make a method faster by itself. Its main effect is which context the continuation uses.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 190,
+          "completion_tokens": 2637,
+          "total_tokens": 2827,
+          "cost": 0.0013375,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0013375,
+            "upstream_inference_prompt_cost": 1.9e-05,
+            "upstream_inference_completions_cost": 0.0013185
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1698,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:22:39.473Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 8994,
+      "moderation_latency": null,
+      "generation_time": 12200,
+      "tokens_prompt": 129,
+      "tokens_completion": 643,
+      "native_tokens_prompt": 190,
+      "native_tokens_completion": 2637,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1698,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0013375,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160159-8QCchufYQnfA4By9qgMo",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160159-MwXL51DWOpl5f4OxYmxq",
+      "upstream_id": "msg_011Chbi32T6BXNXL86zhFiJL",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011Chbi32T6BXNXL86zhFiJL",
+          "is_byok": false,
+          "latency": 341,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0013375,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

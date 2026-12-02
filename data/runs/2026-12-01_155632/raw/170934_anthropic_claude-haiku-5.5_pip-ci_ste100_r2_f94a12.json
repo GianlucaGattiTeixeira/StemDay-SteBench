@@ -1,0 +1,172 @@
+{
+  "call_id": "170934_anthropic_claude-haiku-5.5_pip-ci_ste100_r2_f94a12",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:09:34.402880+00:00",
+  "finished_at": "2026-12-01T20:10:21.160989+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:09:34.402900+00:00",
+      "latency_s": 12.06,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:09:38 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=12,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155775-qOQyawSigTGjtE8zl85V",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=obkF6D2HhmNfq3NXowwJKHIl.igqxvJHqfDUtPk64EM-1796155775.2796776-1.0.1.1-tHAW2gHUGIUhsbfMhMxyiYk2KN0vA.y1urMEiX6YhrGNDu.7rNWp4vIA3.vLak3L7GIpI4kP.dnWIh6qS3N.NPC5VmX66_N.zBikPsHG3UiQmsrOwu_knxlOQ8Ii6NAI; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:39:38 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634bafb7e932025-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155775-qOQyawSigTGjtE8zl85V",
+        "object": "chat.completion",
+        "created": 1796155775,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "Your CI and laptop can resolve different package versions. The file `requirements.txt` does not always fix every package version. These are the most common causes.\n\n**1. The file does not pin all versions**\n- A line such as `requests>=2.0` lets pip install any newer version.\n- Each package also installs its own dependencies (transitive dependencies). These are not in your file, so they can change between runs.\n- A new release published after your last install is picked up by CI, but not by your laptop, or the reverse.\n\n**2. Different Python versions**\n- CI can run Python 3.8. Your laptop can run Python 3.12.\n- Some packages have environment markers (for example, `numpy; python_version < \"3.10\"`). These markers select different versions.\n- Some packages have no wheel for a given Python version. Pip then builds from source, which can fail or give a different result.\n\n**3. Different operating systems or CPU architectures**\n- macOS on Apple Silicon (arm64) and Linux on x86_64 need different binary wheels.\n- If no matching wheel exists, pip builds from source. Native libraries on your laptop can be missing on CI, or the reverse.\n\n**4. Different pip versions**\n- Pip changed its dependency resolver in version 20.3. Older and newer pip versions can choose different versions.\n- Check both: `pip --version`.\n\n**5. Different package indexes or configuration**\n- Your laptop can use a private index or a mirror set in `pip.conf`. CI can use the public index.\n- Environment variables such as `PIP_INDEX_URL`, `PIP_EXTRA_INDEX_URL`, or `PIP_CONSTRAINT` change the result.\n\n**6. Dirty environment on your laptop**\n- If you install into a global environment, old packages remain installed. CI starts clean.\n- Pip does not remove packages that are no longer in the file.\n\n**7. Non-repeatable entries in the file**\n- Lines such as `-e .`, direct paths, or Git URLs without a commit hash change over time.\n- Lines that include `-r other.txt` or `-c constraints.txt` can pull in files that differ between machines.\n\n## How to find the cause\n\nRun these commands on both machines and compare the output:\n\n```bash\npython -VV\npip --version\npip config list\nenv | grep -i pip\npip freeze > frozen-laptop.txt   # run on the other machine too, then diff\n```\n\nTo see what pip would install without installing it:\n\n```bash\npip install --dry-run --report report.json -r requirements.txt\n```\n\nCompare the `freeze` files. The first difference shows the package that changed.\n\n## How to fix it\n\n1. **Pin every dependency, including transitive ones.** Use a lock tool:\n   - `pip-tools`: write `requirements.in`, then run `pip-compile`.\n   - `uv`: run `uv lock`.\n   - `poetry` or `pdm`: use their lock files.\n2. **Use the same Python version everywhere.** Set it in `.python-version` (pyenv) and in the CI matrix.\n3. **Use a fresh virtual environment** on your laptop: `python -m venv .venv`. Activate it before you install.\n4. **Pin pip itself** in CI, for example `python -m pip install pip==24.0`.\n5. **Use hashes** for strict reproducibility: `pip install --require-hashes -r requirements.txt`.\n6. **Build in a container** (for example, Docker) so that both environments use the same operating system and libraries.\n\nThe most effective fix is step 1. If your file contains only `==` pins for all packages, including transitive ones, most differences disappear. Remaining differences usually come from the Python version or the platform.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 62,
+          "completion_tokens": 2038,
+          "total_tokens": 2100,
+          "cost": 0.0010252,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0010252,
+            "upstream_inference_prompt_cost": 6.2e-06,
+            "upstream_inference_completions_cost": 0.001019
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 847,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:09:35.29Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 5211,
+      "moderation_latency": null,
+      "generation_time": 10717,
+      "tokens_prompt": 39,
+      "tokens_completion": 872,
+      "native_tokens_prompt": 62,
+      "native_tokens_completion": 2038,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 847,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0010252,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155775-oAkplZbqoTwqyc8Xxfdi",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155775-qOQyawSigTGjtE8zl85V",
+      "upstream_id": "msg_011ChbcTrK9DSKgMe8hDsciL",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbcTrK9DSKgMe8hDsciL",
+          "is_byok": false,
+          "latency": 338,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0010252,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

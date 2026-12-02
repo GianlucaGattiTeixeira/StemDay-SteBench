@@ -1,0 +1,164 @@
+{
+  "call_id": "165511_google_gemma-4-26b-a4b-it_fastapi-timeout_ste80_r1_bf34bb",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:55:11.359378+00:00",
+  "finished_at": "2026-12-01T19:55:41.719575+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:55:11.359396+00:00",
+      "latency_s": 2.27,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:55:13 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=28,cfOrigin;dur=0,cfWorker;dur=2181",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796154911-1Zd6Ws7KtVzSU6hKFuDG",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=maMFNz9wZR02dppOEVELrEReHSawA.az_DlRzd51qII-1796154911.2244744-1.0.1.1-ibxVC4dOzQC4wVc9RSj9Vn0_eKiWHepGkt0EpbUOcEH.mgfKl43iVBm7wUC3vmZONmOmpzQZEGbAMcdFOjljHA_YxLoVPYW___kHeHgvqy4y4ASstZi.oykJfiAuk2xj; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:25:13 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634a5e32d4e5777-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796154911-1Zd6Ws7KtVzSU6hKFuDG",
+        "object": "chat.completion",
+        "created": 1796154911,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Check your Nginx configuration for timeout settings.\n\nLocate your `nginx.conf` file or your specific site configuration file. \n\nAdd or increase these three parameters in the `location` block:\n\n`proxy_connect_timeout 300;`\n`proxy_send_timeout 300;`\n`proxy_read_timeout 300;`\n\nThe value is in seconds. \n\nIf the request takes more than 60 seconds, Nginx closes the connection.\n\nCheck your Uvicorn settings if Nginx is not the cause. \n\nEnsure your Uvicorn worker timeout is higher than your expected processing time. \n\nUse the `--timeout-keep-alive` flag in your Uvicorn command if necessary.\n\nCheck if a load balancer sits between Nginx and your client. \n\nAWS ALB or Azure Load Balancer have their own idle timeout settings. \n\nIf the load balancer timeout is less than 60 seconds, it will close the connection before Nginx.\n\nCheck your application code for blocking operations. \n\nDo not use `time.sleep()` in an `async def` function. \n\nUse `await asyncio.sleep()` instead. \n\nBlocking the event loop prevents Uvicorn from sending heartbeats to Nginx.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 138,
+          "completion_tokens": 270,
+          "total_tokens": 408,
+          "cost": 8.532e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 8.532e-05,
+            "upstream_inference_prompt_cost": 1.242e-05,
+            "upstream_inference_completions_cost": 7.29e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:55:11.233Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 774,
+      "moderation_latency": null,
+      "generation_time": 1711,
+      "tokens_prompt": 131,
+      "tokens_completion": 270,
+      "native_tokens_prompt": 138,
+      "native_tokens_completion": 270,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 8.532e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796154911-murUm80cOsHq6wLTZhbk",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796154911-1Zd6Ws7KtVzSU6hKFuDG",
+      "upstream_id": "chatcmpl-19ad4f3d-96e0-4ebe-8c13-e8c1e0fa991b",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-19ad4f3d-96e0-4ebe-8c13-e8c1e0fa991b",
+          "is_byok": false,
+          "latency": 715,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 8.532e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

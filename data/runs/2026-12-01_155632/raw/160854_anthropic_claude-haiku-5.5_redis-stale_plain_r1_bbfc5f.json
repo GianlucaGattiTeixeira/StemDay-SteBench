@@ -1,0 +1,119 @@
+{
+  "call_id": "160854_anthropic_claude-haiku-5.5_redis-stale_plain_r1_bbfc5f",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:08:54.593644+00:00",
+  "finished_at": "2026-12-01T19:09:45.590199+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:08:54.593667+00:00",
+      "latency_s": 9.9,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:08:57 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=10,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152134-6ZDHjLQ8KDoZgxb6S2iv",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=SHVMHhsrKuDGHTA6.jHEDX1Rf20G7MkT3c7St7fTn_w-1796152134.4450798-1.0.1.1-XctE5GTPdUT4sUGj34RGGzbUk2Sze.nM.7q2qI9nuFP4812t6cWVZ8iryuoprHgMXM9AUSvN6YgWElfAHQsYQwvrCsvhvOd.XQs1gOI0NYFa3IlXvdnQYCsGjh2zGB2N; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:38:57 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63462184ec41f0d-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152134-6ZDHjLQ8KDoZgxb6S2iv",
+        "object": "chat.completion",
+        "created": 1796152134,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "The usual cause is that the cache isn't invalidated when the database changes, or it's invalidated at the wrong time. Here are the common causes and fixes.\n\n## 1. Delete the key on write (don't update it)\n\nUse the cache-aside pattern: on write, update the DB and **delete** the cache key. The next read repopulates it.\n\n```python\ndef update_user(user_id, data):\n    db.execute(\"UPDATE users SET ... WHERE id = %s\", (user_id,))\n    db.commit()                      # invalidate AFTER the commit\n    r.delete(f\"user:{user_id}\")      # next read will fetch fresh data\n\ndef get_user(user_id):\n    key = f\"user:{user_id}\"\n    cached = r.get(key)\n    if cached:\n        return json.loads(cached)\n    user = db.query(\"SELECT ... FROM users WHERE id = %s\", (user_id,))\n    r.set(key, json.dumps(user), ex=3600)   # always set a TTL\n    return user\n```\n\nWhy delete instead of set: if two writers race, `SET` can leave whichever value arrives last, which may be stale. Deleting forces a fresh read.\n\n**Order matters:** invalidate after the DB commit. If you delete before the commit, a concurrent reader can repopulate the cache with the old value before the write lands.\n\n## 2. Handle the read/write race\n\nEven with delete-after-commit, this can happen:\n1. Reader misses the cache and reads the old row from the DB.\n2. Writer updates the DB and deletes the key.\n3. Reader writes the old value to the cache.\n\nMitigations:\n- **Short TTLs** on everything, so stale entries expire on their own.\n- **Delayed double delete:** delete, write to DB, then delete again after a short delay (a few hundred ms, or longer than your typical read latency).\n- **Versioning:** store a version or `updated_at` with the value and only overwrite if the version is newer (for example, with a Lua script or `WATCH`).\n\n## 3. Invalidate every key that depends on the data\n\nThis is a frequent culprit. If you cache `user:42` but also `users:list`, `user:42:orders`, or a search result, updating the user must clear all of them. Options:\n- Track dependent keys in a Redis set (e.g., `tags:user:42` holds the keys to delete).\n- Use a version number in the key (`user:42:v7`), bumping the version on write.\n- Keep aggregate caches short-TTL instead of trying to invalidate them precisely.\n\n## 4. Check for silent failures\n\n- The `DEL` call is inside a try/catch that swallows errors, or it's skipped on an early return.\n- The write happens in a background job or message consumer that never runs the invalidation.\n- The DB transaction rolls back, but the cache was already cleared (harmless) or set (a real problem).\n- You're invalidating a key with a different format than the one you read from (a typo or a serializer mismatch).\n\n## 5. Replication lag\n\nIf you read from a replica right after a write, the replica may still return old data, and you'll cache that stale value. Either read from the primary for a short window after writes, or don't cache reads that came from a lagging replica.\n\n## 6. Other cache layers\n\nCheck for a second cache: an in-process/local cache (like a Guava or `lru_cache` instance), a CDN, or an ORM query cache. Redis invalidation won't clear those.\n\n## Quick diagnosis\n\n- Run `TTL user:42` in `redis-cli`. If it's `-1`, the key has no expiry, and it will stay stale until something deletes it. Add a TTL.\n- Log every write's invalidation call and confirm it runs after commit.\n- Compare the value in Redis with the DB to see whether it's a missed invalidation or a race.\n\nIf you share your read and write code (and what the stale data looks like), I can point to the specific cause.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 35,
+          "completion_tokens": 1670,
+          "total_tokens": 1705,
+          "cost": 0.0008385,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0008385,
+            "upstream_inference_prompt_cost": 3.5e-06,
+            "upstream_inference_completions_cost": 0.000835
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 411,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152134-6ZDHjLQ8KDoZgxb6S2iv not found",
+        "code": 404
+      }
+    }
+  }
+}

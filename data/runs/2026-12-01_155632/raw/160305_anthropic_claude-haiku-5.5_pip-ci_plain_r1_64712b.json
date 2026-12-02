@@ -1,0 +1,168 @@
+{
+  "call_id": "160305_anthropic_claude-haiku-5.5_pip-ci_plain_r1_64712b",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:03:05.885133+00:00",
+  "finished_at": "2026-12-01T19:03:29.313348+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:03:05.885152+00:00",
+      "latency_s": 13.73,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:03:15 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3009",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151792-9xwmqAKE0PuFuYu3uZzY",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=MWZSUCG3j2BhjlDBsaG.ONqriq8DIBbGBAR7dolFkuA-1796151792.7606404-1.0.1.1-Enh8AinMqLtpDjXQR7ugbKlwSAuw0yp3.rTuNLoKgNvltJIxfZKS03Dct2.6XHhTt31fK1xEly9a8Hdo5qqxDm3FHWT3VPlu6UpP2rrznZG.8K4QwLVuwRF1AbvI_lko; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:33:15 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63459c0b8fddd2e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151792-9xwmqAKE0PuFuYu3uZzY",
+        "object": "chat.completion",
+        "created": 1796151792,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "This usually happens because `requirements.txt` doesn't fully specify the environment. Pip resolves whatever it can find at install time, so the result depends on everything around the file. Common causes:\n\n**1. Unpinned or loosely pinned dependencies**\nIf you have `requests>=2.0` or just `requests`, your laptop and CI can get different versions. Transitive dependencies are the worst offenders: you may pin `flask==3.0.0`, but Flask's own dependencies (Werkzeug, Jinja2) float unless you pin them too.\n\n**2. Different Python versions**\nPackages can have different wheels or dependency requirements per Python version. Check `python --version` on both. CI images often default to a different minor version than your laptop.\n\n**3. Different platform or architecture**\nPackages with C extensions (numpy, cryptography, psycopg2, etc.) may ship prebuilt wheels for some platforms only. On Linux CI vs macOS (especially Apple Silicon) you can get different wheels, or pip may build from source on one and not the other. Environment markers in requirements (`; sys_platform == \"win32\"`) also behave differently.\n\n**4. Different package index or pip version**\nA private index, mirror, or `pip.conf` on your laptop but not CI can change what's available. Old or new pip versions also resolve differently (the resolver changed in pip 20.3).\n\n**5. Stale local environment**\nYour laptop venv may have packages installed from earlier that are no longer in `requirements.txt`, which masks problems. CI starts clean. Try `python -m venv fresh && pip install -r requirements.txt` locally to reproduce.\n\n**6. Missing system libraries**\nSome packages need OS-level libraries (libpq, libxml2, ffmpeg, a compiler). Your laptop may have them via Homebrew, while CI doesn't, so the build fails or falls back to a different source.\n\n**7. Build isolation and build tools**\nSource builds pull in setuptools/wheel/Cython versions that can differ between environments.\n\n**8. Environment variables or config**\n`PIP_*` variables, proxies, `PIP_CONSTRAINT`, or `PYTHONPATH` can change behavior silently.\n\n**How to diagnose**\n- Compare `pip freeze` output from both environments and diff them.\n- Compare `python --version`, `pip --version`, and `uname -a` or `platform.platform()`.\n- Run `pip install --dry-run --report report.json -r requirements.txt` on both to see the resolved versions.\n\n**How to fix it durably**\n- Use a lock file: `pip-tools` (`pip-compile` produces a fully pinned requirements file), `uv lock`, Poetry, or PDM.\n- Pin the full transitive set, not just top-level packages.\n- Pin the Python version in CI to match your laptop (and/or use `python_requires` or a `.python-version` file).\n- Build in a container (Docker) so the OS and libraries match.\n- Use `pip install --no-cache-dir` or clear caches in CI if you suspect a stale cache.\n\nIf you share the CI error output or the diff from `pip freeze` between the two machines, I can tell you which of these is the cause.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQS/gcKEAgUGAI4AUIIdGhpbmtpbmcSDP5xsgEGScUCZ/F9kxoMDuyzVmf56tlt3YMwIjApwzT93uECfljlQiFYSDpaemzZXErfk2hSyxDWXStMTgp1cp6MlvvadbCEtZyWpGcqmwcNRz5PJXHnJBJ8H7xGY3VIxtQJS2sK8+IyeFkvmjtSBOl8p0yLIv9SsQrYEG8CDe9IqncPH1SizloB0JJWzYEg/QlWAwtJ2QegWDWr0RG8mtxNcoaSK91XTKz9Z37brujR6IFkzQ53I7xoOGFudVYCHn8eE5nETcBuM5AfjRpLDVvWNHcixnNggCLVtAzLFYIn+ZTVzIgXpsvTkeAg3fJDYQ2mkRbOhjqrK9KCl+sOeGgz2rR5u6k7DWncdWqdrjuMj7TeR2TV68M61g/FPKkNd41WUjzrEkTmn8rV0Xn962rIURa0zGc/82kIXOS8RfXRj8R/ArlVgB6IcxW/71MUVlVG+ZO6xtTCfFbpipdSBZEM3p/auIERBr++Rsea48BREh8OSMHVTI1ut70PGgto3YO4mOQubmuCZRR2XFC1DO6xV8uN+f/SV1z4nQ/MsDICBaNnK9SKgcw9texjgWNwI55JxF5gIUD2KhendcforvhxEmQ4kL0llreE4sd36DgOO8BiwSua3ffGTFYaPYgYWJi4LtQFJjUPbQ+nf6c2C7PIycjlyXE4MMr+H7I9XCxrloEeDTqNG3qdTKWms3eIQZeVEC+1YR9mMfk197R4G4h9VnrGLtIvPraQLfwD4FSQynLadcBhvcvMLFbTXcvFdwR+tUSZufIYZXoEuWSgXNd+QNgDj9qhSO0dGEW9MKuDxwuYI4L+fKsEMKEX8EKcV7owyXqeZucSu1a+RBw3JIdxCloT3UvltvwvOP1Sepn7+31Io6E+P3oJ70+VILXCuW3xsDypensGe7fo+/nZ96r2yp/i51u/LZ1CBuHlexXSkCRcuUq6LKzw0kaMRw2NDgj56Ih7zz5x63NmKPqP8V86yFkdroCh0XYJiaFBd43H/m3xqq/wtjQLpx4DcbKUvykfvmAeykp8WbAirp6Azhyt5SQnXtcN2INRHt6h4XNM0iIAiZFflLjueWAISkbw7j+GMAVJuSxIJ/ei0FedApZnWi4QWkFHcy6SRXoz8+2c4b64fnSD9+s0LQhOqgdaNxdfmyQlWFca/U0cPF9KIV3/VAueBq4UopebdaxvAqWy99cPmkivYWqnVPzpOpeK+1ZWkFhiIu105n77kVNr0BkfK9i+JZCc9gh/SHaaKc7voXNAPMGWljlm2oH2jOw11bnNqZUi52Pi6LoX3wCZSGPNL+LtrUIIaSghCazi6HPlr1IN8INWv3KtBBgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 39,
+          "completion_tokens": 1188,
+          "total_tokens": 1227,
+          "cost": 0.0005979,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0005979,
+            "upstream_inference_prompt_cost": 3.9e-06,
+            "upstream_inference_completions_cost": 0.000594
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 138,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:03:12.762Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1343,
+      "moderation_latency": null,
+      "generation_time": 6540,
+      "tokens_prompt": 24,
+      "tokens_completion": 750,
+      "native_tokens_prompt": 39,
+      "native_tokens_completion": 1188,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 138,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0005979,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151792-hhcHiNHKngWpJYjwTFjR",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151792-9xwmqAKE0PuFuYu3uZzY",
+      "upstream_id": "msg_011ChbXQHF8XfDcUJ1PgUrJ5",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbXQHF8XfDcUJ1PgUrJ5",
+          "is_byok": false,
+          "latency": 375,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0005979,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

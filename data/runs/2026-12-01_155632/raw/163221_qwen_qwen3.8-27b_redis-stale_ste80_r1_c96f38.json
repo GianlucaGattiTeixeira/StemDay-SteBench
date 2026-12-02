@@ -1,0 +1,172 @@
+{
+  "call_id": "163221_qwen_qwen3.8-27b_redis-stale_ste80_r1_c96f38",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:32:21.307295+00:00",
+  "finished_at": "2026-12-01T19:32:50.370433+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:32:21.307307+00:00",
+      "latency_s": 5.91,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:32:25 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3015",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796153542-9QkbUeeJQQT2l2ZMkWrd",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=vfzuBQvjnue.EUqiLchMTvrui.oJTnVrPo8YxdrNdWg-1796153542.175255-1.0.1.1-DCGzhKCyxuaIwPAvb0bn4i7Eho4OnTEYUfiRGDVNg9Dl9VZF.SXq9AbIeYTSwUb2mGEUod0JDPS_hEB7.5qIDL6x5Fv2tSBoocX0fiM1_fOsdSnU1OJmp2CMSRuF0SdH; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:02:25 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63484769f85ccba-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796153542-9QkbUeeJQQT2l2ZMkWrd",
+        "object": "chat.completion",
+        "created": 1796153542,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nYour Redis cache must delete the key when the database changes.\n\nCheck the key.\nUse SCAN <pattern> in Redis.\nFind the key that stores the data.\nUse the same key for read and update.\n\nDelete the key on update.\nRun the database update.\nWait for the commit.\nDelete the Redis key.\nUse DEL <key> or your cache delete method.\nDo not delete the key before the commit.\n\nUse cache-aside reads.\nRead from Redis first.\nIf the key is missing, read from the database.\nWrite the value back to Redis.\n\nCheck the TTL.\nA short TTL can serve stale data until it expires.\nIncrease the TTL only if you accept a wait.\n\nCheck external updates.\nIf you update the database outside the app, delete the Redis key manually.\n\nCheck async jobs.\nIf a queue deletes the key, the API may return before the job runs.\nWait for the job if you need the new value now.\n\nCheck multiple servers.\nAll servers must delete the same key.\nIf you use Redis Cluster, verify the key hash.\n\nTest the flow.\nUpdate the database.\nRead the data.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\n\nTradeoff: deleting the key makes the next read slower.",
+              "refusal": null,
+              "reasoning": "We need to answer user's question: \"My Redis cache keeps serving stale data after I update the database. How do do fix it?\" Need follow style: about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers etc exact. Conditions if/unless/only/not. Tradeoff one sentence. Do not claim formal compliance.\n\nNeed likely provide guidance. Need think in English? User English. We can produce concise steps. Need maybe discuss common causes: cache key mismatch, TTL, invalidation not called, read-through writes, async, race conditions, clustering, different keys per environment. Need ask? Could give checklist.\n\nNeed ensure style: short sentences. Active voice. One instruction per sentence. No filler. Each sentence instruction? Maybe explanatory. \"Check that you delete the cache key after you update the database.\" But need more than 80%? It's okay. Need not be fully formal. Include if/unless. Maybe:\n\n\"1. Find the Redis key for the data.\n2. Delete the key after you update the database.\nUse DEL <key> or cache.delete(...).\n3. Do this in the same transaction or immediately after commit.\n4. Check the key name.\nUse the same key for read and update.\nIf you use user ID, keep the format the same.\nExample: user:123.\n5. Check the TTL.\nA short TTL can cause stale data for one minute.\nUse a longer TTL for data that must be current.\n6. Check your read path.\nRead from the database if the Redis key is missing.\nThen set the Redis key with the new value.\n7. Check write path.\nUpdate the database first.\nDelete the Redis key after the database commit succeeds.\nDo not delete the key before the commit.\n8. Check async jobs.\nIf you use a queue, the cache may update before the job runs.\nWait for the job result.\n9. Check distributed updates.\nIf many servers update the database, delete the key on the same Redis instance.\nIf you use Redis Cluster, check key hashes.\n10. Check tests.\nAfter UPDATE, query the API again.\nExpect the new value.\nIf the value is old, the key was not deleted.\"\n\nBut need maybe ask clarifying? Maybe provide concise. Need perhaps mention \"stale-while-revalidate\" if tradeoff: \"If you serve old data briefly while loading, state that in one sentence.\" Hmm.\n\nCould produce answer:\n\n\"Check the cache key name.\nUse the same key for read and update.\nFor example, use user:123 for both.\n\nDelete the cache key after you update the database.\nUse DEL <key> or your cache delete method.\nDo this after the database commit succeeds.\n\nCheck the read path.\nRead the value from the database if the key is missing.\nThen write the value to Redis.\n\nCheck the TTL.\nA short TTL can keep stale data until it expires.\nIncrease the TTL only if you accept waiting for the update.\n\nCheck asynchronous updates.\nIf the cache deletion runs in a queue, the response may return before the job runs.\nWait for the job if you need the new value immediately.\n\nCheck multi-server writes.\nAll servers must delete the same key.\nIf you use Redis Cluster, verify the key hashes to the same node.\n\nRun a test.\nUpdate the database.\nCall the read endpoint.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\"\n\nNeed maybe include commands? Keep identifier exactly? None given. Could include generic. Maybe ask for stack? But user asks how fix. Need provide diagnostic. Could be enough.\n\nNeed ensure one instruction per sentence. Some sentences have multiple clauses but okay? \"Use the same key for read and update.\" instruction. \"For example, use user:123 for both.\" instruction. \"Delete the cache key after you update the database.\" instruction. \"Use DEL <key> or your cache delete method.\" instruction. \"Do this after the database commit succeeds.\" instruction. Good.\n\nCould include \"unless you use cache-aside pattern\"? Need keep conditions. \"Do not delete the key before the commit.\" Good.\n\nMaybe user likely uses ORM and cache. Could mention if cache key includes query params, update path must match. \"If the read path uses a query, include the same query parameters in the key.\" Good.\n\nNeed maybe include \"If you use cache-aside, delete on write.\" Tradeoff: \"Deleting the key makes the next read slower.\" One sentence. That's a tradeoff.\n\nNeed answer in about 80% simplified. Could be bullet list.\n\nNeed avoid filler. No \"Hello\". No formal compliance. Final:\n\n\"Check the cache key.\nUse the same key for read and update.\nIf you build the key from user ID, keep the format the same.\nExample: user:123.\n\nDelete the key after the database update.\nUse DEL <key> or your cache delete method.\nDo this after the database commit succeeds.\nDo not delete the key before the commit.\n\nUse cache-aside.\nRead from Redis first.\nIf the key is missing, read from the database.\nWrite the database value to Redis.\n\nCheck the TTL.\nA short TTL can return stale data until it expires.\nIncrease the TTL only if you accept a wait.\n\nCheck async jobs.\nIf a queue deletes the key, the response may return before the job runs.\nWait for the job if you need the new value now.\n\nCheck multiple servers.\nAll servers must delete the same key.\nIf you use Redis Cluster, check the key hash.\n\nAdd a test.\nUpdate the database.\nRead the data through the API.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\n\nTradeoff: Deleting the key makes the next read slower.\"\n\nNeed maybe \"Keep all conditions: if, unless, only, not.\" We include. Good. Could include \"unless you use a write-through cache\"? Maybe not. Need maybe \"unless you need immediate consistency\"? Hmm.\n\nCould be more technical: stale after update DB likely cache invalidation not happening. Need mention \"stale data can also happen if cache key is per-request/session\". Add:\n\n\"Check the key in Redis.\nUse KEYS * or SCAN * in Redis.\nFind the key that stores the value.\nConfirm the key name.\" But KEYS * can block? Could mention \"Use SCAN in production.\" But style.\n\nMaybe: \"Inspect Redis.\nUse SCAN <pattern> in production.\nUse KEYS <pattern> only in small or test Redis.\" That's condition. But maybe too much.\n\nNeed maybe mention \"If you cache serialized objects, check version.\" Could add:\n\n\"Check the data version.\nIf you add a field, the old object may look valid.\nBump the cache version in the key.\nUse user:v2:123.\" Good. But user didn't mention schema. Could help.\n\nNeed final concise. The user asks \"My Redis cache keeps serving stale data after I update the database. How do I fix it?\" Need maybe direct: \"You need to invalidate cache on write.\" Could start:\n\n\"Your cache must delete the key when the database changes.\"\n\nThen steps.\n\nNeed maybe mention if they update DB via direct SQL not app, cache not aware. \"If you update the database outside the app, delete the Redis key manually.\" Good.\n\nCould be:\n\n\"Your Redis cache must delete the key when the database changes.\n\nCheck the key.\nUse SCAN <pattern> in Redis.\nFind the key that stores the data.\nUse the same key for read and update.\n\nDelete the key on update.\nRun the database update.\nWait for the commit.\nDelete the Redis key.\nUse DEL <key> or your cache delete method.\nDo not delete the key before the commit.\n\nUse cache-aside reads.\nRead from Redis first.\nIf the key is missing, read from the database.\nWrite the value back to Redis.\n\nCheck the TTL.\nA short TTL can serve stale data until it expires.\nIncrease the TTL only if you accept a wait.\n\nCheck external updates.\nIf you update the database outside the app, delete the Redis key manually.\n\nCheck async jobs.\nIf a queue deletes the key, the API may return before the job runs.\nWait for the job if you need the new value now.\n\nCheck multiple servers.\nAll servers must delete the same key.\nIf you use Redis Cluster, verify the key hash.\n\nTest the flow.\nUpdate the database.\nRead the data.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\n\nTradeoff: deleting the key makes the next read slower.\"\n\nNeed maybe \"unless you use a separate cache for each environment\". Add: \"Use the same Redis database for reads and writes.\" Condition? \"If you have separate Redis instances, delete the key on the instance that serves reads.\" Good.\n\nLet's craft final with short sentences. Need maybe not too long but enough. Ensure no command specifics except SCAN, DEL, KEYS. Good.\n\nNeed final only. Ensure no \"I can help\". No filler.\n\nPotential issue: \"Use SCAN <pattern> in Redis.\" If user not familiar. But okay. Could be \"Inspect the key in Redis.\" But command maybe. Keep identifiers exact? We invent patterns. That's fine.\n\nNeed maybe one instruction per sentence. Some bullets: \"Run the database update.\" \"Wait for the commit.\" \"Delete the Redis key.\" Good.\n\nNeed maybe active voice. Good.\n\nNeed maybe tradeoff in one sentence: \"Deleting the key makes the next read slower.\" Good.\n\nNeed maybe not claim compliance. No.\n\nLet's final.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to answer user's question: \"My Redis cache keeps serving stale data after I update the database. How do do fix it?\" Need follow style: about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers etc exact. Conditions if/unless/only/not. Tradeoff one sentence. Do not claim formal compliance.\n\nNeed likely provide guidance. Need think in English? User English. We can produce concise steps. Need maybe discuss common causes: cache key mismatch, TTL, invalidation not called, read-through writes, async, race conditions, clustering, different keys per environment. Need ask? Could give checklist.\n\nNeed ensure style: short sentences. Active voice. One instruction per sentence. No filler. Each sentence instruction? Maybe explanatory. \"Check that you delete the cache key after you update the database.\" But need more than 80%? It's okay. Need not be fully formal. Include if/unless. Maybe:\n\n\"1. Find the Redis key for the data.\n2. Delete the key after you update the database.\nUse DEL <key> or cache.delete(...).\n3. Do this in the same transaction or immediately after commit.\n4. Check the key name.\nUse the same key for read and update.\nIf you use user ID, keep the format the same.\nExample: user:123.\n5. Check the TTL.\nA short TTL can cause stale data for one minute.\nUse a longer TTL for data that must be current.\n6. Check your read path.\nRead from the database if the Redis key is missing.\nThen set the Redis key with the new value.\n7. Check write path.\nUpdate the database first.\nDelete the Redis key after the database commit succeeds.\nDo not delete the key before the commit.\n8. Check async jobs.\nIf you use a queue, the cache may update before the job runs.\nWait for the job result.\n9. Check distributed updates.\nIf many servers update the database, delete the key on the same Redis instance.\nIf you use Redis Cluster, check key hashes.\n10. Check tests.\nAfter UPDATE, query the API again.\nExpect the new value.\nIf the value is old, the key was not deleted.\"\n\nBut need maybe ask clarifying? Maybe provide concise. Need perhaps mention \"stale-while-revalidate\" if tradeoff: \"If you serve old data briefly while loading, state that in one sentence.\" Hmm.\n\nCould produce answer:\n\n\"Check the cache key name.\nUse the same key for read and update.\nFor example, use user:123 for both.\n\nDelete the cache key after you update the database.\nUse DEL <key> or your cache delete method.\nDo this after the database commit succeeds.\n\nCheck the read path.\nRead the value from the database if the key is missing.\nThen write the value to Redis.\n\nCheck the TTL.\nA short TTL can keep stale data until it expires.\nIncrease the TTL only if you accept waiting for the update.\n\nCheck asynchronous updates.\nIf the cache deletion runs in a queue, the response may return before the job runs.\nWait for the job if you need the new value immediately.\n\nCheck multi-server writes.\nAll servers must delete the same key.\nIf you use Redis Cluster, verify the key hashes to the same node.\n\nRun a test.\nUpdate the database.\nCall the read endpoint.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\"\n\nNeed maybe include commands? Keep identifier exactly? None given. Could include generic. Maybe ask for stack? But user asks how fix. Need provide diagnostic. Could be enough.\n\nNeed ensure one instruction per sentence. Some sentences have multiple clauses but okay? \"Use the same key for read and update.\" instruction. \"For example, use user:123 for both.\" instruction. \"Delete the cache key after you update the database.\" instruction. \"Use DEL <key> or your cache delete method.\" instruction. \"Do this after the database commit succeeds.\" instruction. Good.\n\nCould include \"unless you use cache-aside pattern\"? Need keep conditions. \"Do not delete the key before the commit.\" Good.\n\nMaybe user likely uses ORM and cache. Could mention if cache key includes query params, update path must match. \"If the read path uses a query, include the same query parameters in the key.\" Good.\n\nNeed maybe include \"If you use cache-aside, delete on write.\" Tradeoff: \"Deleting the key makes the next read slower.\" One sentence. That's a tradeoff.\n\nNeed answer in about 80% simplified. Could be bullet list.\n\nNeed avoid filler. No \"Hello\". No formal compliance. Final:\n\n\"Check the cache key.\nUse the same key for read and update.\nIf you build the key from user ID, keep the format the same.\nExample: user:123.\n\nDelete the key after the database update.\nUse DEL <key> or your cache delete method.\nDo this after the database commit succeeds.\nDo not delete the key before the commit.\n\nUse cache-aside.\nRead from Redis first.\nIf the key is missing, read from the database.\nWrite the database value to Redis.\n\nCheck the TTL.\nA short TTL can return stale data until it expires.\nIncrease the TTL only if you accept a wait.\n\nCheck async jobs.\nIf a queue deletes the key, the response may return before the job runs.\nWait for the job if you need the new value now.\n\nCheck multiple servers.\nAll servers must delete the same key.\nIf you use Redis Cluster, check the key hash.\n\nAdd a test.\nUpdate the database.\nRead the data through the API.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\n\nTradeoff: Deleting the key makes the next read slower.\"\n\nNeed maybe \"Keep all conditions: if, unless, only, not.\" We include. Good. Could include \"unless you use a write-through cache\"? Maybe not. Need maybe \"unless you need immediate consistency\"? Hmm.\n\nCould be more technical: stale after update DB likely cache invalidation not happening. Need mention \"stale data can also happen if cache key is per-request/session\". Add:\n\n\"Check the key in Redis.\nUse KEYS * or SCAN * in Redis.\nFind the key that stores the value.\nConfirm the key name.\" But KEYS * can block? Could mention \"Use SCAN in production.\" But style.\n\nMaybe: \"Inspect Redis.\nUse SCAN <pattern> in production.\nUse KEYS <pattern> only in small or test Redis.\" That's condition. But maybe too much.\n\nNeed maybe mention \"If you cache serialized objects, check version.\" Could add:\n\n\"Check the data version.\nIf you add a field, the old object may look valid.\nBump the cache version in the key.\nUse user:v2:123.\" Good. But user didn't mention schema. Could help.\n\nNeed final concise. The user asks \"My Redis cache keeps serving stale data after I update the database. How do I fix it?\" Need maybe direct: \"You need to invalidate cache on write.\" Could start:\n\n\"Your cache must delete the key when the database changes.\"\n\nThen steps.\n\nNeed maybe mention if they update DB via direct SQL not app, cache not aware. \"If you update the database outside the app, delete the Redis key manually.\" Good.\n\nCould be:\n\n\"Your Redis cache must delete the key when the database changes.\n\nCheck the key.\nUse SCAN <pattern> in Redis.\nFind the key that stores the data.\nUse the same key for read and update.\n\nDelete the key on update.\nRun the database update.\nWait for the commit.\nDelete the Redis key.\nUse DEL <key> or your cache delete method.\nDo not delete the key before the commit.\n\nUse cache-aside reads.\nRead from Redis first.\nIf the key is missing, read from the database.\nWrite the value back to Redis.\n\nCheck the TTL.\nA short TTL can serve stale data until it expires.\nIncrease the TTL only if you accept a wait.\n\nCheck external updates.\nIf you update the database outside the app, delete the Redis key manually.\n\nCheck async jobs.\nIf a queue deletes the key, the API may return before the job runs.\nWait for the job if you need the new value now.\n\nCheck multiple servers.\nAll servers must delete the same key.\nIf you use Redis Cluster, verify the key hash.\n\nTest the flow.\nUpdate the database.\nRead the data.\nExpect the new value.\nIf the old value returns, the key was not deleted or the read used a different key.\n\nTradeoff: deleting the key makes the next read slower.\"\n\nNeed maybe \"unless you use a separate cache for each environment\". Add: \"Use the same Redis database for reads and writes.\" Condition? \"If you have separate Redis instances, delete the key on the instance that serves reads.\" Good.\n\nLet's craft final with short sentences. Need maybe not too long but enough. Ensure no command specifics except SCAN, DEL, KEYS. Good.\n\nNeed final only. Ensure no \"I can help\". No filler.\n\nPotential issue: \"Use SCAN <pattern> in Redis.\" If user not familiar. But okay. Could be \"Inspect the key in Redis.\" But command maybe. Keep identifiers exact? We invent patterns. That's fine.\n\nNeed maybe one instruction per sentence. Some bullets: \"Run the database update.\" \"Wait for the commit.\" \"Delete the Redis key.\" Good.\n\nNeed maybe active voice. Good.\n\nNeed maybe tradeoff in one sentence: \"Deleting the key makes the next read slower.\" Good.\n\nNeed maybe not claim compliance. No.\n\nLet's final.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 168,
+          "completion_tokens": 2435,
+          "total_tokens": 2603,
+          "cost": 0.00478268,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00478268,
+            "upstream_inference_prompt_cost": 1.008e-05,
+            "upstream_inference_completions_cost": 0.0047726
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2144,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:32:22.177Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 868,
+      "moderation_latency": null,
+      "generation_time": 4482,
+      "tokens_prompt": 124,
+      "tokens_completion": 2567,
+      "native_tokens_prompt": 168,
+      "native_tokens_completion": 2435,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 2144,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00478268,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796153542-DSeUtD2rBBvThham84O7",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796153542-9QkbUeeJQQT2l2ZMkWrd",
+      "upstream_id": "248177b70647445a9bc6120121607728",
+      "provider_responses": [
+        {
+          "endpoint_id": "ac64fd29-1011-4b18-9e66-42d1cecd983c",
+          "id": "248177b70647445a9bc6120121607728",
+          "is_byok": false,
+          "latency": 868,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00478268,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

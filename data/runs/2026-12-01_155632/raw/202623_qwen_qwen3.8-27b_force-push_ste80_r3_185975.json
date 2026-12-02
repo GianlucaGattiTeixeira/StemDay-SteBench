@@ -1,0 +1,172 @@
+{
+  "call_id": "202623_qwen_qwen3.8-27b_force-push_ste80_r3_185975",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:26:23.214305+00:00",
+  "finished_at": "2026-12-01T23:26:56.862346+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:26:23.214326+00:00",
+      "latency_s": 23.41,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:26:26 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3027",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796167582-jbRCxu01EY2sR6whNR8n",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;b0134e95-db5a-4bda-bfd2-bd24cdd9e73f",
+        "set-cookie": "__cf_bm=_U_Qzr5qUkDWrb2PrTz5hyVvZx6qrOcuyhK0tCkW_cs-1796167582.983776-1.0.1.1-hM.VpLxJMCfoEHGnQgIX14NzA6u6zNPYIDFGBN_EtpNlP2IQy0QSILQesVCmVORXTQivvrHHJhh0MRPASV2.OoGUQFKK5KTO9IskbdBx5zOQhCRLpylEw6EG13In3Xgc; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 23:56:26 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635db41ab17892e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796167582-jbRCxu01EY2sR6whNR8n",
+        "object": "chat.completion",
+        "created": 1796167582,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Near AI",
+        "system_fingerprint": "vllm-0.33.0-6aef0147",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nUse `git push --force` only when you own the remote branch. Do not use it on shared branches unless the whole team agrees. Use it only when you want to replace the old remote history. A forced rewrite can break other people's clones.\n\nIt is safe when these rules are true:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You reviewed the commits you will push.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask the team before you push.",
+              "refusal": null,
+              "reasoning": "We need to answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need follow style: about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly: `git push --force`, if, unless, only, not. Do not claim formal compliance. Need likely include conditions and tradeoffs. Need maybe mention --force-with-lease. Need ensure short sentences. Could structure: Safe only when: you own remote branch, no one else works on it, you intend to replace history, you updated local branch as needed. Not safe on shared branches (main, develop) unless everyone agrees. Use `git push --force-with-lease` instead of `git push --force`. Maybe also use pull/rebase before push, or ask. Need include error message? Maybe \"rejected\" if someone pushed. Need one instruction per sentence. Avoid long clauses. Use simple words? ASD-STE100 simplified technical English: one idea per sentence. Short. Active voice. Avoid abbreviations? We can use Git terms. Need not 100%. Need maintain exact identifiers: `git push --force`, `git push --force-with-lease`, maybe `git pull --rebase`, `git fetch`. Need maybe \"only if\". Need mention safe when branch is yours. Also when you fixed a mistake by rewriting history and no one else pulled the old commits. Could say: It is safe to use `git push --force` only when you own the remote branch. You must not share it with other people. You must intend to replace the old history. You must not lose work. But one instruction per sentence? \"Use `git push --force` only when you own the remote branch.\" Good. \"Do not use it on shared branches.\" \"Use it after you rewrite your local commits.\" Need include instead: \"Use `git push --force-with-lease` instead.\" Explain: It fails if someone else pushed. \"It protects remote work.\" Need maybe say \"Use `git fetch` first\"? If force-with-lease uses local ref. Could recommend \"Update your remote tracking branch with `git fetch` before you use `git push --force-with-lease`.\" Is that safe? `--force-with-lease` by default compares remote-tracking ref? In Git 2.3? It checks remote-tracking branch. If you have stale remote-tracking, could be unsafe? Actually `--force-with-lease` uses the remote-tracking branch ref in your local repo as the expected remote value. If it is stale, it may think no one pushed and force. `git fetch` updates it. But some advise `git push --force-with-lease` after fetch. Could say: \"Run `git fetch` before you use `git push --force-with-lease`.\" But is that always needed? Good safety. But if remote has deleted? Hmm.\n\nNeed maybe include if someone else pushed: \"If another person pushed new commits, stop. Pull their work. Resolve conflicts. Then push.\" But user asked when safe and what use instead. Could include alternatives for common cases: Instead of force after adding commits: `git push`. If history divergence: `git pull --rebase` then `git push`. If you rewrote history on personal branch: `git push --force-with-lease`.\n\nNeed maintain exact error message? If they mention error \"Updates were rejected because the tip of your current branch is behind its remote counterpart.\" But no need unless include. Could mention \"If Git says `! [rejected]`, stop.\" But exact? Could include maybe no.\n\nNeed no filler. Let's draft in simplified style. Need maybe 80%: short sentences. One instruction per sentence.\n\nPotential final:\n\n\"Use `git push --force` only when you control the remote branch. Do not use it on shared branches. Do not use it if other people can see the branch. Use it only when you intend to replace the old remote history.\n\nIt is safe when:\n- You own the branch.\n- No one else pulled the old commits.\n- You already have the latest work you need.\n- You know which history you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed since you last fetched. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf your branch is behind, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on your personal branch, use `git push --force-with-lease`. If you are unsure, ask the team first.\"\n\nNeed one instruction per sentence: bullets may have statements. \"Use it only when you intend...\" okay. \"Do not use it if other people can see the branch.\" Good. \"It fails if the remote branch changed since you last fetched.\" That's a condition. \"Run `git fetch` before you use `git push --force-with-lease`.\" Instruction. \"If your branch is behind, do not force it.\" Good. \"Run `git pull --rebase`.\" \"Fix conflicts.\" \"Run `git push`.\" Good.\n\nBut \"Do not use it if other people can see the branch\" too broad? If branch is public but you own? Force can be safe if no one depends. But safe? Better: \"Do not use it on a shared branch unless everyone agrees.\" But \"unless\" condition. \"Do not use it on shared branches unless all users agree.\" Good.\n\nNeed \"When is it safe\". Maybe list \"Safe only if\". Need \"only\" preserved. Could write:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless all users agree. Use it only when you want to replace old remote history. Do not use it if you may lose work from other people.\n\nIt is safe when you meet all of these rules:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You know which commits you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It stops if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask a teammate before you push.\"\n\nCheck identifiers exact: `git push --force`, `git push --force-with-lease`, `git fetch`, `git pull --rebase`, `git push`. Good. Conditions: only, if, unless, not. Good.\n\nCould there be issue: \"It stops if the remote branch changed.\" It fails, not stops? Use \"It fails\". \"It fails if the remote branch changed.\" Good. But if remote changed after fetch, it fails. Good.\n\nNeed \"what should I use instead?\" Could say use `git push --force-with-lease` when you need to force. Also use normal `git push` when not. Maybe mention \"Use `git push` when the remote is ahead only if you can integrate?\" Actually if remote has commits, you cannot normal push unless fast-forward; you need rebase/merge. Good.\n\nNeed \"tradeoff matters in one sentence\": maybe \"A shared rewrite can break other people's clones.\" Could add: \"A forced rewrite can remove commits that other people pulled.\" That's a tradeoff? Maybe include. But need keep short. Could say: \"A forced rewrite can break other people's clones.\" This is a warning. One sentence.\n\nNeed maybe not overdo. User likely wants concise. The style: \"Write about 80% of the way to ASD-STE100... short sentences, active voice, one instruction per sentence, no filler.\" We can be concise. Need final answer only. Ensure no \"as much as possible\" etc.\n\nLet's refine for ASD-STE100-ish:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless all users agree. Use it only when you want to replace the old remote history. A forced rewrite can break other people's clones.\n\nIt is safe when these rules are true:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You know which commits you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask a teammate before you push.\"\n\nCheck one instruction per sentence: \"Use `git push --force` only when you own the remote branch.\" ok. \"Do not use it on shared branches unless all users agree.\" ok. \"Use it only when you want to replace the old remote history.\" ok. \"A forced rewrite can break other people's clones.\" statement. \"It is safe when these rules are true:\" maybe not instruction but ok. Bullets are statements. \"No one else needs the old commits.\" okay. \"You already have the work you want to keep.\" okay. \"You know which commits you are replacing.\" okay. \"Use `git push --force-with-lease` instead of `git push --force`.\" ok. \"It fails if the remote branch changed.\" ok. \"Run `git fetch` before you use `git push --force-with-lease`.\" ok. \"If the remote branch has new commits, do not force it.\" ok. \"Run `git pull --rebase`.\" ok. \"Fix conflicts.\" ok. \"Run `git push`.\" ok. \"If you rewrote commits on a personal branch, use `git push --force-with-lease`.\" ok. \"If you are unsure, ask a teammate before you push.\" ok.\n\nPotential nuance: `git push --force-with-lease` default protects against someone pushing to the same branch if your remote tracking is up to date. If remote branch was deleted? It may force? Actually `--force-with-lease` if no remote branch? If remote branch doesn't exist, can create? In Git 2.30, if remote-tracking branch doesn't exist, it may allow. But not needed.\n\nNeed maybe \"Use it only when you have reviewed the new history.\" Could be important. Add? Keep short. Maybe bullet: \"You reviewed the new history.\" But maybe too many. Could include \"You reviewed the commits you will push.\" Good.\n\nNeed mention \"what should I use instead\" maybe not only force-with-lease; if don't need to rewrite, use `git push` after pull. Already included.\n\nCould answer in two sections: \"Safe use\" and \"Better choice\". Use short sentences. No headings? Fine.\n\nNeed ensure no formal compliance claim. None.\n\nFinal should be in English. Final concise. Ensure exact identifiers. Use backticks. Need maybe no \"a teammate\" not relevant? ok.\n\nLet's consider if \"Do not use it on shared branches unless all users agree\" includes \"unless\". Good. But \"all users\" may be impossible. Maybe \"unless everyone on the team agrees\". Good. Use \"team\". \"Do not use it on shared branches unless the whole team agrees.\" More specific. Good.\n\nNeed \"only when\" maybe repeated. Good.\n\nPotential issue: \"Use `git push --force` only when you own the remote branch.\" Owning remote branch is not enough if someone else tracks it. But then \"unless whole team agrees\" covers shared. \"No one else needs the old commits\" covers. Good.\n\nNeed maybe \"Do not use it if you may lose work from other people.\" Good. Add after tradeoff? \"Do not use it if you may lose work from other people.\" One instruction. Could be redundant with bullets. But useful.\n\nMaybe final:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless the whole team agrees. Use it only when you want to replace the old remote history. A forced rewrite can break other people's clones.\n\nIt is safe when these rules are true:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You reviewed the commits you will push.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask the team before you push.\"\n\nThis is good.\n\nNeed maybe \"what should I use instead\" if not force at all: \"Use `git push` when you do not rewrite history.\" Could add: \"Use `git push` when you do not rewrite history.\" But if remote has new commits, need pull. Could add earlier: \"Use `git push` when your history matches the remote history.\" Not necessary. But user asked what use instead likely force-with-lease. Could mention alternatives:\n\n- Instead of `git push --force`: use `git push --force-with-lease` when you must replace history.\n- Instead of replacing history: use `git pull --rebase` then `git push`.\n\nWe can add one sentence: \"Use `git push` when you do not rewrite history.\" But if remote has new commits, it will fail. \"Use `git push` when you do not rewrite history and the remote accepts your push.\" Too wordy. Maybe after: \"Use `git push` when you do not need to rewrite history.\" That's okay; if it fails, user pulls. But not fully safe. Maybe not needed.\n\nNeed no filler. Good.\n\nCheck ASD-STE100: It uses \"unless\", \"if\", \"not\", \"only\". It says \"Do not claim formal ASD-STE100 compliance.\" We don't.\n\nCould there be concern with \"A forced rewrite can break other people's clones.\" Not an instruction but fact. ok.\n\nNeed final answer. Ensure not too long. final.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need follow style: about 80% ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exactly: `git push --force`, if, unless, only, not. Do not claim formal compliance. Need likely include conditions and tradeoffs. Need maybe mention --force-with-lease. Need ensure short sentences. Could structure: Safe only when: you own remote branch, no one else works on it, you intend to replace history, you updated local branch as needed. Not safe on shared branches (main, develop) unless everyone agrees. Use `git push --force-with-lease` instead of `git push --force`. Maybe also use pull/rebase before push, or ask. Need include error message? Maybe \"rejected\" if someone pushed. Need one instruction per sentence. Avoid long clauses. Use simple words? ASD-STE100 simplified technical English: one idea per sentence. Short. Active voice. Avoid abbreviations? We can use Git terms. Need not 100%. Need maintain exact identifiers: `git push --force`, `git push --force-with-lease`, maybe `git pull --rebase`, `git fetch`. Need maybe \"only if\". Need mention safe when branch is yours. Also when you fixed a mistake by rewriting history and no one else pulled the old commits. Could say: It is safe to use `git push --force` only when you own the remote branch. You must not share it with other people. You must intend to replace the old history. You must not lose work. But one instruction per sentence? \"Use `git push --force` only when you own the remote branch.\" Good. \"Do not use it on shared branches.\" \"Use it after you rewrite your local commits.\" Need include instead: \"Use `git push --force-with-lease` instead.\" Explain: It fails if someone else pushed. \"It protects remote work.\" Need maybe say \"Use `git fetch` first\"? If force-with-lease uses local ref. Could recommend \"Update your remote tracking branch with `git fetch` before you use `git push --force-with-lease`.\" Is that safe? `--force-with-lease` by default compares remote-tracking ref? In Git 2.3? It checks remote-tracking branch. If you have stale remote-tracking, could be unsafe? Actually `--force-with-lease` uses the remote-tracking branch ref in your local repo as the expected remote value. If it is stale, it may think no one pushed and force. `git fetch` updates it. But some advise `git push --force-with-lease` after fetch. Could say: \"Run `git fetch` before you use `git push --force-with-lease`.\" But is that always needed? Good safety. But if remote has deleted? Hmm.\n\nNeed maybe include if someone else pushed: \"If another person pushed new commits, stop. Pull their work. Resolve conflicts. Then push.\" But user asked when safe and what use instead. Could include alternatives for common cases: Instead of force after adding commits: `git push`. If history divergence: `git pull --rebase` then `git push`. If you rewrote history on personal branch: `git push --force-with-lease`.\n\nNeed maintain exact error message? If they mention error \"Updates were rejected because the tip of your current branch is behind its remote counterpart.\" But no need unless include. Could mention \"If Git says `! [rejected]`, stop.\" But exact? Could include maybe no.\n\nNeed no filler. Let's draft in simplified style. Need maybe 80%: short sentences. One instruction per sentence.\n\nPotential final:\n\n\"Use `git push --force` only when you control the remote branch. Do not use it on shared branches. Do not use it if other people can see the branch. Use it only when you intend to replace the old remote history.\n\nIt is safe when:\n- You own the branch.\n- No one else pulled the old commits.\n- You already have the latest work you need.\n- You know which history you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed since you last fetched. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf your branch is behind, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on your personal branch, use `git push --force-with-lease`. If you are unsure, ask the team first.\"\n\nNeed one instruction per sentence: bullets may have statements. \"Use it only when you intend...\" okay. \"Do not use it if other people can see the branch.\" Good. \"It fails if the remote branch changed since you last fetched.\" That's a condition. \"Run `git fetch` before you use `git push --force-with-lease`.\" Instruction. \"If your branch is behind, do not force it.\" Good. \"Run `git pull --rebase`.\" \"Fix conflicts.\" \"Run `git push`.\" Good.\n\nBut \"Do not use it if other people can see the branch\" too broad? If branch is public but you own? Force can be safe if no one depends. But safe? Better: \"Do not use it on a shared branch unless everyone agrees.\" But \"unless\" condition. \"Do not use it on shared branches unless all users agree.\" Good.\n\nNeed \"When is it safe\". Maybe list \"Safe only if\". Need \"only\" preserved. Could write:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless all users agree. Use it only when you want to replace old remote history. Do not use it if you may lose work from other people.\n\nIt is safe when you meet all of these rules:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You know which commits you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It stops if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask a teammate before you push.\"\n\nCheck identifiers exact: `git push --force`, `git push --force-with-lease`, `git fetch`, `git pull --rebase`, `git push`. Good. Conditions: only, if, unless, not. Good.\n\nCould there be issue: \"It stops if the remote branch changed.\" It fails, not stops? Use \"It fails\". \"It fails if the remote branch changed.\" Good. But if remote changed after fetch, it fails. Good.\n\nNeed \"what should I use instead?\" Could say use `git push --force-with-lease` when you need to force. Also use normal `git push` when not. Maybe mention \"Use `git push` when the remote is ahead only if you can integrate?\" Actually if remote has commits, you cannot normal push unless fast-forward; you need rebase/merge. Good.\n\nNeed \"tradeoff matters in one sentence\": maybe \"A shared rewrite can break other people's clones.\" Could add: \"A forced rewrite can remove commits that other people pulled.\" That's a tradeoff? Maybe include. But need keep short. Could say: \"A forced rewrite can break other people's clones.\" This is a warning. One sentence.\n\nNeed maybe not overdo. User likely wants concise. The style: \"Write about 80% of the way to ASD-STE100... short sentences, active voice, one instruction per sentence, no filler.\" We can be concise. Need final answer only. Ensure no \"as much as possible\" etc.\n\nLet's refine for ASD-STE100-ish:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless all users agree. Use it only when you want to replace the old remote history. A forced rewrite can break other people's clones.\n\nIt is safe when these rules are true:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You know which commits you are replacing.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask a teammate before you push.\"\n\nCheck one instruction per sentence: \"Use `git push --force` only when you own the remote branch.\" ok. \"Do not use it on shared branches unless all users agree.\" ok. \"Use it only when you want to replace the old remote history.\" ok. \"A forced rewrite can break other people's clones.\" statement. \"It is safe when these rules are true:\" maybe not instruction but ok. Bullets are statements. \"No one else needs the old commits.\" okay. \"You already have the work you want to keep.\" okay. \"You know which commits you are replacing.\" okay. \"Use `git push --force-with-lease` instead of `git push --force`.\" ok. \"It fails if the remote branch changed.\" ok. \"Run `git fetch` before you use `git push --force-with-lease`.\" ok. \"If the remote branch has new commits, do not force it.\" ok. \"Run `git pull --rebase`.\" ok. \"Fix conflicts.\" ok. \"Run `git push`.\" ok. \"If you rewrote commits on a personal branch, use `git push --force-with-lease`.\" ok. \"If you are unsure, ask a teammate before you push.\" ok.\n\nPotential nuance: `git push --force-with-lease` default protects against someone pushing to the same branch if your remote tracking is up to date. If remote branch was deleted? It may force? Actually `--force-with-lease` if no remote branch? If remote branch doesn't exist, can create? In Git 2.30, if remote-tracking branch doesn't exist, it may allow. But not needed.\n\nNeed maybe \"Use it only when you have reviewed the new history.\" Could be important. Add? Keep short. Maybe bullet: \"You reviewed the new history.\" But maybe too many. Could include \"You reviewed the commits you will push.\" Good.\n\nNeed mention \"what should I use instead\" maybe not only force-with-lease; if don't need to rewrite, use `git push` after pull. Already included.\n\nCould answer in two sections: \"Safe use\" and \"Better choice\". Use short sentences. No headings? Fine.\n\nNeed ensure no formal compliance claim. None.\n\nFinal should be in English. Final concise. Ensure exact identifiers. Use backticks. Need maybe no \"a teammate\" not relevant? ok.\n\nLet's consider if \"Do not use it on shared branches unless all users agree\" includes \"unless\". Good. But \"all users\" may be impossible. Maybe \"unless everyone on the team agrees\". Good. Use \"team\". \"Do not use it on shared branches unless the whole team agrees.\" More specific. Good.\n\nNeed \"only when\" maybe repeated. Good.\n\nPotential issue: \"Use `git push --force` only when you own the remote branch.\" Owning remote branch is not enough if someone else tracks it. But then \"unless whole team agrees\" covers shared. \"No one else needs the old commits\" covers. Good.\n\nNeed maybe \"Do not use it if you may lose work from other people.\" Good. Add after tradeoff? \"Do not use it if you may lose work from other people.\" One instruction. Could be redundant with bullets. But useful.\n\nMaybe final:\n\n\"Use `git push --force` only when you own the remote branch. Do not use it on shared branches unless the whole team agrees. Use it only when you want to replace the old remote history. A forced rewrite can break other people's clones.\n\nIt is safe when these rules are true:\n- You own the remote branch.\n- No one else needs the old commits.\n- You already have the work you want to keep.\n- You reviewed the commits you will push.\n\nUse `git push --force-with-lease` instead of `git push --force`. It fails if the remote branch changed. Run `git fetch` before you use `git push --force-with-lease`.\n\nIf the remote branch has new commits, do not force it. Run `git pull --rebase`. Fix conflicts. Run `git push`.\n\nIf you rewrote commits on a personal branch, use `git push --force-with-lease`. If you are unsure, ask the team before you push.\"\n\nThis is good.\n\nNeed maybe \"what should I use instead\" if not force at all: \"Use `git push` when you do not rewrite history.\" Could add: \"Use `git push` when you do not rewrite history.\" But if remote has new commits, need pull. Could add earlier: \"Use `git push` when your history matches the remote history.\" Not necessary. But user asked what use instead likely force-with-lease. Could mention alternatives:\n\n- Instead of `git push --force`: use `git push --force-with-lease` when you must replace history.\n- Instead of replacing history: use `git pull --rebase` then `git push`.\n\nWe can add one sentence: \"Use `git push` when you do not rewrite history.\" But if remote has new commits, it will fail. \"Use `git push` when you do not rewrite history and the remote accepts your push.\" Too wordy. Maybe after: \"Use `git push` when you do not need to rewrite history.\" That's okay; if it fails, user pulls. But not fully safe. Maybe not needed.\n\nNeed no filler. Good.\n\nCheck ASD-STE100: It uses \"unless\", \"if\", \"not\", \"only\". It says \"Do not claim formal ASD-STE100 compliance.\" We don't.\n\nCould there be concern with \"A forced rewrite can break other people's clones.\" Not an instruction but fact. ok.\n\nNeed final answer. Ensure not too long. final.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 168,
+          "completion_tokens": 3391,
+          "total_tokens": 3559,
+          "cost": 0.00458457,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00458457,
+            "upstream_inference_prompt_cost": 6.72e-06,
+            "upstream_inference_completions_cost": 0.00457785
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 3180,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:26:22.986Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1139,
+      "moderation_latency": null,
+      "generation_time": 23106,
+      "tokens_prompt": 121,
+      "tokens_completion": 3480,
+      "native_tokens_prompt": 168,
+      "native_tokens_completion": 3391,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 3180,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00458457,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796167582-F8SkVnx670QTU7I2AmxF",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796167582-jbRCxu01EY2sR6whNR8n",
+      "upstream_id": "chatcmpl-12e7f86e-e044-47c5-aafe-2a1faa29c043",
+      "provider_responses": [
+        {
+          "endpoint_id": "c3111adb-ce3c-4a9b-9055-f66c1d7b9423",
+          "id": "chatcmpl-12e7f86e-e044-47c5-aafe-2a1faa29c043",
+          "is_byok": false,
+          "latency": 1100,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Near AI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00458457,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Near AI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

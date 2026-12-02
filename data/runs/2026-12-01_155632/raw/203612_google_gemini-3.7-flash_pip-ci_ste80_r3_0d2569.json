@@ -1,0 +1,178 @@
+{
+  "call_id": "203612_google_gemini-3.7-flash_pip-ci_ste80_r3_0d2569",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "pip-ci",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:36:12.872266+00:00",
+  "finished_at": "2026-12-01T23:36:32.568205+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:36:12.872291+00:00",
+      "latency_s": 11.35,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:36:16 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796168173-ObRBgUd8uuiAaglq25Cx",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=4NRuaCJmugbF0N87zjdgLH6rv7h7llH4e6ot2VyZLlg-1796168173.6454928-1.0.1.1-.zVLuXN.Ps4TfHAxxyMck6jD57CTLc8Ffy03uxVcNuX.uh738aACes5kN8KHtVtHKBZo2DX2oT7YjVhPrTQNIHCyzSVfkjgreOU7wmL84Zr0WOvuxY3eNKCgsCNTQfHY; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:06:16 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635e9ad4a5c8e5b-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796168173-ObRBgUd8uuiAaglq25Cx",
+        "object": "chat.completion",
+        "created": 1796168173,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "provisioned",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "`pip install -r requirements.txt` gives different results for several reasons.\n\n### 1. Unpinned Dependencies\n* Your `requirements.txt` file does not pin exact package versions (for example, it uses `package>=1.0.0` or only `package`).\n* `pip` installs the newest compatible release available at execution time.\n* Your laptop and CI do not lock sub-dependencies (transitive dependencies).\n* A sub-dependency can release a new version between your local install and the CI run.\n\n### 2. Different Python Versions\n* The Python version on your laptop does not match the Python version on your CI runner.\n* Package maintainers publish different dependency rules and wheels for different Python versions.\n* If the Python versions differ, `pip` can select different packages.\n\n### 3. Different Operating Systems and Architectures\n* Your laptop OS (for example, macOS on ARM64) is not the CI OS (for example, Ubuntu on x86_64).\n* Dependencies often use environment markers such as `sys_platform` or `platform_machine`.\n* Pre-built binary wheels exist for some platforms, but other platforms require builds from source.\n\n### 4. Different `pip` Resolver Versions\n* `pip` 20.3 introduced a new dependency resolver.\n* If your laptop uses `pip` version 20.2 and CI uses `pip` version 23.0, the resolver algorithms pick different dependency trees.\n\n### 5. Local Cache vs Clean CI Environments\n* Your laptop reuses cached wheels from `~/.cache/pip`.\n* CI runners usually start from a clean state without a cache.\n* CI downloads newly published releases that your local machine ignores because of cached files.\n\n---\n\n### How to Fix the Problem\n\n1. **Use a lockfile generator:**\n   * Generate an exact lockfile with `pip-tools`:\n     ```bash\n     pip-compile requirements.in --output-file=requirements.txt\n     ```\n   * Or use `uv`:\n     ```bash\n     uv pip compile requirements.in -o requirements.txt\n     ```\n   * *Tradeoff:* Lockfiles guarantee reproducible builds, but you must manually update them to receive security patches.\n\n2. **Match the Python and `pip` versions:**\n   * Set the exact Python version in your CI configuration.\n   * Add this command before installation in both environments:\n     ```bash\n     python -m pip install --upgrade pip==<exact_version>\n     ```\n\n3. **Check platform-specific requirements:**\n   * Inspect your `requirements.txt` for environment markers (for example, `; sys_platform == 'linux'`).",
+              "refusal": null,
+              "reasoning": "**Investigating Dependency Divergence**\n\nI'm exploring why `pip install -r requirements.txt` yields varying outcomes between my local machine and the CI environment. My current focus is on understanding how subtle differences in installed package versions or platform specifics might be causing these discrepancies. I'm delving into the environment variables and system configurations to pinpoint the root cause.\n\n**Pinpointing Dependency Issues**\n\nI'm investigating the root causes of `pip install -r requirements.txt` discrepancies, specifically focusing on unpinned dependencies, differing Python versions, OS/architecture variations, and how different `pip` or `setuptools` versions impact resolution. I'm also considering cached packages and environment variables.\n\n**Analyzing Package Resolution**\n\nI'm digging into why `pip install` behaves differently across environments. My current line of inquiry involves unpinned dependencies, version conflicts arising from different Python interpreters, and the impact of distinct operating systems and architectures on package resolution, particularly with platform-specific wheels and environment markers.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Investigating Dependency Divergence**\n\nI'm exploring why `pip install -r requirements.txt` yields varying outcomes between my local machine and the CI environment. My current focus is on understanding how subtle differences in installed package versions or platform specifics might be causing these discrepancies. I'm delving into the environment variables and system configurations to pinpoint the root cause.\n\n**Pinpointing Dependency Issues**\n\nI'm investigating the root causes of `pip install -r requirements.txt` discrepancies, specifically focusing on unpinned dependencies, differing Python versions, OS/architecture variations, and how different `pip` or `setuptools` versions impact resolution. I'm also considering cached packages and environment variables.\n\n**Analyzing Package Resolution**\n\nI'm digging into why `pip install` behaves differently across environments. My current line of inquiry involves unpinned dependencies, version conflicts arising from different Python interpreters, and the impact of distinct operating systems and architectures on package resolution, particularly with platform-specific wheels and environment markers.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 117,
+          "completion_tokens": 1409,
+          "total_tokens": 1526,
+          "cost": 0.0053715,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0053715,
+            "upstream_inference_prompt_cost": 8.775e-05,
+            "upstream_inference_completions_cost": 0.00528375
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 829,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:36:13.648Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2058,
+      "moderation_latency": null,
+      "generation_time": 9897,
+      "tokens_prompt": 126,
+      "tokens_completion": 909,
+      "native_tokens_prompt": 117,
+      "native_tokens_completion": 1409,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 829,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "provisioned",
+      "usage": 0.0053715,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796168173-PivuxRJyQYoUpEYeGATI",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796168173-ObRBgUd8uuiAaglq25Cx",
+      "upstream_id": "7VkPa_i6NpCHn_AP_-njcQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "7VkPa_i6NpCHn_AP_-njcQ",
+          "is_byok": false,
+          "latency": 2058,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0053715,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

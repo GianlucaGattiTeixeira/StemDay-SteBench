@@ -1,0 +1,164 @@
+{
+  "call_id": "170015_deepseek_deepseek-v4-flash_configureawait_ste80_r2_a8321d",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:00:15.950703+00:00",
+  "finished_at": "2026-12-01T20:00:50.539288+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:00:15.950728+00:00",
+      "latency_s": 24.58,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:00:40 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2461",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155237-mjTOMu1Wfq5jAeKli7Oi",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=RPElQJQ25UGEu1YIk4sHDgt5mXjfnqa5IdClXq_YT7Q-1796155237.8716974-1.0.1.1-X1ybVWlMHFts6IDMZkumIEvh2D2JQPECYbUaFwWy29KElUxN2oXV3yHlZJNASTp0hAK9mA9xOm_bkByRyYavtScFpkMo_ravdfLfUHLaBCmGLgBLg944xCf3Ola70_Il; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:30:40 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634addcbabbed09-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155237-mjTOMu1Wfq5jAeKli7Oi",
+        "object": "chat.completion",
+        "created": 1796155237,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Use `ConfigureAwait(false)` in library code to avoid capturing the original synchronization context. This prevents the continuation from being forced back to the original context, which can improve performance and reduce deadlock risk in non-ASP.NET environments (for example, Windows Forms, WPF, or classic ASP.NET).\n\nIn a typical ASP.NET Core app on .NET 8, the synchronization context is null by default and does not enforce a specific thread affinity. Therefore, in application-level code (such as controllers, middleware, or services), `ConfigureAwait(false)` is unnecessary. It does not cause errors, but it adds no benefit.\n\nOnly use `ConfigureAwait(false)` in ASP.NET Core if you write a reusable library that must work in contexts with a synchronization context, such as UI frameworks. In that case, apply it to all `await` calls except those that must return to the original context (for example, UI update code).\n\nTradeoff: Using `ConfigureAwait(false)` everywhere in a library prevents performance penalty but can break code that depends on `HttpContext.Current` or thread-local data, which ASP.NET Core does not use. In a pure ASP.NET Core app, omitting it is correct.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 124,
+          "completion_tokens": 246,
+          "total_tokens": 370,
+          "cost": 5.67e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 5.67e-05,
+            "upstream_inference_prompt_cost": 1.488e-05,
+            "upstream_inference_completions_cost": 4.182e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:00:37.874Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 497,
+      "moderation_latency": null,
+      "generation_time": 2273,
+      "tokens_prompt": 129,
+      "tokens_completion": 297,
+      "native_tokens_prompt": 124,
+      "native_tokens_completion": 246,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 5.67e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155237-pHsamS4JLDEjBbPxwQyT",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155237-mjTOMu1Wfq5jAeKli7Oi",
+      "upstream_id": "cac8b136dd5c4fe1acbd777cde76fa5e",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "cac8b136dd5c4fe1acbd777cde76fa5e",
+          "is_byok": false,
+          "latency": 497,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 5.67e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

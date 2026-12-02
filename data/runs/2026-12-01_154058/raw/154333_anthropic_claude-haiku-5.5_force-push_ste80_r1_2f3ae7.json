@@ -1,0 +1,172 @@
+{
+  "call_id": "154333_anthropic_claude-haiku-5.5_force-push_ste80_r1_2f3ae7",
+  "session_id": "2026-12-01_154058",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:43:33.127536+00:00",
+  "finished_at": "2026-12-01T18:44:14.945301+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:43:33.127561+00:00",
+      "latency_s": 14.62,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:43:43 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796150619-T9M9N33iRVsZWdCL77b2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=QRgxJVBjtOiGggDcm9U55CZiRfw5k1leO76wyB9WDdU-1796150619.99221-1.0.1.1-KTUIE8LNK43q05_9qbWqJW_nQ6wclOG6tyOGQPogZpVoq5eyF8mXD3vHzNLsfA_9r8xbqBilSOWXdI9q2pe0QZJAL329BZNp03zEs5kRxp8ZcG0nQBHNtdiq5Q6tYYtd; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:13:43 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6343d1efe5a69a7-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796150619-T9M9N33iRVsZWdCL77b2",
+        "object": "chat.completion",
+        "created": 1796150619,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "## When to use `git push --force`\n\nUse `git push --force` only when all of these are true:\n\n- You are the only person who works on the branch.\n- Nobody else has pulled or based work on your commits.\n- You intend to rewrite history, for example after `git rebase` or `git commit --amend`.\n\nDo not use `git push --force` on shared branches, such as `main`, `master`, or `develop`. The command overwrites the remote branch. Commits that exist only on the remote are lost from the branch. Other people's local copies then diverge from the remote.\n\n## What to use instead\n\nUse `git push --force-with-lease`. This command refuses to overwrite the remote branch if someone else pushed changes that you did not fetch. If the check fails, Git shows this message:\n\n```\n! [rejected] feature -> feature (stale info)\n```\n\nWhen this happens, run `git fetch` and review the new commits. Then decide whether to rebase again or stop.\n\nFor a stricter check, name the expected remote commit:\n\n```\ngit push --force-with-lease=feature:<expected-sha>\n```\n\nReplace `<expected-sha>` with the commit hash you expect on the remote.\n\nUse `git push --force-if-includes` (Git 2.30 or later) with `--force-with-lease`. It also checks that your local copy includes the remote changes that you saw in the reflog.\n\n## Tradeoffs\n\n`--force-with-lease` protects only against changes you have not fetched. If you run `git fetch` after someone pushes, the check passes and your push still overwrites their commits.\n\n## Avoid rewriting history when possible\n\nIf the branch is shared, do not rewrite it. Use `git revert <commit>` to undo a change with a new commit. Then use a normal `git push`.\n\nIf the remote rejects a force push, check whether the branch is protected. Protected branches often block force pushes, and you cannot override this setting from the command line.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 167,
+          "completion_tokens": 1272,
+          "total_tokens": 1439,
+          "cost": 0.0006527,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0006527,
+            "upstream_inference_prompt_cost": 1.67e-05,
+            "upstream_inference_completions_cost": 0.000636
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 668,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:43:39.994Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 4571,
+      "moderation_latency": null,
+      "generation_time": 7306,
+      "tokens_prompt": 121,
+      "tokens_completion": 469,
+      "native_tokens_prompt": 167,
+      "native_tokens_completion": 1272,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 668,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0006527,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796150619-oKPo7d0jKqA5RieG902i",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796150619-T9M9N33iRVsZWdCL77b2",
+      "upstream_id": "msg_011ChbVupqz8EGXW1rnmSbii",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbVupqz8EGXW1rnmSbii",
+          "is_byok": false,
+          "latency": 224,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0006527,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

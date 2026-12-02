@@ -1,0 +1,160 @@
+{
+  "call_id": "155632_deepseek_deepseek-v4-flash_pip-ci_plain_r1_c55f87",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:56:32.019434+00:00",
+  "finished_at": "2026-12-01T18:56:49.254083+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:56:32.019443+00:00",
+      "latency_s": 6.16,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:56:34 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3007",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796151392-AsLmjGpyUmZ4TmClKswu",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=W8TQwzQGqhIT44uh8MrlNKcJA4az8.meH0aPBp6ZKSE-1796151391.9257927-1.0.1.1-nsCnIJOoBJmJCkKaV_krvL_wTQt5s4cfR0d0O615SgKLmLmjeQpdK_TKgHzCFJ9WsqdfRN7_.6CqJ4DGlbKhOPoz6YYU7nhYwBBFaPRryGvrUIY3NxoNi0GiukBP0.RQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:26:34 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6344ff78802200e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796151392-AsLmjGpyUmZ4TmClKswu",
+        "object": "chat.completion",
+        "created": 1796151392,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "This is a very common frustration! The difference usually boils down to **environmental context**, **dependency resolution**, or **package availability**. Here are the most likely reasons:\n\n## 1. Different Python Versions\nThe most common culprit. Your CI might use Python 3.8 while your laptop uses 3.11.\n\n**What happens:** A package like `numpy` might resolve to `numpy==1.24.0` on Python 3.11 but fail or resolve differently on 3.8.\n\n**Fix:** \n```bash\n# In your requirements.txt, pin exact versions\nnumpy==1.24.0\n# Or use python_requires in setup.py\npython_requires='>=3.9, <3.12'\n```\n\n## 2. Different Operating Systems\nYour laptop might be macOS/Windows, CI is Linux.\n\n**What affects this:**\n- Binary wheels vs source builds (e.g., `psycopg2` needs compilation on Linux)\n- System dependencies (libffi, openssl versions)\n- Package availability (some wheels are platform-specific)\n\n**Fix:**\n```bash\n# Use constraints files or platform-specific requirements\npip install -r requirements-linux.txt\n# Or use --platform and --python-version flags\npip download --platform manylinux2014_x86_64 --python-version 3.9 -r requirements.txt\n```\n\n## 3. Different pip/resolver Versions\nYour laptop might have pip 23.0, CI has pip 21.0.\n\n**What happens:** Newer pip versions (23.1+) use a different dependency resolver that's stricter and more correct.\n\n**Fix:**\n```bash\n# Pin pip version in CI\npip install pip==23.3\n# Or use constraints to force exact resolutions\npip install --constraint constraints.txt -r requirements.txt\n```\n\n## 4. Missing `--no-deps` or Implicit Dependencies\nYour requirements.txt has top-level packages but not their dependencies.\n\n**What happens:** When you install locally, pip resolves the same dependencies each time. In a fresh CI environment, it resolves differently (different dependency versions).\n\n**Fix:**\n```bash\n# Generate complete pinned dependencies\npip freeze > requirements-lock.txt\n# Then install from the lock file\npip install -r requirements-lock.txt\n```\n\n## 5. Cache Issues\nYour laptop has cached wheels, CI doesn't (or vice versa).\n\n**What results:**\n- Different compiled extensions\n- Different dependency resolution due to different cached metadata\n\n**Fix:**\n```bash\n# Clear cache in both environments\npip cache purge\n# Or disable cache in CI\npip install --no-cache-dir -r requirements.txt\n```\n\n## 6. Proxy/Network Issues\nCI might be behind a corporate proxy, changing package availability or versions.\n\n**What happens:** Some packages unavailable → pip falls back to different versions or dependencies\n\n**Fix:**\n```bash\n# Use a reliable package index\npip install -i https://pypi.org/simple/ -r requirements.txt\n# Or use a private mirror\npip install -i https://your.mirror.com/simple/ -r requirements.txt\n```\n\n## The Gold Standard Solution: Lock Files\n\nUse `pip-tools` to generate deterministic lock files:\n\n```bash\n# Install pip-tools\npip install pip-tools\n\n# Generate requirements.in with your top-level dependencies\necho \"flask\" > requirements.in\necho \"requests\" >> requirements.in\n\n# Generate locked requirements.txt\npip-compile requirements.in\n\n# Install from the locked file\npip install -r requirements.txt\n```\n\nOr use **Poetry**, **PDM**, or **pipenv** for better dependency management.\n\n## Immediate Debugging Steps\n\n1. **Check Python versions:**\n   ```bash\n   python --version\n   ```\n\n2. **Compare pip versions:**\n   ```bash\n   pip --version\n   ```\n\n3. **See what would be installed:**\n   ```bash\n   pip install --dry-run -r requirements.txt\n   ```\n\n4. **Use pip's resolver debug:**\n   ```bash\n   pip install --verbose -r requirements.txt 2>&1 | grep \"Resolving\"\n   ```\n\n5. **Generate a complete lock file on one environment and use it on the other:**\n   ```bash\n   # On your laptop\n   pip freeze > requirements-lock.txt\n   \n   # In CI\n   pip install -r requirements-lock.txt\n   ```\n\nThe key insight: **`requirements.txt` is typically too loose** even when you think you've pinned versions. The only way to guarantee identical results is to use a true lock file that captures the entire dependency tree.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 26,
+          "completion_tokens": 984,
+          "total_tokens": 1010,
+          "cost": 0.0001704,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001704,
+            "upstream_inference_prompt_cost": 3.12e-06,
+            "upstream_inference_completions_cost": 0.00016728
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:56:31.928Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 400,
+      "moderation_latency": null,
+      "generation_time": 5523,
+      "tokens_prompt": 24,
+      "tokens_completion": 1047,
+      "native_tokens_prompt": 26,
+      "native_tokens_completion": 984,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0001704,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796151392-zwkiB7o33JOTdypcH9WF",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796151392-AsLmjGpyUmZ4TmClKswu",
+      "upstream_id": "c4bd88912a794507b12bbf8de7d38c7e",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "c4bd88912a794507b12bbf8de7d38c7e",
+          "is_byok": false,
+          "latency": 400,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0001704,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

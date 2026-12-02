@@ -1,0 +1,168 @@
+{
+  "call_id": "203129_qwen_qwen3.8-27b_fastapi-timeout_plain_r3_951436",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:31:29.461753+00:00",
+  "finished_at": "2026-12-01T23:32:56.761116+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:31:29.461779+00:00",
+      "latency_s": 64.19,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:32:00 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=7,cfOrigin;dur=0,cfWorker;dur=3010",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796167917-SMWTYxTtX1zZgIk9PDc2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=FXOdWnuL84V.XsHsMaGYBI3aksXRpDoqvKRMQ1K2LiI-1796167917.319636-1.0.1.1-TfoeDovwgP8B3HTmhInbEyndThwUD4fHTP1mExIXrobpjGi9ZNhcRXrSqNdnLrq_8F_Ro6X6xL_aFqX9V0z0RejifjCABTXML9CiAmDVNRrEmVwxfOoR8a_iS7WS3nrT; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:02:00 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635e36b3a5ec194-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796167917-SMWTYxTtX1zZgIk9PDc2",
+        "object": "chat.completion",
+        "created": 1796167917,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "StreamLake",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nThe “works locally with uvicorn, but times out at 60s behind nginx” symptom almost always points to **nginx waiting too long for the upstream app to send response data**.\n\n## 1. First check: nginx proxy timeouts\n\nBy default, nginx has timeouts around **60 seconds**, especially:\n\n```nginx\nproxy_connect_timeout 60s;\nproxy_send_timeout    60s;\nproxy_read_timeout    60s;\n```\n\nIf your FastAPI endpoint does a long computation and sends **no response headers/body until it finishes**, nginx may give up after 60s.\n\nCheck your nginx config, for example:\n\n```nginx\nlocation /api/ {\n    proxy_pass http://127.0.0.1:8000;\n\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n\n    proxy_connect_timeout 75s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n}\n```\n\nThen reload nginx:\n\n```bash\nsudo nginx -t\nsudo systemctl reload nginx\n```\n\nIf you are streaming data, also consider:\n\n```nginx\nproxy_buffering off;\n```\n\nExample:\n\n```nginx\nlocation /api/stream/ {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n    proxy_buffering off;\n    proxy_read_timeout 300s;\n}\n```\n\n---\n\n## 2. Check nginx error logs\n\nLook for something like:\n\n```bash\nsudo tail -n 200 /var/log/nginx/error.log\n```\n\nor:\n\n```bash\nsudo journalctl -u nginx | tail -n 200\n```\n\nYou may see:\n\n```text\nupstream timed out (110: Connection timed out)\nwhile reading response header from upstream\n```\n\nor:\n\n```text\nupstream prematurely closed connection\n```\n\nThat confirms nginx is not receiving enough data from your FastAPI/uvicorn process.\n\n---\n\n## 3. Check whether the endpoint sends any data before 60 seconds\n\nThis is important.\n\nIf your endpoint looks like this:\n\n```python\n@app.post(\"/process\")\nasync def process():\n    result = do_very_long_work()\n    return {\"result\": result}\n```\n\nThen nginx waits for the entire response. If `do_very_long_work()` takes 70 seconds, nginx can time out.\n\nSolutions:\n\n### Option A: Increase nginx timeouts\n\nThis is quick but not ideal for very long jobs.\n\n### Option B: Make the endpoint return immediately\n\nSubmit the job, then let the client poll for status:\n\n```python\n@app.post(\"/process\")\ndef process():\n    job_id = start_background_job()\n    return {\"job_id\": job_id, \"status\": \"queued\"}\n```\n\nThen:\n\n```python\n@app.get(\"/process/{job_id}\")\ndef get_status(job_id: str):\n    return get_job_status(job_id)\n```\n\nThis is usually the better architecture for long-running work.\n\n### Option C: Stream progress\n\nIf you need progress, stream data to the client:\n\n```python\nfrom fastapi import FastAPI\nfrom fastapi.responses import StreamingResponse\n\napp = FastAPI()\n\ndef generate():\n    yield \"status: started\\n\"\n    for i in range(100):\n        # do work\n        yield f\"progress: {i}\\n\"\n    yield \"status: done\\n\"\n\n@app.get(\"/process\")\ndef process():\n    return StreamingResponse(generate(), media_type=\"text/event-stream\")\n```\n\nFor Server-Sent Events, use:\n\n```python\nmedia_type=\"text/event-stream\"\n```\n\nAnd make sure nginx is not buffering the stream.\n\n---\n\n## 4. Check if another proxy/load balancer is also timing out\n\nEven if nginx is not the only issue, there may be another 60-second timeout upstream of nginx.\n\nCheck:\n\n- AWS ALB / ELB\n- Cloudflare\n- HAProxy\n- Traefik\n- Docker Swarm ingress\n- Kubernetes ingress\n- Azure App Service / Gateway\n- Cloud load balancer\n\nFor example:\n\n- AWS Application Load Balancer default idle timeout: **60 seconds**\n- Cloudflare may have different proxy timeout behavior\n- Kubernetes `nginx-ingress` may have its own `proxy-read-timeout`\n\nIf your app is behind multiple layers, each layer may need timeout configuration.\n\n---\n\n## 5. Check uvicorn/gunicorn worker timeouts\n\nIf you are running uvicorn directly locally, there may be no issue. But in production you may be using something like:\n\n```bash\ngunicorn app:app -k uvicorn.workers.UvicornWorker\n```\n\nGunicorn has its own worker timeout:\n\n```bash\ngunicorn --timeout 300\n```\n\nIf your worker is a synchronous worker and a request blocks the worker for too long, Gunicorn may kill it.\n\nCheck your production startup command.\n\nIf using Gunicorn:\n\n```bash\ngunicorn app:app \\\n  -k uvicorn.workers.UvicornWorker \\\n  --timeout 300\n```\n\nIf using plain uvicorn, request-level timeout is usually not the default problem, but check any process manager settings.\n\n---\n\n## 6. Check whether the endpoint is async or blocking\n\nFastAPI handles sync and async endpoints differently.\n\n### Async endpoint\n\n```python\n@app.get(\"/process\")\nasync def process():\n    result = await some_io_work()\n    return {\"result\": result}\n```\n\nIf you do CPU-bound work in an async endpoint without `await`, you can block the event loop:\n\n```python\n@app.get(\"/process\")\nasync def process():\n    result = heavy_cpu_work()\n    return {\"result\": result}\n```\n\nThat can cause broader hangs.\n\nFor CPU-heavy work, consider:\n\n```python\n@app.get(\"/process\")\ndef process():\n    result = heavy_cpu_work()\n    return {\"result\": result}\n```\n\nFastAPI will run it in a thread pool.\n\nOr move it to a background worker/queue.\n\n---\n\n## 7. Check actual timing from the client side\n\nUse curl to see when the first response bytes arrive:\n\n```bash\ncurl -v \\\n  --max-time 120 \\\n  -w \"\\n\\nTotal: %{time_total}s\\nTTFB: %{time_starttransfer}s\\n\" \\\n  http://your-server/api/process\n```\n\nCompare with directly hitting uvicorn locally:\n\n```bash\ncurl -v \\\n  --max-time 120 \\\n  -w \"\\n\\nTotal: %{time_total}s\\nTTFB: %{time_starttransfer}s\\n\" \\\n  http://127.0.0.1:8000/api/process\n```\n\nIf direct uvicorn takes 70 seconds but works, and nginx fails at 60 seconds, the timeout is almost certainly nginx or another proxy.\n\n---\n\n## 8. Check response headers/content length\n\nIf your FastAPI app writes a large body slowly, nginx may wait between chunks. If no bytes are sent for 60 seconds, `proxy_read_timeout` triggers.\n\nFor large file downloads or long streams:\n\n```nginx\nproxy_buffering off;\nproxy_request_buffering off;\nproxy_read_timeout 300s;\nproxy_send_timeout 300s;\n```\n\nAlso make sure the app is actually flushing data if it is supposed to stream.\n\n---\n\n## 9. If using WebSockets or SSE\n\nFor WebSockets:\n\n```nginx\nlocation /ws/ {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_http_version 1.1;\n    proxy_set_header Upgrade $http_upgrade;\n    proxy_set_header Connection \"upgrade\";\n    proxy_read_timeout 3600s;\n    proxy_send_timeout 3600s;\n}\n```\n\nFor SSE:\n\n```nginx\nlocation /events/ {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n    proxy_buffering off;\n    proxy_read_timeout 3600s;\n}\n```\n\n---\n\n## 10. Most likely fix\n\nIf the endpoint simply takes longer than 60 seconds before returning anything, your first fix is probably:\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n\n    proxy_http_version 1.1;\n    proxy_set_header Connection \"\";\n\n    proxy_connect_timeout 75s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n}\n```\n\nBut the better long-term fix is usually:\n\n> Do not make the HTTP request wait for a long job. Return a job ID immediately, then let the client poll or receive events.\n\nThat avoids timeout problems in nginx, load balancers, browsers, and mobile clients.\n\n---\n\n## Quick checklist\n\nCheck in this order:\n\n1. Does the FastAPI endpoint take longer than 60 seconds?\n2. Does it send no response headers/body until the end?\n3. Does nginx return `504 Gateway Timeout` or close the connection?\n4. Does `/var/log/nginx/error.log` say `upstream timed out`?\n5. Are `proxy_read_timeout`, `proxy_send_timeout`, and `proxy_connect_timeout` set high enough?\n6. Is there another proxy/load balancer also timing out at 60 seconds?\n7. If using Gunicorn, is `--timeout` set high enough?\n8. If streaming, is `proxy_buffering off` set?\n9. If the job is long-running, can you convert it to background job + polling?",
+              "refusal": null,
+              "reasoning": "We need answer user: \"My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?\" Need provide troubleshooting list. User likely expects concise technical answer. Done. Now craft final. Need think through possible causes: nginx proxy_read_timeout/proxy_send_timeout/proxy_connect_timeout 60s default, FastAPI endpoint long-running >60s no response headers/body until completion. Also upstream/uvicorn workers, keepalive? But 60s exactly suggests nginx timeout. Also health checks? Need mention endpoint should stream/return progress or heartbeat, or increase nginx timeout, or move long tasks to background job/queue. Check actual backend logs to see if request completes after 60s. Check uvicorn worker timeout? gunicorn worker timeout? If using gunicorn with workers? Maybe 60s default in some proxies. Need mention CORS? Not likely. Check response buffering: proxy_buffering? If response only after long compute, nginx will wait. If using server-sent events/WebSocket/SSE, set proxy_read_timeout, proxy_buffering off, proxy_http_version 1.1, chunked encoding. Also if behind load balancer (AWS ALB default 60s idle) or cloudflare etc. But phrase behind nginx. Check nginx config: location /api { proxy_pass http://127.0.0.1:8000; proxy_read_timeout 300s; proxy_send_timeout 300s; proxy_connect_timeout 75s; proxy_send_timeout? proxy_buffering off; } reload nginx. Test with curl -w time_starttransfer. Ensure no other reverse proxy. Also uvicorn access logs; if no 504? Time out after 60s could be nginx returning 504/502? Mention check `error.log` for \"upstream timed out (110: Connection timed out) while reading response header from upstream\". Also if endpoint is streaming, need flush and headers. In FastAPI, if using StreamingResponse or SSE, ensure `media_type`, headers, and don't use `Response` with full body. If endpoint uses synchronous def FastAPI runs in threadpool; not timeout. If async blocking event loop? Could cause all? But local works? Maybe local direct to uvicorn no timeout, behind nginx timeout. Could be `uvicorn` behind nginx has `--proxy-headers`? No.\n\nNeed structure: quick answer: first check nginx timeout. Then detailed checklist. Include commands. Need be helpful. Maybe mention: if endpoint takes longer than 60 seconds, either shorten, make it async/job, or increase timeouts; timeouts are not a substitute for proper long-running work.\n\nLet's craft final with sections: 1) Confirm where timeout occurs. 2) Nginx settings. 3) FastAPI response/streaming. 4) Process/server settings. 5) Other proxies. 6) Recommended architecture. Include sample nginx snippet.\n\nPotential nuance: `proxy_read_timeout` controls timeout between successive read operations from upstream, not total response time? Actually it's timeout between two consecutive read operations; if app sends no data for 60s, timeout. `proxy_send_timeout` between writes. `proxy_connect_timeout` connect. If endpoint sends nothing for 60s, read timeout. If response starts before 60s and data flows, okay. If total operation >60 but no data, timeout. So if long compute, increase or stream.\n\nNeed mention `proxy_http_version 1.1; proxy_set_header Connection \"\";` for keepalive upstream. But not cause 60s. `upstream` keepalive? Not necessary.\n\nNeed maybe check `client_max_body_size` if upload times? But 60s no.\n\nNeed maybe check `fastcgi`? No.\n\nNeed mention if using HTTPS termination, `proxy_ssl_verify`? no.\n\nNeed mention if endpoint returns immediately but then hangs? Check browser/network: time to first byte. If TTFB 60s, no response headers from upstream.\n\nNeed mention check nginx error log: `grep -E \"upstream timed out|timed out|110\" /var/log/nginx/error.log`.\n\nNeed mention test: `curl -v --max-time 120 -H 'X-Real-IP'... http://.../endpoint` compare direct uvicorn.\n\nNeed mention if using gunicorn behind nginx, `--timeout` default 30? Could be 60? Gunicorn worker timeout default 30s; if workers sync, can kill. But user says after 60 seconds behind nginx. Could be both. Check gunicorn/uvicorn worker timeout if production server. If using `uvicorn` direct no timeout. If using `gunicorn -k uvicorn.workers.UvicornWorker`, gunicorn `--timeout` default 30s not 60. But could be set. Also Uvicorn doesn't have request timeout by default? It has timeout_keep_alive? Not request. Starlette? No.\n\nNeed mention WSGI/ASGI? FastAPI ASGI. If deployed with mod_proxy? no.\n\nCould be `nginx` default `proxy_read_timeout 60s`. So likely.\n\nNeed maybe mention that increasing `proxy_read_timeout` for all can mask slow endpoints; better per location or background jobs.\n\nNeed final answer not too long but thorough. User asked \"What should I check?\" Provide list.\n\nLet's produce final. Ensure no analysis. final.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?\" Need provide troubleshooting list. User likely expects concise technical answer. Done. Now craft final. Need think through possible causes: nginx proxy_read_timeout/proxy_send_timeout/proxy_connect_timeout 60s default, FastAPI endpoint long-running >60s no response headers/body until completion. Also upstream/uvicorn workers, keepalive? But 60s exactly suggests nginx timeout. Also health checks? Need mention endpoint should stream/return progress or heartbeat, or increase nginx timeout, or move long tasks to background job/queue. Check actual backend logs to see if request completes after 60s. Check uvicorn worker timeout? gunicorn worker timeout? If using gunicorn with workers? Maybe 60s default in some proxies. Need mention CORS? Not likely. Check response buffering: proxy_buffering? If response only after long compute, nginx will wait. If using server-sent events/WebSocket/SSE, set proxy_read_timeout, proxy_buffering off, proxy_http_version 1.1, chunked encoding. Also if behind load balancer (AWS ALB default 60s idle) or cloudflare etc. But phrase behind nginx. Check nginx config: location /api { proxy_pass http://127.0.0.1:8000; proxy_read_timeout 300s; proxy_send_timeout 300s; proxy_connect_timeout 75s; proxy_send_timeout? proxy_buffering off; } reload nginx. Test with curl -w time_starttransfer. Ensure no other reverse proxy. Also uvicorn access logs; if no 504? Time out after 60s could be nginx returning 504/502? Mention check `error.log` for \"upstream timed out (110: Connection timed out) while reading response header from upstream\". Also if endpoint is streaming, need flush and headers. In FastAPI, if using StreamingResponse or SSE, ensure `media_type`, headers, and don't use `Response` with full body. If endpoint uses synchronous def FastAPI runs in threadpool; not timeout. If async blocking event loop? Could cause all? But local works? Maybe local direct to uvicorn no timeout, behind nginx timeout. Could be `uvicorn` behind nginx has `--proxy-headers`? No.\n\nNeed structure: quick answer: first check nginx timeout. Then detailed checklist. Include commands. Need be helpful. Maybe mention: if endpoint takes longer than 60 seconds, either shorten, make it async/job, or increase timeouts; timeouts are not a substitute for proper long-running work.\n\nLet's craft final with sections: 1) Confirm where timeout occurs. 2) Nginx settings. 3) FastAPI response/streaming. 4) Process/server settings. 5) Other proxies. 6) Recommended architecture. Include sample nginx snippet.\n\nPotential nuance: `proxy_read_timeout` controls timeout between successive read operations from upstream, not total response time? Actually it's timeout between two consecutive read operations; if app sends no data for 60s, timeout. `proxy_send_timeout` between writes. `proxy_connect_timeout` connect. If endpoint sends nothing for 60s, read timeout. If response starts before 60s and data flows, okay. If total operation >60 but no data, timeout. So if long compute, increase or stream.\n\nNeed mention `proxy_http_version 1.1; proxy_set_header Connection \"\";` for keepalive upstream. But not cause 60s. `upstream` keepalive? Not necessary.\n\nNeed maybe check `client_max_body_size` if upload times? But 60s no.\n\nNeed maybe check `fastcgi`? No.\n\nNeed mention if using HTTPS termination, `proxy_ssl_verify`? no.\n\nNeed mention if endpoint returns immediately but then hangs? Check browser/network: time to first byte. If TTFB 60s, no response headers from upstream.\n\nNeed mention check nginx error log: `grep -E \"upstream timed out|timed out|110\" /var/log/nginx/error.log`.\n\nNeed mention test: `curl -v --max-time 120 -H 'X-Real-IP'... http://.../endpoint` compare direct uvicorn.\n\nNeed mention if using gunicorn behind nginx, `--timeout` default 30? Could be 60? Gunicorn worker timeout default 30s; if workers sync, can kill. But user says after 60 seconds behind nginx. Could be both. Check gunicorn/uvicorn worker timeout if production server. If using `uvicorn` direct no timeout. If using `gunicorn -k uvicorn.workers.UvicornWorker`, gunicorn `--timeout` default 30s not 60. But could be set. Also Uvicorn doesn't have request timeout by default? It has timeout_keep_alive? Not request. Starlette? No.\n\nNeed mention WSGI/ASGI? FastAPI ASGI. If deployed with mod_proxy? no.\n\nCould be `nginx` default `proxy_read_timeout 60s`. So likely.\n\nNeed maybe mention that increasing `proxy_read_timeout` for all can mask slow endpoints; better per location or background jobs.\n\nNeed final answer not too long but thorough. User asked \"What should I check?\" Provide list.\n\nLet's produce final. Ensure no analysis. final.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 77,
+          "completion_tokens": 3414,
+          "total_tokens": 3491,
+          "cost": 0.003598175,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.003598175,
+            "upstream_inference_prompt_cost": 1.3475e-05,
+            "upstream_inference_completions_cost": 0.0035847
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1173,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:31:57.325Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1187,
+      "moderation_latency": null,
+      "generation_time": 35881,
+      "tokens_prompt": 28,
+      "tokens_completion": 3295,
+      "native_tokens_prompt": 77,
+      "native_tokens_completion": 3414,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1173,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.003598175,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796167917-eBewu9MU03Uk8ZcGzlqC",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796167917-SMWTYxTtX1zZgIk9PDc2",
+      "upstream_id": "req-9cmcb1-1796167917757673078",
+      "provider_responses": [
+        {
+          "endpoint_id": "7be5e9de-8a58-47e8-ae55-9aae2c3de86a",
+          "id": "req-9cmcb1-1796167917757673078",
+          "is_byok": false,
+          "latency": 1187,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "StreamLake",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.003598175,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "StreamLake",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

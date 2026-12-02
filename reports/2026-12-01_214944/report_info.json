@@ -1,0 +1,240 @@
+{
+  "generated_at": "2026-12-01T21:49:44.556961",
+  "runs_read": [
+    "2026-11-30_legacy",
+    "2026-12-01_154058",
+    "2026-12-01_155632"
+  ],
+  "answers_used": 294,
+  "answers_excluded": 28,
+  "excluded_counts": {
+    "question no longer in questions.json": 6,
+    "auto-router model": 22
+  },
+  "excluded": [
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "plain",
+      "run": 1,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "plain",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "gil",
+      "variant": "plain",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "gil",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "force-push",
+      "variant": "plain",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "force-push",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "redis-stale",
+      "variant": "plain",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "redis-stale",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "fastapi-timeout",
+      "variant": "plain",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "fastapi-timeout",
+      "variant": "ste80",
+      "run": 1,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "plain",
+      "run": 2,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "plain",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "gil",
+      "variant": "plain",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "gil",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "force-push",
+      "variant": "plain",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "force-push",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "redis-stale",
+      "variant": "plain",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "redis-stale",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "fastapi-timeout",
+      "variant": "plain",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "fastapi-timeout",
+      "variant": "ste80",
+      "run": 2,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "plain",
+      "run": 3,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "question_id": "gil",
+      "variant": "ste80",
+      "run": 3,
+      "reason": "question no longer in questions.json"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "plain",
+      "run": 3,
+      "reason": "auto-router model"
+    },
+    {
+      "session_id": "2026-11-30_legacy",
+      "model": "openrouter/free",
+      "question_id": "pip-ci",
+      "variant": "ste80",
+      "run": 3,
+      "reason": "auto-router model"
+    }
+  ]
+}

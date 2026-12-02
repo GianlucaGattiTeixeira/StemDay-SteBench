@@ -1,0 +1,172 @@
+{
+  "call_id": "161109_anthropic_claude-haiku-5.5_redis-stale_ste100_r1_c61c1b",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:11:09.548248+00:00",
+  "finished_at": "2026-12-01T19:11:40.841908+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:11:09.548280+00:00",
+      "latency_s": 13.97,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:11:15 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3002",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152272-ozFBYWwjYjrbsETkVofk",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=IWZ5fwaxwRCUam2gz7mdbGYdC9YXL3fpYbKyzut9LNs-1796152272.4641953-1.0.1.1-fpj7L1H7.sjQevorcOJvE1RSYRS76rygB0G8O.IFfydfyeMR6EmDvnNlEZ2wb6TUt6Xa_Sv7q.aIeNrjwIDAJV8XZQYSuRpk7opKzouOU0EtpGEArXBaeVuhavXgbfVK; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:41:15 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6346576ecc72569-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152272-ozFBYWwjYjrbsETkVofk",
+        "object": "chat.completion",
+        "created": 1796152272,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "# How to Fix Stale Data in a Redis Cache\n\n## Step 1: Find the cause\n\nStale data usually has one of these causes:\n\n- The application does not delete or update the cache key after a database write.\n- A reader loads old data from the database and writes it to the cache after your update.\n- The cache key has no expiry time (TTL), or the TTL is too long.\n- Some code paths update the database but do not update the cache.\n- Reads go to a database replica that has not received the latest write yet.\n\n## Step 2: Delete the cache key after the database commit\n\nUse the cache-aside pattern. Write to the database first. Then delete the cache key. Do not write the new value to the cache before the commit is complete.\n\n```python\ndef update_user(user_id, data):\n    db.execute(\"UPDATE users SET name = %s WHERE id = %s\", (data[\"name\"], user_id))\n    db.commit()                      # Commit first\n    r.delete(f\"user:{user_id}\")      # Then invalidate the cache\n```\n\nThe next read loads the new data from the database and writes it to the cache.\n\n## Step 3: Handle the race condition\n\nA race condition can occur in this sequence:\n\n1. Reader A starts and reads the old row from the database.\n2. Writer B updates the database and deletes the cache key.\n3. Reader A writes the old value to the cache.\n\nThe cache now contains stale data. To reduce this risk, use one of these methods:\n\n- **Delete again after a short delay.** Run a second `r.delete()` after 0.5 to 1 second.\n- **Use a short TTL.** Limit how long stale data can remain.\n- **Use versioned keys.** Include a version number in the key, for example `user:42:v7`. Increase the version on each update.\n\n## Step 4: Set a TTL on every key\n\nA TTL limits how long stale data can exist, even if an invalidation fails:\n\n```python\nr.set(f\"user:{user_id}\", value, ex=300)  # Expires after 300 seconds\n```\n\nChoose a TTL that matches how often the data changes and how much staleness your application accepts.\n\n## Step 5: Find all write paths\n\nSearch the codebase for every place that updates the database. Include these locations:\n\n- Other services\n- Background jobs and scripts\n- Admin tools\n- Database triggers or direct SQL changes\n\nEach path must delete or update the cache key. A good practice is to put all writes in one function or one service.\n\n## Step 6: Make invalidation reliable\n\nIf the delete command fails after the commit, the cache stays stale until the TTL expires. To prevent this:\n\n- Retry the delete command when it fails.\n- Use the transactional outbox pattern. Write an invalidation event to the database in the same transaction. A worker sends the delete command to Redis.\n- Use change data capture (CDC), for example Debezium, to send invalidation events from the database log.\n\n## Step 7: Check replication lag\n\nIf your application reads from a Redis or database replica, the replica can lag behind the primary. After a write, read from the primary for a short period. Or accept that the data can be a few seconds old.\n\n## Step 8: Check the key names\n\nMake sure the write path and the read path use the same key format. A difference in one character, such as `user:42` and `users:42`, causes the cache to keep old data.\n\n## Step 9: Verify the fix\n\n- Use `TTL user:42` in `redis-cli` to check the remaining expiry time.\n- Use `GET user:42` to check the cached value after an update. The key must be missing or contain the new value.\n- Test the update path in a staging environment before you deploy the change.\n\nUse `MONITOR` only for short periods in production, because it reduces Redis performance.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 58,
+          "completion_tokens": 2145,
+          "total_tokens": 2203,
+          "cost": 0.0010783,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0010783,
+            "upstream_inference_prompt_cost": 5.8e-06,
+            "upstream_inference_completions_cost": 0.0010725
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 974,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:11:12.466Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 5601,
+      "moderation_latency": null,
+      "generation_time": 10597,
+      "tokens_prompt": 37,
+      "tokens_completion": 912,
+      "native_tokens_prompt": 58,
+      "native_tokens_completion": 2145,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 974,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0010783,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796152272-IAQmApUcbOAX13fIp0zQ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796152272-ozFBYWwjYjrbsETkVofk",
+      "upstream_id": "msg_011ChbY1dodQLhUjtHWwLgKR",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbY1dodQLhUjtHWwLgKR",
+          "is_byok": false,
+          "latency": 252,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0010783,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

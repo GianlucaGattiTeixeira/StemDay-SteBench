@@ -1,0 +1,119 @@
+{
+  "call_id": "171451_anthropic_claude-haiku-5.5_redis-stale_plain_r2_dbbaaa",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:14:51.234928+00:00",
+  "finished_at": "2026-12-01T20:15:58.603018+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:14:51.234953+00:00",
+      "latency_s": 10.65,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:14:57 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156094-vTtVrPhhWptOsL1dxLz7",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=5EC30FkG7ZP38z1IHEnhv7Y8ysjCv8jN.tfcDtVP96I-1796156094.1135695-1.0.1.1-Ykd9ChiqDB24qM3J3fYo2GnUVpnvVDmSmgGld6PYN8g3et27llxt5yrCqSzVrPg5ckTH088IiwGv.4jjFgjzgA5D_th2lv_dKlcojA7HzQY.IEm.Rgr9WOJXMEA6w0rI; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:44:57 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634c2c43c740652-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156094-vTtVrPhhWptOsL1dxLz7",
+        "object": "chat.completion",
+        "created": 1796156094,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "Stale data after a database write almost always comes from one of a few causes. Here's how to diagnose and fix each.\n\n## 1. Invalidate the cache on every write\n\nThe most common cause is that the write path never touches the cache. The fix is to delete the key when the data changes:\n\n```python\ndef update_user(user_id, data):\n    db.execute(\"UPDATE users SET ... WHERE id = %s\", (user_id,))\n    db.commit()                      # commit first\n    r.delete(f\"user:{user_id}\")      # then invalidate\n```\n\n**Prefer delete over set.** If you write the new value into the cache, concurrent requests can race and leave the wrong value there. Deleting forces the next read to fetch fresh data from the database.\n\n## 2. Invalidate after the commit, not before\n\nIf you delete the key before the transaction commits, a concurrent read can repopulate the cache with the old value before the commit lands:\n\n```python\n# Wrong: a read between delete and commit re-caches old data\nr.delete(key)\ndb.execute(...)\ndb.commit()\n\n# Right: delete after commit\ndb.execute(...)\ndb.commit()\nr.delete(key)\n```\n\nIf you use an ORM, use a post-commit hook so this happens automatically.\n\n## 3. Watch for missed keys\n\nUpdates often affect more than one cached item. For example, updating a user may also change:\n- `user:{id}`\n- `user:{id}:profile`\n- `team:{team_id}:members` (a list containing that user)\n- a cached search or list result\n\nMake a list of every key derived from the changed row and delete all of them. Also check for key-naming mismatches, such as `user:42` on write and `User:42` on read.\n\n## 4. Add a TTL as a safety net\n\nEven with invalidation, something will eventually be missed. A TTL caps how long stale data can live:\n\n```python\nr.set(f\"user:{user_id}\", payload, ex=300)  # expires after 5 minutes\n```\n\nChoose a TTL based on how stale the data can be without causing problems.\n\n## 5. Handle the race condition under load\n\nUnder concurrency, this sequence can occur:\n1. Reader A misses the cache and reads the old row.\n2. Writer B updates the row and deletes the key.\n3. Reader A writes its old value into the cache.\n\nThe cache now holds stale data until the TTL expires. Mitigations:\n- Keep a short TTL so the window is bounded.\n- Delete the key a second time after a short delay (the \"delayed double delete\" pattern).\n- Use versioned keys or store an `updated_at` version and compare before writing.\n\n## 6. Check for read replicas\n\nIf reads hit a replica, the cache can be refilled from a lagging replica right after you invalidate. Either read from the primary immediately after a write, or accept the lag and rely on a short TTL.\n\n## 7. Check for multiple writers\n\nIf other services, jobs, or manual SQL update the database directly, your app's invalidation code never runs. Options:\n- Route all writes through one service.\n- Use database triggers or CDC (e.g., Debezium) to publish change events, then have a consumer invalidate keys.\n- Publish invalidation messages over Redis pub/sub or a queue whenever a write happens.\n\n## Quick debugging steps\n\n1. Check the TTL on the stale key: `TTL user:42`. If it's `-1`, the key never expires.\n2. Confirm the delete runs: log `r.delete` calls and check the return value.\n3. Confirm you're using the same Redis instance and database (dev vs. prod mismatches are common).\n4. Run `MONITOR` briefly in a test environment to see every command the app sends.\n\nIf you share your stack (language, ORM, whether you use a cache library, and how the write and read paths look), I can point to the specific line that's causing the problem.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQS4QgKEAgUGAI4AUIIdGhpbmtpbmcSDLVKgD4jh+MHvlx72BoMLz/MLtQw+t+ci8dMIjCW58I74tKrHq+fcR/jpxKOj38TtEJFq+ugycecyJYzAZ6HKkEVCf3UDZ5nhI8EGkIq/gc0wJc48YtvSTKJVbn0KP8s9Qg0PdSWav9EiJGfSda6iuXASsu+h/VPV9Py/fJNRR+mAZO1wwLuY8IoA9huPb99rE2a7kY/lFJ6xcDvnUPfjuTMPcH0HyDKvlT8eapHLJWtbDuZ+bUoLwyQyL51hXdXHgkhkoyL/14Ne3tuE2jAYEAdHWfqPNmqcAq22CahEIxF0V+wuCszNXSV5H8rVge4Dk/VV5gO9yDzZt79XsoKDIe2coKSuS5e3RYMi3m2iEBnLIO32A/cgdQgAut/0W46Rre0jZoIao2D3s9s4UDG/Bc1YszJlqtXhA8W5kwQhZ8hstAgsbhQ5hN4mQ/npehd3kT7vNioHfw9KcuZSMue5qMDA8WKF8Huuo3/zXZHW5soBqP7sy+DJnuzks2sUpq3Od/x8AFsSMD+lBTHAZETy8pwPVXvj3mIApdQy0CUp6/Jfzvfz261Rd4eo0FLsga/+hxN/s/FkOKqbFoplg0a/zvjghTe+LQuQ1whluxxNKiY/3KoAeaN87lveSEO+HWW0EIrH4bmczwNwrf8ID57WSM24RjJIXkAtsD5Zxd/Z4KTI1YnrSC1+EKiix0HtYfzOyCQCOIMqQzc3mfJPpoY6etf0YB1vLTGdM9+Tk6GMmnTrXM/f1XrVUdq/053zL9kvYbYQ6OYKHGRGNSdFXBXmEFx9QaqYMzeeHEzBnldG4m4TxbXrk1NV6u4VtdFI8TJGZgkb/7yjPdiJWFbXJSfmgJxbZDFQgxsFmzVz+dR1YbbYUqSJ+h+3ALUon9UsTyWV+EXmTAOC0xkUhDOts4eBlxPjgSNtY5S3IjZlmTDlDB9Sjoe9ryjkQQJqGeYl2v2tKXV5IlWPsAoYnNkMy6p82zGklteCjWHz7pX1R2Y727QeWCvqGOwihjQxW1aLs39s7rMQzvIoD8gkGVwHNQyLBuRta0PgKxaH7NMpY4CVTN/3+MoSEYAX6LH9LpDJsyKLIGzDpB2vItc4m1hBES511W6/eFPVlrPZzHxNpgkDvXs/fhzw46pDShBZcqTM6L0FCyMZDxlUkKhiFhNBXof7rzzctqfduJs5mPT3EIQSzlYaElVyfOf49nuVy+PEx5G1Aw+OG6ACuQRy3upyumKKWL4MNjN1ezgn7DV6SUx604vHN7p72CbvWcvH73JBB6wEiI3VbpMbu8KZZg/ADp00F7a0b59dENM3QjzKs6UXaUm9Zb4udppsGYmxZDOOXerAzsEddCNs9hTbVLDWbcMH/1yNJzAjeFD9Dpu1HrVqe4U+0qbXcVR+mSAHJ59KMfqsdsNUrgi/6XUDj97pmCiC2/6oz5J3ZRUPpnohYjzKck6gAeW7CjvK+5nPR7QoRgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 35,
+          "completion_tokens": 1392,
+          "total_tokens": 1427,
+          "cost": 0.0006995,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0006995,
+            "upstream_inference_prompt_cost": 3.5e-06,
+            "upstream_inference_completions_cost": 0.000696
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 167,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796156094-vTtVrPhhWptOsL1dxLz7 not found",
+        "code": 404
+      }
+    }
+  }
+}

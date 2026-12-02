@@ -1,0 +1,164 @@
+{
+  "call_id": "170733_deepseek_deepseek-v4-flash_fastapi-timeout_ste80_r2_5f8078",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:07:33.867010+00:00",
+  "finished_at": "2026-12-01T20:07:55.410324+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:07:33.867050+00:00",
+      "latency_s": 4.38,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:07:37 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3187",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796155654-ygXJ8WgWXG1l5RXVxt63",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=WqZxwixkWLVQ90axKz56pH8iqnxOXHXtOmIJDMN49_k-1796155654.7456-1.0.1.1-5WMSqpf.2KedDT61qgoZfCXbx.jpC6.CHWb7bZe7Gs_pOs_CRtV3GoPaSWtknbmz1NabxXNxFhq8SK5tkb55y7VUliqCXj4MGU.0fQj.3PamPCYUIYchkdospurrak0I; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:37:37 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634b80a28f1fd7a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796155654-ygXJ8WgWXG1l5RXVxt63",
+        "object": "chat.completion",
+        "created": 1796155654,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Wafer",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Check these items in order:\n\n1. **Set `proxy_read_timeout` in nginx**  \n   Open your nginx configuration. Add `proxy_read_timeout 300s;` inside the `location` block.  \n   Default is 60 seconds. Increase it.\n\n2. **Check uvicorn timeout settings**  \n   If you run uvicorn, add `--timeout-keep-alive 300`.  \n   Example: `uvicorn main:app --timeout-keep-alive 300`.  \n   This prevents premature connection closure.\n\n3. **Confirm nginx buffers are adequate**  \n   Add or adjust these directives in the `location` block:  \n   ```\n   proxy_buffering off;\n   proxy_request_buffering off;\n   ```\n   Long responses or streaming endpoints may hang if buffers fill.\n\n4. **Verify your endpoint does not hang indefinitely**  \n   Add a timeout in your endpoint logic.  \n   Example with asyncio:  \n   ```python\n   async def endpoint():\n       try:\n           result = await asyncio.wait_for(your_async_task(), timeout=270.0)\n       except asyncio.TimeoutError:\n           return {\"error\": \"task timed out\"}\n   ```\n   Set the timeout slightly less than the nginx timeout.\n\n5. **Check nginx error logs**  \n   Run `tail -f /var/log/nginx/error.log` while reproducing the timeout.  \n   Look for \"upstream timed out\" (120 seconds) or \"upstream prematurely closed\".\n\n6. **Increase uvicorn timeout**  \n   If you use `uvicorn.run()`, set `timeout_keep_alive=300`.  \n   If you use gunicorn with uvicorn workers, add `--timeout 300` to gunicorn.\n\nIf a tradeoff matters:  \n- A longer timeout protects slow endpoints but leaves connections open longer under load.  \n- For production, use an async database client or background tasks to avoid blocking.  \n\nTest each change locally by sending a request that takes more than 60 seconds.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 120,
+          "completion_tokens": 434,
+          "total_tokens": 554,
+          "cost": 8.818e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 8.818e-05,
+            "upstream_inference_prompt_cost": 1.44e-05,
+            "upstream_inference_completions_cost": 7.378e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:07:34.748Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 438,
+      "moderation_latency": null,
+      "generation_time": 2941,
+      "tokens_prompt": 131,
+      "tokens_completion": 438,
+      "native_tokens_prompt": 120,
+      "native_tokens_completion": 434,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 8.818e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796155654-wP7gnBKtLzgExLMuqmbT",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796155654-ygXJ8WgWXG1l5RXVxt63",
+      "upstream_id": "1cea5cdad5eb4ee7b01708637b7f6c09",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e1551d3-81dd-4460-8d20-2377c799e90a",
+          "id": "1cea5cdad5eb4ee7b01708637b7f6c09",
+          "is_byok": false,
+          "latency": 438,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Wafer",
+          "status": 200
+        }
+      ],
+      "total_cost": 8.818e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Wafer",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

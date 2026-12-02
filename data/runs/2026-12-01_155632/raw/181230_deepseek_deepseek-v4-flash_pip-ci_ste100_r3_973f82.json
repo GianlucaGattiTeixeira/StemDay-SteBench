@@ -1,0 +1,172 @@
+{
+  "call_id": "181230_deepseek_deepseek-v4-flash_pip-ci_ste100_r3_973f82",
+  "session_id": "2026-12-01_155632",
+  "model": "deepseek/deepseek-v4-flash",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:12:30.480897+00:00",
+  "finished_at": "2026-12-01T21:12:53.733332+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "deepseek/deepseek-v4-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:12:30.480921+00:00",
+      "latency_s": 8.01,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:12:34 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3013",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159551-xJMW6eD0SjeE5D3U3cTz",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=Qwg.pkEQFXYW0oawli.uXLPJUTUXI0rsubtAMaiiVWg-1796159551.4481456-1.0.1.1-ZUKIwun6iFZW85m7_kShPg1JcfsoDwBGf0GVmPOwWFs4kQ6T.0S8g1YuvbtjSLfukw6slEGtyGJJkvZ8m0DjwhLOEgfnhjTcYUJ0bpYEnzBhD.7ael96MVQacQk5qNGS; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:42:34 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635172c8e6dc80b-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159551-xJMW6eD0SjeE5D3U3cTz",
+        "object": "chat.completion",
+        "created": 1796159551,
+        "model": "deepseek/deepseek-v4-flash",
+        "provider": "Baidu",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The file `requirements.txt` can contain version ranges.  \nFor example, `numpy>=1.18` lets pip choose any version of 1.18 or later.  \nYour laptop and your CI system may have different versions of Python.  \nDifferent Python versions can make pip select different package versions.\n\nThe pip version also matters.  \nNewer pip versions use a different resolver that can change the installed packages.  \nIf the CI has a newer pip, the result can differ.\n\nYour laptop may have pre‑installed packages that are not on the CI.  \nPip can use these installed packages to solve dependencies.  \nThe CI starts without any packages, so the resolver may select other versions.\n\nThe operating system is often not the same.  \nYour laptop might run Windows, the CI might run Linux.  \nSome packages have platform‑specific versions.  \nFor example, a package for Windows may not exist for Linux.\n\nThe `requirements.txt` file may not be pinned to exact versions.  \nTo get the same result everywhere, pin every package to an exact version.  \nFor example, write `numpy==1.21.0` instead of `numpy>=1.21.0`.\n\nOn your laptop, pip can read a cache of downloaded packages.  \nThe CI does not have the cache, so it must download and resolve again.  \nThis can lead to different versions if the remote repository changed.\n\nEnvironment variables such as `PIP_REQUIRE_VIRTUALENV` or custom index URLs can also change the behavior.  \nCheck that the CI uses the same environment variables as your laptop.\n\nTo make the results identical on both systems, use a lock file.  \nA tool like `pip-compile` or `poetry` can create a file with all exact versions and dependencies.\n\nIn short: different Python versions, different pip versions, different operating systems, missing cache, and loose version specification can cause different results.",
+              "refusal": null,
+              "reasoning": "We need to answer why `pip install -r requirements.txt` gives different results on CI vs laptop. The user wants explanation in ASD-STE100 Simplified Technical English. That means: short sentences, controlled vocabulary, no complex grammar, use approved words. We need to explain causes: different Python versions, different pip versions, different OS, dependency resolution differences (e.g., pip's resolver changed in version 20.3), cached packages, environment variables, or requirements.txt not pinned exactly (e.g., using >= or loose versions). Also mention that CI might have no cache, different platform specific wheels (e.g., Windows vs Linux). Provide clear, step-by-step reasons. Use simple terminology. Write in ASD-STE100 style.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to answer why `pip install -r requirements.txt` gives different results on CI vs laptop. The user wants explanation in ASD-STE100 Simplified Technical English. That means: short sentences, controlled vocabulary, no complex grammar, use approved words. We need to explain causes: different Python versions, different pip versions, different OS, dependency resolution differences (e.g., pip's resolver changed in version 20.3), cached packages, environment variables, or requirements.txt not pinned exactly (e.g., using >= or loose versions). Also mention that CI might have no cache, different platform specific wheels (e.g., Windows vs Linux). Provide clear, step-by-step reasons. Use simple terminology. Write in ASD-STE100 style.",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 37,
+          "completion_tokens": 544,
+          "total_tokens": 581,
+          "cost": 5.04e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 5.04e-05,
+            "upstream_inference_prompt_cost": 1.6576e-06,
+            "upstream_inference_completions_cost": 4.87424e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 149,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:12:31.451Z",
+      "model": "deepseek/deepseek-v4-flash-20260423",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1153,
+      "moderation_latency": null,
+      "generation_time": 6787,
+      "tokens_prompt": 39,
+      "tokens_completion": 644,
+      "native_tokens_prompt": 37,
+      "native_tokens_completion": 544,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 149,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 5.04e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159551-6CxgOLiElKx1eNrjJlgZ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159551-xJMW6eD0SjeE5D3U3cTz",
+      "upstream_id": "as-gjnawae0eh",
+      "provider_responses": [
+        {
+          "endpoint_id": "fa22fe84-7ea9-49b0-a8eb-4d87ede9de31",
+          "id": "as-gjnawae0eh",
+          "is_byok": false,
+          "latency": 1153,
+          "model_permaslug": "deepseek/deepseek-v4-flash-20260423",
+          "provider_name": "Baidu",
+          "status": 200
+        }
+      ],
+      "total_cost": 5.04e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Baidu",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

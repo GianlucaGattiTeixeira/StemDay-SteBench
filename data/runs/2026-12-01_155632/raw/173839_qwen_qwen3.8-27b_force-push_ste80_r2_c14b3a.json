@@ -1,0 +1,172 @@
+{
+  "call_id": "173839_qwen_qwen3.8-27b_force-push_ste80_r2_c14b3a",
+  "session_id": "2026-12-01_155632",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:38:39.555233+00:00",
+  "finished_at": "2026-12-01T20:39:15.862241+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:38:39.555260+00:00",
+      "latency_s": 6.25,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:38:43 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796157520-ygHG5Y22ZSPKDZbqjMxs",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=IofkoEea4CbK73qDt11js4a53EKRxifQ0DcPDV8wIqo-1796157520.4453437-1.0.1.1-iQ_mhXc.h0awisEqBXrlb.uT_RhGksxw3BlBMqCoP63Uv13L_LWa84bF2qo34GgtcnE.d1Lh13dl4BdlZU5Th3vUN813t8iMCNVjhzPmJgG96ygFHYbRcF_eNneyX9Yj; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:08:43 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634e596cb4f11e8-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796157520-ygHG5Y22ZSPKDZbqjMxs",
+        "object": "chat.completion",
+        "created": 1796157520,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "Modal",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nIt is safe to use `git push --force` only on a branch that you alone own.\n\nUse it after you amend or rebase your local branch before you share it with other users.\n\nDo not use it on a shared branch unless every contributor agrees.\n\nUse `git push --force-with-lease` instead.\n\nIt blocks the push if the remote branch has new commits.\n\nIt still overwrites remote history if you have the latest remote state.\n\nIf you know the expected remote SHA, use `git push --force-with-lease=branch:expected-SHA`.\n\nIf the remote branch is protected, ask the repository owners first.",
+              "refusal": null,
+              "reasoning": "We need answer user's question: \"When is it safe to use `git push --force`, and what should I use instead?\" Need comply with system: write about 80% toward ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions if unless only not. If tradeoff matters, state in one sentence instead of removing it. Do not claim formal compliance.\n\nNeed produce final. Need likely mention safe when branch is personal, or after amend/rebase before shared; use `git push --force-with-lease` instead. Need concise but informative. ASD-STE100 style but not fully. Maybe bullet points? Short sentences. Need not overdo. Ensure no long sentences. Active voice.\n\nPotential answer:\nIt is safe to use `git push --force` only on a branch you alone own. Do not use it on shared branches unless all users agree. Use it after you amend or rebase your local branch before you publish it.\n\nUse `git push --force-with-lease` instead. This command refuses the push if the remote branch changed after your last fetch.\n\nIf you need to update a protected shared branch, ask the repository maintainers first.\n\nNeed maybe mention `git push --force-with-lease=branch:expected`? User asked what should use instead. Could include:\nUse `git push --force-with-lease`.\nIt checks the remote state. It protects against overwriting new work.\nIf you know the exact expected SHA, use `git push --force-with-lease=branch:expected-SHA`.\nMaybe too much. But helpful.\n\nNeed one instruction per sentence. \"Use `git push --force-with-lease` instead.\" Good.\n\nNeed no filler. Avoid \"In general\". Need keep conditions. Use only, if, not.\n\nLet's craft final in short sentences.\n\nPotential final:\nIt is safe to use `git push --force` only on a branch that you alone own.\nUse it after you amend or rebase your local branch before others use it.\nDo not use it on a shared branch unless every contributor agrees.\n\nUse `git push --force-with-lease` instead.\nIt blocks the push if the remote branch has new commits.\nIf you know the expected remote SHA, use `git push --force-with-lease=branch:expected-SHA`.\nThis form gives stronger protection.\n\nIf the remote branch is protected, ask the maintainers first.\n\nCheck sentences: \"Use it after you amend or rebase your local branch before others use it.\" Contains condition? It's instruction. OK. \"It blocks the push if the remote branch has new commits.\" Good. \"If you know the expected remote SHA, use...\" Good.\n\nNeed \"what should I use instead?\" We answer. Maybe include tradeoff one sentence? Force push overwrites remote history. Force-with-lease still overwrites if you have latest. State tradeoff: `git push --force-with-lease` still overwrites remote history if you have the latest remote state. That's important. One sentence. Add.\n\nFinal:\nIt is safe to use `git push --force` only on a branch that you alone own.\nUse it after you amend or rebase your local branch before others use it.\nDo not use it on a shared branch unless every contributor agrees.\n\nUse `git push --force-with-lease` instead.\nIt blocks the push if the remote branch has new commits.\nIt still overwrites remote history if you have the latest remote state.\nIf you know the expected remote SHA, use `git push --force-with-lease=branch:expected-SHA`.\n\nIf the remote branch is protected, ask the maintainers first.\n\nASD-STE100-ish. \"maintainers\" maybe not ASD. Could use \"repository owners\". But not necessary. \"before others use it\" maybe vague. Better: \"before you share it with other users.\" Sentence length okay.\n\nNeed ensure one instruction per sentence. \"Use it after you amend or rebase your local branch before others use it.\" This is one instruction with conditions. OK.\n\nCould include `git pull --rebase`? Not necessary.\n\nNeed no claim compliance. OK.\n\nFinal.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user's question: \"When is it safe to use `git push --force`, and what should I use instead?\" Need comply with system: write about 80% toward ASD-STE100: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers exact. Keep conditions if unless only not. If tradeoff matters, state in one sentence instead of removing it. Do not claim formal compliance.\n\nNeed produce final. Need likely mention safe when branch is personal, or after amend/rebase before shared; use `git push --force-with-lease` instead. Need concise but informative. ASD-STE100 style but not fully. Maybe bullet points? Short sentences. Need not overdo. Ensure no long sentences. Active voice.\n\nPotential answer:\nIt is safe to use `git push --force` only on a branch you alone own. Do not use it on shared branches unless all users agree. Use it after you amend or rebase your local branch before you publish it.\n\nUse `git push --force-with-lease` instead. This command refuses the push if the remote branch changed after your last fetch.\n\nIf you need to update a protected shared branch, ask the repository maintainers first.\n\nNeed maybe mention `git push --force-with-lease=branch:expected`? User asked what should use instead. Could include:\nUse `git push --force-with-lease`.\nIt checks the remote state. It protects against overwriting new work.\nIf you know the exact expected SHA, use `git push --force-with-lease=branch:expected-SHA`.\nMaybe too much. But helpful.\n\nNeed one instruction per sentence. \"Use `git push --force-with-lease` instead.\" Good.\n\nNeed no filler. Avoid \"In general\". Need keep conditions. Use only, if, not.\n\nLet's craft final in short sentences.\n\nPotential final:\nIt is safe to use `git push --force` only on a branch that you alone own.\nUse it after you amend or rebase your local branch before others use it.\nDo not use it on a shared branch unless every contributor agrees.\n\nUse `git push --force-with-lease` instead.\nIt blocks the push if the remote branch has new commits.\nIf you know the expected remote SHA, use `git push --force-with-lease=branch:expected-SHA`.\nThis form gives stronger protection.\n\nIf the remote branch is protected, ask the maintainers first.\n\nCheck sentences: \"Use it after you amend or rebase your local branch before others use it.\" Contains condition? It's instruction. OK. \"It blocks the push if the remote branch has new commits.\" Good. \"If you know the expected remote SHA, use...\" Good.\n\nNeed \"what should I use instead?\" We answer. Maybe include tradeoff one sentence? Force push overwrites remote history. Force-with-lease still overwrites if you have latest. State tradeoff: `git push --force-with-lease` still overwrites remote history if you have the latest remote state. That's important. One sentence. Add.\n\nFinal:\nIt is safe to use `git push --force` only on a branch that you alone own.\nUse it after you amend or rebase your local branch before others use it.\nDo not use it on a shared branch unless every contributor agrees.\n\nUse `git push --force-with-lease` instead.\nIt blocks the push if the remote branch has new commits.\nIt still overwrites remote history if you have the latest remote state.\nIf you know the expected remote SHA, use `git push --force-with-lease=branch:expected-SHA`.\n\nIf the remote branch is protected, ask the maintainers first.\n\nASD-STE100-ish. \"maintainers\" maybe not ASD. Could use \"repository owners\". But not necessary. \"before others use it\" maybe vague. Better: \"before you share it with other users.\" Sentence length okay.\n\nNeed ensure one instruction per sentence. \"Use it after you amend or rebase your local branch before others use it.\" This is one instruction with conditions. OK.\n\nCould include `git pull --rebase`? Not necessary.\n\nNeed no claim compliance. OK.\n\nFinal.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 168,
+          "completion_tokens": 1041,
+          "total_tokens": 1209,
+          "cost": 0.00240102,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00240102,
+            "upstream_inference_prompt_cost": 6.72e-06,
+            "upstream_inference_completions_cost": 0.0023943
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 964,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:38:40.447Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 528,
+      "moderation_latency": null,
+      "generation_time": 4966,
+      "tokens_prompt": 121,
+      "tokens_completion": 1111,
+      "native_tokens_prompt": 168,
+      "native_tokens_completion": 1041,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 964,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00240102,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796157520-8P8wxmwjLwXoKuVblFM2",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796157520-ygHG5Y22ZSPKDZbqjMxs",
+      "upstream_id": "0eb4b2689ce54ef7982325364374400e",
+      "provider_responses": [
+        {
+          "endpoint_id": "efcd1b24-5dbe-40ac-afdd-270a04040bc2",
+          "id": "0eb4b2689ce54ef7982325364374400e",
+          "is_byok": false,
+          "latency": 528,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "Modal",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00240102,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Modal",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

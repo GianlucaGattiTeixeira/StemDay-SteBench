@@ -1,0 +1,130 @@
+{
+  "call_id": "161605_openai_gpt-6-luna_pip-ci_ste80_r1_e7564e",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "pip-ci",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:16:05.315123+00:00",
+  "finished_at": "2026-12-01T19:16:47.698903+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:16:05.315147+00:00",
+      "latency_s": 5.51,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:16:08 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=5,cfOrigin;dur=0,cfWorker;dur=3014",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152565-2Dg9QB6UidVZt5PiUDFt",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=diF2s8gMyYb1iOOJkokI0Xsmk_0bjFRyR5eh8UX6uO8-1796152565.1729057-1.0.1.1-dh_infp9eD5ghwwdRdZ421P0SAmz6JOxXiOxwz0YM6nNN9Z6wEGg2VKmf6AfUJRLQh_QKf9MPLCUgd1L6zAl6a36XsNfaFcLKU2GhRDMHKVAKqRi6U7.pnIaBtE45B7m; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:46:08 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6346c9c5f270ba0-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152565-2Dg9QB6UidVZt5PiUDFt",
+        "object": "chat.completion",
+        "created": 1796152565,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "`pip install -r requirements.txt` can install different packages because `requirements.txt` may not fully specify the environment.\n\nCommon causes:\n\n- Different Python or `pip` versions can resolve dependencies differently.\n- Version ranges or unpinned dependencies allow newer releases.\n- Environment markers can select different packages for different Python versions or platforms.\n- CI and your laptop may use different package indexes, caches, or pre-installed packages.\n- Some packages build differently when the operating system or system libraries differ.\n\nCompare the environments:\n\n```text\npython --version\npython -m pip --version\npython -m pip freeze\n```\n\nFor more repeatable installs, pin exact versions for direct and transitive dependencies. Use the same Python version, platform, and package index in both environments. A lock file with hashes can improve repeatability, but different platforms may need separate lock files.",
+              "refusal": null,
+              "reasoning": "**Providing clear diagnostic steps**\n\nI need to give an explanatory answer that’s concise. Since the user is asking general questions, I should include causes and diagnostic steps, using short, active sentences. It's important to mention aspects like environment specifics, Python and pip versions, and any platform-related factors. Each instruction should be straightforward, maybe with commands included, but not overwhelming. It’s crucial to clarify that `requirements.txt` does not always guarantee an identical environment. I'll keep it technical yet accessible.**Identifying common causes of issues**\n\nI want to highlight common causes for package installation issues, like different Python or pip versions, unpinned dependencies, and platform-specific factors. It's essential to check cache and build dependencies too. I should compare outputs from commands like `python --version` and `pip freeze`. Using `pip install --report install-report.json` can help identify supported versions. It's best to pin dependencies for reliability. I must ensure to keep every detail, like command syntax and error messages, exactly as written for clarity and accuracy.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Providing clear diagnostic steps**\n\nI need to give an explanatory answer that’s concise. Since the user is asking general questions, I should include causes and diagnostic steps, using short, active sentences. It's important to mention aspects like environment specifics, Python and pip versions, and any platform-related factors. Each instruction should be straightforward, maybe with commands included, but not overwhelming. It’s crucial to clarify that `requirements.txt` does not always guarantee an identical environment. I'll keep it technical yet accessible.**Identifying common causes of issues**\n\nI want to highlight common causes for package installation issues, like different Python or pip versions, unpinned dependencies, and platform-specific factors. It's essential to check cache and build dependencies too. I should compare outputs from commands like `python --version` and `pip freeze`. Using `pip install --report install-report.json` can help identify supported versions. It's best to pin dependencies for reliability. I must ensure to keep every detail, like command syntax and error messages, exactly as written for clarity and accuracy.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDxz6a5zHvUX7L_pp3f2OV9t0adNJnlgBqS4C6Q6r1QsytthyNAtAAiXqLJC4fvSDEzyIWw7_tHGdlbePgVj9IgmL3LUvii4vAqhJYHzc_EcrtEpANkG6fOlrSlBQ9xH_n8W-8rYIY8_yt-nZvl0is4GQWJLXOE7UeWcIxvAlzx2fBDAvrjOBfcbhmDv1_017b1ByOZVtXDo0tAQwtmRxomTPI-7XU6oruP6QpUnvBK_j_Ty8KLn2gr0Dr9xH2JT4lLkdS-HrbgmROIEZPoVLAK6d9dGfDnvi8fjfgATQRrmUfrp7MqgGAwoPfVJYiTQpuQNQaq5NwknCy4TqtnWd8uAPBBh8c6LtXZzpGvn86YI3_Y-PZ0HlBxCJQX8JnvpLzC4TkMqjvchQT7q5Xd4ajXrJS3w4cOT8nqvsNYYZtXmzWV5Lc69VewuzB-SHQOU4b8Oq1F8PhD6zjSzgLxpE9P1FBWxhhp5M7cDGJ3kYre0MmOcA-XR0ZbCVyOVx8a6Mm1U20Yu1yesw-zNwhfSi6h7A5Smk7cb423ox9GU4DuhqzhnNRY9pti79yuDKx8v78S9ue3C4OgqvkPyXWiDWzgq12oyBLPzc2Jsud432RJ7pegpO8GDkAnHfz2ZNuCGPPXXDMGwtlDmMpVvNoc4RPgwNQHmzf8eoBD9-Gsokp65-vihpFg2AXAceHMhuGDtBLefCHg50tplw-0UYXDqaxrJsEV55R8S5A36P1XHYZ9u42Xd4geQrWZgkORJhhGxtC8VEw0Qgc-waqy0WwM92g9BE-N0ICP0pZjBfhfEkQKcD94caTQoqUTfTD0_cCWssQ5l__70Z_DLz9HKG5po9pEw7FIlWRSudfzU5zh2Ej9efzxIFSpI4JzU9e-aousgfKqzuItyCCLXj4u36wjSRsZfsT80an5ZDjUtolCJ0tJ0Z9oAZPkobSlBoYcbLh6wb3Yl93lTp8Eob-VFJUUnKMY5Q4MLt7_nZTzVJnphKBtFFB90J0a2cDVFEDlN6xyNytnss7c0STCc728uwk4cEcZ-FlUrvY6cAyFmThtPTuy16vD-ntRf00bvG1JNOmBNagrKHkvZrhqkKfLwiFeQAjxRL7qVyzpQ47XK04YoYv6az5KWmtViRozJlsxD5nW4ffgAoIOBknYPjsVTe-37i1n-5SCjem0agLNYQ7q1uBjdv4Z54AEa_xGmq67mYCjpCRX77TLCQtFGsBUnjvCdltvwishHIeE_3-S6aFCfLTU0T2znOzkIipVslEMNQUyOXL-80Jeq3VrtRULhQfFT9d8XmHD5ZxxjPBU7Cz5OTENehSFXs3QYC5yrxAeG6gKKIbTmSY3MUxqcMUZzCs2Ze76PVToagpLMTUpg5P-X-sXDvi0m1jkMVMAgU1_eGdc8XVQdMspdPF9LJMhkmXftq_7w-qnb-8Ll6NDAk2e36LOeuSVuvZYwU52-SAihi8IN6MQClt2UtsvjFNbzBdMfsWELOK4g5YsGAMhz2_YQ1gyAnK4JrWcDimtZAjovPndcMbxBMMJ8xeTvzx2FKEben99WitDxi5E1_yOYJ8mX4RHj_TB0V-lMrY-LCxNEfw52LTXMkuaYIdySsjByBxfPCz6LGAZmUKcLUpD19EomWoksO_A8sadpH0y7RgEqR_LOiG13yJYEli4DnfywRAiJSPI8hKtczSBGnDzX7Tot95lbEWkG41YdUXem8QHDb_fxPy1huiqOdI8FCwVfopDnlsm-8bcl1H5K0I657_cwn7s6C9mrsgfbvjHHuNaDSXVyGQrtO7feSqnVz6cQ7EHDjfubij5isT4PaJroGyis7aYTj5QtDg5o6CdnIC8LF2R_JiAn14GOqMkxnCZWZbz46yUNQFSulp6dK-ZYYLCgZOgthDP76ocfEKNthvUKxPAM5SiZIwkaHjccBViphZrAjI5pme7VmUeKRCycVWwuiw42e_4uczWJZms_K_IHG-0mbT3Qe3ACfGoPzSQuuu-qBnwrpS3foUqWMqeM7bMrTASwaJrXQy9cE2XSNk-L67-UadD1uVRrArG7E84GaTBLJ24Ot4C0BqMdhgqAxwYnovKI25X_2k4-Upa7xgMTBtjnGPYdTn_ZmQdCPQ5sj_soDRa2qEChPSh-r5RNAiwRJxbQnQJQSNJTVmF7ynsldSE34jghaqhe2L9DgkpFN0Md5ld-MYcbfG2YjClXS7RCxyzKhncR2lvur-6HjjISUfxkusHtLtbsyABTO2TpvSSU03HspweJ9eZVedHUZVdy-iNrR6YyvKjMTdUtKuJF5hPA7jxvhNp6gHvKCN1Ezh6S8ivQXFz0k0heul4bKM5gkZhC37Jz3tc1ujwTDzChGG6t47NuMm8yZ4ewlHMHcFwc80umIa3o8bgKwtesgfTaIrhKc4mtHIiYXDdS3M-vjtp7v7BR4qVQGte9cTfOdee9HDy2vByXYDklVbj2iG-r0mpWRiC1wQOrb3kapRW82qyAw8SUJqkHn9kzwugCCUebEMH4sGvna0dgg7SXo1Xo0RaUdzTZi7weTx5uYw_qIVeGWCdR6fDTnCMbgMhnxJO5bCWRBA4kiTD6BcWTBY126D8192cgrNa2sqvA591uSO7DbyygwKTg3CchVIHklmyScAWL9wBOByWhuJe8earBpVn4SUmEmfoo0wIoqZ-jOd2ITens7SzzXHC9jeOXm_N0a3Vs7WjHhYfLPPjpGE8BPUreKXox7wDgaO94k5CPxWK5ZWMnzcOW-ZL6_Uw_VGtQPfCQ8tjlcudpK6R6aEIWAiLvYgWq53ZPsudxDKtpRcIoQtkzVtgNLgY1__7oCWg0rlAQrYAnBSPsvJRfF0kmItvl20ZcUFzDVWomzKUwJwOR9liTsAB1VU1MK0og5FrjP_nFugOqWpGIAFu_Vu4N8RBgRfa4QmFkWqkfyWXPTCi8E-tXNVpHD-i2gjBeZP8U-U6JQf5-3OdyVhjj8XtrMBafRnrSAla3aG34tMR1J05kMRatgmyBTID1dadysVdl4Bmj7p04bBHxiJgVXkLdqsmvbOgbCL4aa3JDHiOB6K1AkyIOpV7WT06vOgsnXVhcOJoaRosU6lleJd5zEOGZ45qP8_TopaWKXz5l9zMqhYDlcnZFXKQCtlwb5sGXexWGwzKkABeBWYavIVck1X8kbqcQRdrsRR0Dn9OJHc-97NV9VuQYBSWJltdzdYNFj1zPYJVet5P41Wb9Db3m8jSaNEa9sZy9XxzqEJdel7jCBCOsoCGGGhc864iSCbz9tXPg8fBSn-k_BI0wLjrjBXzbQajZDP_pnBQ-nHqoqjTzR3rj8y1r_GhstfaGQPFJow-cCNKM_SKoLtxNiNJhAo8iGAVsjfMuDlZLA1UiYRp_Qoi1grbOWy44rzAlRyUAsT5PxNo7q6T3Jvm8cnfY5b_J2Mr_v_xi-g8BmZR8SxM-DH0wSbOg9J4LSsOkbqYS4EreMu92ApB79BdMHBJIFZBsSda50gjeDQq_e77G2RI_7bnwaT_IEpcVA8-jM1QUuRFDh9kbucCgSYw7GpA8vXJ88DNRmQsNjNw2gDYU7z8Ery_Bf4OVLFNOQnFesPM9veCR9x2wZryu_eS4oclXQiAkvYjOan0fM0hx2sKN0rIc1wwLxCymM9GD7z2iChPPOpGAveK1_p3yGUmKc-OZwjkA0vNgFIp-UFift_ST0hH76RgBbAKz3KeW9f7GqM8ecaL0nbu_diw3tB_dNKUKtRhWL-_RZXluSbw48yjCVqoLbr6IU5IdGD52YJx43T2W1DkWylUZUR9BsrnN7ie6sofiuIvbNbDfmRkLbklI8_5d1khO6xHKYK_mbwqgBnx00LIETjuDt9mxOr1SILxXltnDjX0ANLR72fk17v0bshmdxfHaKteChhIMa1_uEP6D-9c0Tn92cX_dDSkLsSLzkuHjHfn8R5NF2odmZQm2cERRSYjemOiHal3uFZLqDFR2hpSbGGQ9J_hbMJ6IK5A_3pBYxEPA7q_rqgDosOFZwNCBT4E2uEUedqofMoJScqpioPlmS-ONbQw1opOXw2wh-ycQFMw0X_4ISVtLtYp6NfcsG98b7lKD5iyJuCLZDDGQ5jPFGSU3tjT-Px_i2bO-9bEAdpxEUYQCSHzJjw1k-Ghqtlf1hWXR6SW8WnShEBqwPK_A-Ut5_OhlID8mua8btLGGwaQNC8eriyTo99RBahT_GehcGZX-vtln5HSAXUCky-GuJ0N6CVfw1fEZHhCMGCjGYzJzPksT9BCbUcSaxsNOyvM2kQ2sHwlletNeqeQUFdY-Y_NoEPH0PGhKlcvbN8w24ho3OLiUrS1Cvqcla69SeTcuOkz-VdPzN3f4T7hcv7YzaKjCXLm0dIiRzfbr1Fa_8MPjmNPk5JjGWC5RkuvHEXtBEB2aB5NbpjS1Q0wJH_b5Htc0m2CPDKnI-espDoHyzWJkNxSv5FkjrEYKR4dLyd2NnGpUJW_hZULP0w8v7y65Q5UAVn41zKJfJOpkTGsxQV6fIHAmdK7Fi6KbWqtfb9MzMZ0u6vnD9Qe3ofKlooXdeg4Av4mBylGUnYNjNAUG5WOuVgbMwS8X2YVTvaihKzLc_MNdJSgKw2l4dvJovKR8OMq0kC-gjfLbGTG6kVo50PwGlUQiNCU58SShBEbVtfQbnZ9yj73RUlEmTIPzCF8vqUbnkKuRw5CWxKGlpfFs1VV-cel8BUnlmGp7Jk6FjvKCYCQAsSrlMRmYLtiaMwrNvVPoAzlVJiek5GzqPLDFmEKXZ6HVGL2_eussQTlWpgmHosQmpOQXGCOO7ZNb1_uYIBRbm9YndPR2YbZ1VuElg0HEL2Cu57LSS4ftNWZFwG3a3Inya8BifzUaHndsvafauRRjzV-SmRlslvST-_Sjl0B98mrqNur4eTM-tRmW2-NX27lycv91w-jYOUR5RXcQFsv4FcrbAzXYpOGBcYF0fNMAcDiz0_QRWCCwOiUus4T69Y6eBdZVa_tPDl1Nh6XEJLumxoqzSkF9ejy6JKwiZIX7uutjEiSUkHuChJ7Yuxap0MNtVWOo2DueWNGmGVld5lJ_FSbitOtMggyIgO6b9jSga5EZFrSkfw37NxSjDsT6xFNURv30rzfjFS5Dx2--QI9BvLSRW3uhvaRBF32WgQNJkX6zETI0lAX1NxzGj8BGmvkSGhIc-q85051gPXCjafaOiUsUevKXwFAqHMuZk82x1tGG03PICFxEAaDpO4otVHNyiwrHxwkUKtJBE36QnB16q-pb7JvyG2_pBxhgnEa_vHRJd5QXnGhKsXPbClFHaObIhR-j-cbqXgeVnqW_sDbEMy5xo6hvHn7fUcPBGTXIBKDhvE9IZ3nYmdcIXlg831ew2WJ7OyJ9hBKF7kujvgmwkHFo_kEkC2S3klpm8m2NLo_2LhdU8UHrsyY27aaGjKdCW0F3bbZbGeoTHzBG74FsQHP9uvXfBPgLT7DbWAgCmnhUz5uvhgH11fxNsd-q7W6-d1JRckvl3e7476M0Wm2AHiyAPZSBbpeAczwA2XptiDzpJ4Dg7j193fc4vn7REB0E7aFLk7lLea8yKjlrkTOw_HkuzLE12KHpgH0V9mJLLHY-iSZqTAHUoaKw0S-2R1J1RLKl2mJ0-fXbfX49XRA7G5YC0-pbRh4n_UxV14_sJIGTnUXbv3EleibAYWR1gsyCVkkyx16flpT0E3wt_N4ED5cyAJGDKnrETV7inuyZAzqSk_dG6ZPAYzZnP59UA3axyOWdj-iJZpAaEtcMAIue_m1gUFj_r0_D1Q6Zi1FdUAz5NLosyiPqpcMdn5f6qrv4anTKgKBcdgcrq3pBi-OisA7fXc_JAj6qpGESNRZefutyLoAKHQw8g0WJsJzLEk6_rHEqlhPOorI0tt_bu0H21HttJGeMpg6yB1siSoUp-dJ7Sr8AKs0Ze4qZyVr7f840EmsXlS_sCuGv9IwTSWfPV4jLyvMp4qIJM6x5LTy5_9qU3h6QDga7EWKrd8yxdoMIrYMBc5RPFA_yeiPGAGGvxqqPTJUk-PtqvhV81ryiAVLkxuLa1M776oyklgYJrT0SWB1b6V7b0ArZ3IeatHZ__Z05MlsT1tNePNEcvQ2nH2lAMxrDF1PYk_UpVPmfyCtJXI1Hjh2zwU6jrOisGG4luwM_jO6vJpy05RFDMWml8dy4ihzrRrgl8Tn-mct-RmtjY4IZTnZFrMbZ38mpyUGmH4CPzFaGOG8lm4aAztoY229DFO0k2LowwKrORN_rSPoxjwf94J_kru-OSHI_k_AzrtUQ74mMQb3YvSpdccoSfooTw3if-171Dr8DbXZVGunIGCvoXMlHs6gmYAruxN-LO10qQdKY6ecgSJDfQH9pWy8EYbI1l7YZaFrVjoKTbHltZUzcwdoRsmyuXJZoLqYyeMjJfo4xM4nzjmpOg_SMbIfEuEpeweghrbdkSR73WF9Z85_P_D6XHRd5f4fRRTEHwMb5A2CXT-FGkx6ztxVPInQBVFI2_zeopJMspejMVLqXEUvD0DcLFwwCVUxpo5DeF6UVYBJRriQ6nYy48er1in-BvQyXsod0Y64n-iV3rVZxoo8GxDKjTh1kLfeneedhHIPArUomabUePf4O7tAC-n_pITbF8dU4_8SOQwjI1_ShL8fndGkv42OPJOGbeHkt0xWKBvbokLaKQeJf4P_C5VxC2rwyJs_qOOBToHZDAhTLSYw9i7OQQTk6wgF2g1u6C92Z7kbp1o_XjKhv-ZSUOojX74MXedpX9PrWT-9PX4yteQxzMEso4jAKnFxdvNe2ZvpMauJgtXs8M9C7uEK0wfKzisGKFkCRFN4eQBbge3qrry9RNfW0V6aoaR-Xb5e9Tel5uP1TRHYffSc8Wkkqr7pUl80OfmEcy098k2EMmTeeDHnddmhWcYiEtjFzS6_GEH1Q8pWzqSXfEwZIhU4Tbj1n7UrHRHdrJTmUdg3T63vEk-snNXQ_oywaDE9VnJ3p6GA5cJIMoBIt_yksXsKL7AazrYGcgWd6Mz7uliearXM7pewhHf-Z453f9DnJDk4rQ6CiJushkquYnH5udumErtyRlR2kJ4gelgA9yYYxJOteQy3jZogr4Z_PZddBzH97yKvuvUN6ZVRR4nKo7ajovjOtF-R5vDj50HN_peWHNED8OKe9_tfcmbFtQTz-LT6fxm9VFsp65-PbG-6VOABp9Nl69rZYzqDJ2VrKzmo7Q1xYnGcXnss7vT1TnlGToDSvPwGlLHhCqoME5Zf4nq34NOVrqlEvCtGFiSxjZIyNfTl88Tq6h3gWZGE5l3txgchSplhJ71rQGJ82hRyCs2a5bY1-PR8h3N8NbeQhpTrvhONK2N1u6iEJUFoZiXvdaKqF2nQy3ci5sXEotqaB1KaSariK2Tavcb2jJgSsfzSjSVZWM17SLYHPdCFhCNbu_4KrzVHPpfyaXZ_FZYhLs8LlyQVLsuEFDjxKR6J_4z1BVcV_HTrmINmNcoNQWVJY_WBAU7KIUsl1f9U3WkpX09azz_xLak6zoF-fd6EWjX_pWQVemV72COrxuxw78Fc9OE8E408VWrfFUK2xm2iIDCbOzVdX8Nk4EhZgJyuaXX04rk8Fm2oX5_ZArHPggkJ1F9ugbXAIuHSFe55XdizoC7YtAWnpqxC2Tgqi2Ukw-oB-xOp2eKKxM1hrUyg2o7zQCXiESkYcKfP45VMCOh-Db2gjGf7rtuBaGDG23b9i4Qda5Te6NsJrjftN_rcC8guo2Bbw59LympzDFjrHQzbwCysA4cbfSMlw_DkkqPsQCrF2N74zBevu2-4xPz24o6YptMoyATy4Fu404OvbAIopAqZILwlq7xjmqljuMuhuiqUopASH7p4eo_IurnNNjtZ4Umz_UhrhMfGoNHRE1jgP61ZGYwpogzcfqze3kmWhsHTijKUNWfET30lV6u3ZrKfqGAaHTFOyW--gG7GJ4AOoWMk5QfgwgaQIOkvoYrqpaKsSbghZlkj86NQptHpRkr2pQvoDMta3oVYZ7FEafEayuxIMfCdiDOXZrV3YnQU8gwMIjo54K89pOQGJM9XnK3S03sWnkFmsTObjiv5YypUi1rHGMpEyp6hrl_fKi7GIpx6vOb7sPPG4H9THG2_oUfx77jVqD318N30onQe2twlI9KAbTJ0jPmF6EgpFsZJRpnN53ONjQssdC-HsC4krTcP0PJrOTw6LPcPKQgEcV1Y3WLLc99Gjc5nLFiHUCOzVDoYghxDOuPawppQWPYFzSSnCUkqeyUChJMZozVyBQGnhr5ZTlQr1EBHR25v_GIjAoQ85UIiPRcz0wDblfveb53Gj8_K0ZRFa7zrMooF1jX4yut95OdiQ=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_05baf4eab8c80f9e016b0f1cf5f30c87d1a43c8b1b0fc33ee9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 123,
+          "completion_tokens": 604,
+          "total_tokens": 727,
+          "cost": 0.0003143,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0003143,
+            "upstream_inference_prompt_cost": 1.23e-05,
+            "upstream_inference_completions_cost": 0.000302
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 424,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152565-2Dg9QB6UidVZt5PiUDFt not found",
+        "code": 404
+      }
+    }
+  }
+}

@@ -1,0 +1,168 @@
+{
+  "call_id": "182829_anthropic_claude-haiku-5.5_fastapi-timeout_plain_r3_bf4735",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:28:29.939774+00:00",
+  "finished_at": "2026-12-01T21:29:05.037295+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:28:29.939799+00:00",
+      "latency_s": 7.93,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:28:32 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3007",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160509-IHViIp5an8QoFUxyONjB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;4c8a49a2-f017-4893-9ccf-d509b5d3cb70",
+        "set-cookie": "__cf_bm=BxU7vPYL6R0gfYLS2x0a6P5z9zYITyz9qUkTcHU2smo-1796160509.751793-1.0.1.1-jI4P.5UfJGSRatFVroRpE9LzOicBBkZ49GdyqO85QSOXfzzEZz8KkmPoNRyKZYG4M9mSzvkNLNhMdjxiAnWBCmIEyFRemOtLhBv1uQRWEXWu8DQjtpaYcho6TAMicfpk; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:58:32 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6352e91fc5bca16-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160509-IHViIp5an8QoFUxyONjB",
+        "object": "chat.completion",
+        "created": 1796160509,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "A timeout at exactly 60 seconds almost always points to a proxy timeout, not a bug in your FastAPI code. Since it works under uvicorn directly, the request is probably being cut off between the client and the app.\n\n**1. Check the nginx error log first**\n\n```bash\nsudo tail -f /var/log/nginx/error.log\n```\n\nLook for: `upstream timed out (110: Connection timed out) while reading response header from upstream`. That confirms nginx gave up waiting on your app.\n\n**2. Check nginx proxy timeouts**\n\nThe default `proxy_read_timeout` is 60s, which matches your symptom. In the `location` block that proxies to FastAPI:\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_connect_timeout 60s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n    proxy_set_header Host $host;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n}\n```\n\nThen `sudo nginx -t && sudo systemctl reload nginx`. Raising the timeout is fine for legitimately slow requests, but if the endpoint takes minutes, consider a background job pattern (return a job ID, poll for the result) instead.\n\n**3. Check for upstream timeouts further out**\n\nIf nginx is behind something else, that layer may have its own limit:\n- **AWS ALB:** idle timeout defaults to 60s (Load Balancer attributes).\n- **Cloudflare:** 100s on most plans, and proxied responses can hit that limit.\n- **Kubernetes ingress (ingress-nginx):** uses `nginx.ingress.kubernetes.io/proxy-read-timeout` annotations.\n- **Other proxies or API gateways:** check their timeout settings too.\n\n**4. Check your app server**\n\n- If you run gunicorn, its `--timeout` (default 30s) kills workers that don't respond. Use `gunicorn -k uvicorn.workers.UvicornWorker --timeout 300`.\n- Make sure you're not running a single worker that is blocked by other requests.\n\n**5. Check whether the endpoint blocks the event loop**\n\nLocally it might look fine, but under load or with many concurrent requests:\n- Synchronous calls (`requests`, blocking DB drivers, `time.sleep`, CPU-heavy work) inside `async def` block the entire event loop.\n- Use `def` (not `async def`) for blocking handlers, so FastAPI runs them in a threadpool, or use async libraries (`httpx`, `asyncpg`, `asyncio.sleep`).\n- Offload CPU-heavy work to a process pool or task queue.\n\n**6. Check for buffering or streaming issues**\n\nIf the endpoint streams responses, add `proxy_buffering off;` in nginx. Also make sure the response is actually flushing.\n\n**7. Confirm the client isn't the one timing out**\n\nTest with curl directly against the upstream, bypassing nginx, then through nginx:\n\n```bash\ntime curl -v http://127.0.0.1:8000/your-endpoint\ntime curl -v https://yourdomain/your-endpoint\n```\n\nIf the first succeeds and the second fails at ~60s, it's the proxy layer.\n\n**Most likely fix:** raise `proxy_read_timeout` (and `proxy_send_timeout`) in nginx, then check any load balancer or CDN in front of it. If the endpoint genuinely needs more than a minute, move the work to a background task.\n\nIf you share your nginx config, the endpoint code, and how you run the app (gunicorn, Docker, Kubernetes, etc.), I can point to the exact cause.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQSvAoKEAgUGAI4AUIIdGhpbmtpbmcSDASEUtsM8woji1NdvhoMsiQCkD4XkERAqpivIjBD/R2gTTXLIsz7RZUcSPrNi1RZwkHjgjwJZX+1+XhCSpztVXJyBOsbjBKQ7tg+bUwq2QkUVuumNqjp0yIJSt7dEYo+IDn0JwRCE4kB0pHAg1EWiPiZpY41VlretRpsmBjfjRdMl/N6wPyCagDAw3ABjxNHVI7uvmtf3qDo341wSI2YTCmhd/bkJIaYX5O19b5HcSPFabEGUaPw9r1Q4Fe1Xx5y5HR9I9hfX+GNmulATHeG7K85H1Ih1C2gqfZtg2XF6wJQ6k+JdeVTlwbDo+5c1yo/JYoMWXgCCR+rhPkcQGlKADy2J97V46g27ybu0VvZhE1nr5NQHzwvbzGGrkRs8/5zA8rufYO+O5dtBUM9ShdJJTFSf2SWZ4lUGJJrPGfKTlzTX4s0W02J6zcXAgAGQWShFMM4gl5mtj/VSngPvB0HMLPpNALUWW21EmDDkB+3UfF4Cb0qrvkB1ZGueeTKWE6FUIhnLd5aHHkDH0NIb+3INhpZu10jYGxnwhYeKDSaGVqD9zHidHCR7xXtYN3tQFjbMtnIlsKEp8c+cypG5KdCmSGdcrRTvfwsFjmLrcrXakp/qtgY31Hb5lRvdW+ttdpL9BZgjVdKtCCmA7QBw91s+r2uE6PK0IWoq19Af3bkpWZKNuBNvzasgQIQaQvAK+mBUJ5ZF1olGCqc1bEbQuL2HfUtWkV6ePe61W3DEZsOHzu5L/T0IZJRe56jEuGdE8jsJhxod43P5UwZkIssIbWGk1aRT3LPoaFb8w8w3Ynx4kO72cNUq6Am0JK1r5HBjHbGVPHMnC4UQL13FSjH52dwmO1qw3NTUMhF2DjEJMTBj42iJZFagp+XAGWU4j3OvaHHbdMGfjYi0dG+Cpk4VwhQK1mxjg6XdZVrcRyrofI9GxN8kWSluSSLGDOc58mfbOQmKO/3/rbdvvVjp+gwQE99IS/+kV5BaeIFBsV0majaavFab+JrHr7ECHAzDHqbRL9R8pTB86Io3Vx9pkWpjPmHDbgmKvuJygQ38SwyKdrwJGBt4OpJtNeLaAmw+eL5O1ZjH56knGvVWlfebW+Id8+LtiVfCyrkETkDR7RTZqUY88lBmFuGKX9sEGtyo3++OX8bwTvAHdN41DDUT+2a/OyT3JVFHNvxcheWQIwoISdiAiWnO1+B0OY8W5MfmSF0Wow4bgQ5PM1l3aBfzhl9OWajrKYBl2iISiPcjoExunEwru3D3wZ44FcgRykzIBUt9FTHEa93yQxoVV69esf1+aWkQxXX9/gibx3VrRO+qa3nweYX4OlGCQSwh16258+ZMR+W7pKmcnUa85E14CzD6dq1W5Jnr3JojDYdQGmDmQ6K18cGhJ8xmszk4sBjgffQkgQUtMP7Emyp7i4cpqirZ1ter+PWk2VhY3yqHjRrpqbN4CpRsxMQmvEOCPelj7rRjX+Tfm5O8GjMoyqI2Ahci1PTa/sZRFbEnTC5vsqUS6uH9CsgmBLkqLDjDHSzo75F4W3jS9b86iCvvqFqeimy3t/TE/qC03sQvJqfSVGt5pZVzuYsUImSnHrmEraQ57pkeuRsijj+kRFpUX87PUoBO0VbNpVjlufSk5IAU+zuYt864cqNtllCxhKiqPlC+GBEZb7kX5T0WfJPNQOZPuPRm5R8pKA6Zv+RjuzENVc5n55JVpB9UHsfZlBbmi8wC9Xln7XW9jaJqWrNMV31dBFTLKxMf3VPbB6n/UF7cBgB.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 48,
+          "completion_tokens": 1542,
+          "total_tokens": 1590,
+          "cost": 0.0007758,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0007758,
+            "upstream_inference_prompt_cost": 4.8e-06,
+            "upstream_inference_completions_cost": 0.000771
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 281,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:28:29.754Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2060,
+      "moderation_latency": null,
+      "generation_time": 7660,
+      "tokens_prompt": 28,
+      "tokens_completion": 818,
+      "native_tokens_prompt": 48,
+      "native_tokens_completion": 1542,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 281,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0007758,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160509-U6sLT82rhHUwEMVqZN3H",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160509-IHViIp5an8QoFUxyONjB",
+      "upstream_id": "msg_011ChbiUqmNk1k9kWLnKy9Vd",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbiUqmNk1k9kWLnKy9Vd",
+          "is_byok": false,
+          "latency": 256,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0007758,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

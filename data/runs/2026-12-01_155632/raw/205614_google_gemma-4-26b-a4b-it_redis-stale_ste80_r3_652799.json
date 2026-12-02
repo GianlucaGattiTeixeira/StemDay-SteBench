@@ -1,0 +1,164 @@
+{
+  "call_id": "205614_google_gemma-4-26b-a4b-it_redis-stale_ste80_r3_652799",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:56:14.493447+00:00",
+  "finished_at": "2026-12-01T23:56:49.826104+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:56:14.493468+00:00",
+      "latency_s": 5.16,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:56:19 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2042",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796169377-op2hjTK4ONhlqVz08qZm",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=4TW6G6Gwm92LVtbFkDWmjph8r7jfGk4WJmpJ4RxqAnc-1796169377.289212-1.0.1.1-IGRInTqFUV6fmqrUxlUx8tAtqVpnjAs5Zdre8ZaHcWHD5Xtfy0xCriTlR219PfVAr0P7I0OCq7sH2Fz0y5hKh.og8szCWulXbT373cWSDWH0thoRfaS3GDzQDrvVXtYz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:26:19 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63607100b1e9ce3-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796169377-op2hjTK4ONhlqVz08qZm",
+        "object": "chat.completion",
+        "created": 1796169377,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "NextBit",
+        "system_fingerprint": "vllm-0.34.0-d957f7d6",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "You must synchronize your database and your cache. Choose one of the three methods below.\n\n### Method 1: Cache Aside (Most Common)\nUse this method to ensure data consistency with low complexity.\n\n1. Update the database record.\n2. Delete the cache key.\n3. The next request will miss the cache.\n4. The application reads the new data from the database.\n5. The application writes the new data to the cache.\n\n**Tradeoff:** This method causes a small performance hit during the first request after an update.\n\n### Method 2: Write Through\nUse this method if you require high data consistency.\n\n1. The application writes data to the cache.\n2. The cache updates the database immediately.\n3. The cache returns a success message only after both operations finish.\n\n**Tradeoff:** This method increases write latency.\n\n### Method 3: TTL (Time to Live)\nUse this method as a secondary safety measure.\n\n1. Set a TTL value for every key in Redis.\n2. Use the `EXPIRE` command to set a duration.\n3. Redis deletes the key automatically after the duration expires.\n\n**Note:** This method does not prevent stale data; it only limits the duration of stale data.\n\n### Common Troubleshooting Steps\n\nIf the problem continues, check these items:\n\n1. **Race Conditions:** Ensure two processes do not update the database and the cache in different orders.\n2. **Distributed Systems:** Verify that all application instances use the same Redis cluster.\n3. **Serialization Errors:** Check that your object serialization does not change the data structure during the write process.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 132,
+          "completion_tokens": 343,
+          "total_tokens": 475,
+          "cost": 9.7563e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 9.7563e-05,
+            "upstream_inference_prompt_cost": 1.0098e-05,
+            "upstream_inference_completions_cost": 8.7465e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:56:17.291Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 323,
+      "moderation_latency": null,
+      "generation_time": 1851,
+      "tokens_prompt": 124,
+      "tokens_completion": 397,
+      "native_tokens_prompt": 132,
+      "native_tokens_completion": 343,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 9.7563e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796169377-r1aAIyc8TbcnykvjeGvc",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796169377-op2hjTK4ONhlqVz08qZm",
+      "upstream_id": "chatcmpl-ba0a010d3acdef28",
+      "provider_responses": [
+        {
+          "endpoint_id": "e22ce918-7adb-4e4f-b2e2-c6c5b3066b69",
+          "id": "chatcmpl-ba0a010d3acdef28",
+          "is_byok": false,
+          "latency": 323,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "NextBit",
+          "status": 200
+        }
+      ],
+      "total_cost": 9.7563e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "NextBit",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

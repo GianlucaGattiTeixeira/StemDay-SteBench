@@ -1,0 +1,115 @@
+{
+  "call_id": "165033_google_gemma-4-26b-a4b-it_configureawait_ste80_r1_0b2c50",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:50:33.307978+00:00",
+  "finished_at": "2026-12-01T19:50:59.436683+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:50:33.307997+00:00",
+      "latency_s": 4.54,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:50:37 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=1423",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796154636-FDUC5ubbXuJIkUW1likj",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=mzd7XxQpBQDToLb0htcjP9k2NhjahkAmBYDE.3_5jqA-1796154636.2212143-1.0.1.1-aZ_O5Nlq7RtWpYga0vvrlpGnvp1yRpeu0wu6Ok0JK6dkD0nJAEIbTSClkZzc1HU9p863fHe4tBmiCdwaJSqJdqiBc2eIn05iqpDYg0UjPJQA.4DWwOLTtx1_QTKWuXbV; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:20:37 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6349f2c59bda12e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796154636-FDUC5ubbXuJIkUW1likj",
+        "object": "chat.completion",
+        "created": 1796154636,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Use `ConfigureAwait(false)` when you write library code. Use it to improve performance. Use it to prevent deadlocks in environments with a `SynchronizationContext`.\n\nIn an ASP.NET Core app on .NET 8, you do not need `ConfigureAwait(false)`. ASP.NET Core does not have a `SynchronizationContext`. \n\n### When to use `ConfigureAwait(false)`\n\n1.  **Library Development:** Use it in classes that do not depend on specific application frameworks.\n2.  **Avoid Deadlocks:** Use it if your code might run in legacy environments like WinForms or WPF. These environments use a `SynchronizationContext` that captures the current thread. \n3.  **Performance:** Use it to reduce overhead. It prevents the system from trying to return the execution to the original context.\n\n### When you do not need it\n\n1.  **ASP.NET Core:** Do not use it in your application-level code. ASP.NET Core does not use a `SynchronizationContext`. \n2.  **Console Applications:** Do not use it in standard console apps.\n\n### Tradeoffs\n\nUsing `ConfigureAwait(false)` in libraries increases complexity but prevents deadlocks in UI-based applications.\n\n### Summary Table\n\n| Environment | Use `ConfigureAwait(false)`? | Reason |\n| :--- | :--- | :--- |\n| General Library | Yes | Prevent deadlocks and improve performance. |\n| ASP.NET Core (.NET 8) | No | No `SynchronizationContext` exists. |\n| WinForms / WPF | Yes | These environments use a `SynchronizationContext`. |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 143,
+          "completion_tokens": 337,
+          "total_tokens": 480,
+          "cost": 0.00010386,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00010386,
+            "upstream_inference_prompt_cost": 1.287e-05,
+            "upstream_inference_completions_cost": 9.099e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796154636-FDUC5ubbXuJIkUW1likj not found",
+        "code": 404
+      }
+    }
+  }
+}

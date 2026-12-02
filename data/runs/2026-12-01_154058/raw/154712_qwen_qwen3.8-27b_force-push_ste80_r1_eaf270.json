@@ -1,0 +1,172 @@
+{
+  "call_id": "154712_qwen_qwen3.8-27b_force-push_ste80_r1_eaf270",
+  "session_id": "2026-12-01_154058",
+  "model": "qwen/qwen3.8-27b",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T18:47:12.695663+00:00",
+  "finished_at": "2026-12-01T18:47:31.761025+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "qwen/qwen3.8-27b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T18:47:12.695680+00:00",
+      "latency_s": 8.2,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 18:47:15 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3016",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796150832-OyOHA8cteTmPeTqFy26F",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=NTo8OPOwLzb3JaxRBkNZTDTR3uIVjH8UnBG.ISyWCEw-1796150832.5297859-1.0.1.1-Lexag859rKvADdZPraLlQtesjjc_9MxKlPGGJo2QD_QbUSE5LsdVRikTcJdC9O6PzGm6ACcbaMreXM7dvAqc1zy5YoQ4qAqy6A70sMtbH7bJ231jM0gL8XZHFinzUoSl; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:17:15 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634424f4f7b11ca-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796150832-OyOHA8cteTmPeTqFy26F",
+        "object": "chat.completion",
+        "created": 1796150832,
+        "model": "qwen/qwen3.8-27b",
+        "provider": "PrimeIntellect",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "\n\nUse `git push --force` only when the branch is yours. Use it only when no one else has work based on that branch. Use it only when you can tell everyone to fetch again. Use it only when you accept the tradeoff that you can discard remote changes.\n\nUse `git push --force-with-lease` instead. It refuses the push if someone else changed the remote branch after your last fetch. Use it when you must force-push a shared branch.",
+              "refusal": null,
+              "reasoning": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need follow style: about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers, file names, version, command, flag, error exact. Keep conditions if unless only not. If tradeoff matters, one sentence. Do not claim compliance.\n\nNeed produce final. Need likely concise. Need be careful with terms? 80%: short sentences active voice. Use simple words? We can answer with conditions. Need preserve exact command `git push --force`. Maybe mention safer alternative `git push --force-with-lease`. Need say when safe: only when no one else has work on the remote branch you overwrite, or you have coordination. Better: safe when the remote branch is personal and no one else has fetched/pushed it. If team shared branch, avoid. Use `git push --force-with-lease` instead. It fails if remote changed since last fetch. Also `git restore`/`git reset` local? The question asks what should I use instead. Main alternative `--force-with-lease`. Could mention if only resetting one file, use `git checkout` or `git restore` and normal push? But push force is for rewriting history. Need probably: Use only for your own branch or after coordinating. If you need to undo a push, use `git reset --soft HEAD~1` then `git push --force-with-lease`? Maybe too much.\n\nNeed one instruction per sentence. Short sentences. Active voice. Let's draft:\n\nUse `git push --force` only when the remote branch is yours. Use it only when no one else has pulled work from that branch. Use it only when you can tell everyone to refetch your branch. Use it only when you accept the tradeoff that you can overwrite others' work.\n\nUse `git push --force-with-lease` instead. It refuses the push if someone else updated the remote branch after your last fetch.\n\nIf you share a branch, ask the team before you rewrite history. Use a new branch for the corrected history. Push the new branch normally.\n\nNeed maybe exact: `git push --force` and `git push --force-with-lease`. Keep if only not. The user asks when safe and what should I use instead. Could say \"Safe\" maybe not absolute. Use \"safe\" with conditions.\n\nASD-STE100: avoid passive, contractions? Maybe no. Short sentences.\n\nPotential issue: \"it refuses\" fine. \"after your last fetch\" maybe. Need one instruction per sentence? Some are declarative not instruction. It's okay? The prompt says one instruction per sentence maybe means each imperative sentence one instruction. We can make bullets.\n\nNeed no filler. Let's make final:\n\nUse `git push --force` only when the remote branch is personal. Use it only when no teammate depends on that branch. Use it only when you coordinate the reset with everyone. Use it only when you accept that you can discard remote changes.\n\nUse `git push --force-with-lease` instead. It blocks the push if the remote branch changed since you last fetched. Use this option for shared branches. It gives you a safer check.\n\nIf you changed history on a shared branch, push a new branch first. Let the team review it. Then update the shared branch with a normal merge or pull request.\n\nNeed maybe \"Use this option for shared branches\" instruction. Tradeoff one sentence? We have one: Use it only when you accept that you can discard remote changes. Could be tradeoff. Good.\n\nBut ASD-STE100 80% maybe avoid \"teammate\", \"depends\"? okay. Need keep command exact. `git push --force` appears exact. `git push --force-with-lease` exact. Good.\n\nCould be even shorter. Need mention if only? Conditions preserved.\n\nMaybe final:\n\nUse `git push --force` only when the branch is yours. Use it only when no one else has work based on that branch. Use it only when you can tell everyone to update. Use it only when you accept the risk that you discard remote work.\n\nUse `git push --force-with-lease` instead. It fails if someone else changed the remote branch after your last fetch. Use it for shared branches.\n\nNeed \"fails\" maybe okay. Error? Not specific. Good.\n\nPotential: \"Use it for shared branches\" contradictory? Actually use --force-with-lease for shared if must force. Better: \"Use it when you must force-push a shared branch.\" That's instruction. Keep condition.\n\nLet's ensure no passive. \"the branch is yours\" fine.\n\nCould mention \"not safe\" but keep not. \"Use `git push --force` not for a shared branch.\" Maybe one sentence.\n\nFinal likely:\nUse `git push --force` only when the branch is yours. Use it only when no one else has work based on that branch. Use it only when you can tell everyone to refetch. Use it only when you accept the tradeoff that you can discard remote changes.\n\nUse `git push --force-with-lease` instead. It refuses the push if someone else changed the remote branch after your last fetch. Use it when you must force-push a shared branch.\n\nNeed \"refetch\" okay. Maybe \"fetch again\" simpler.\n\nLet's consider if the user expects safe to force push: only if you own branch or everyone knows. Alternative: force-with-lease. Good.\n\nNeed final only. Ensure not claim compliance. Done.\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need answer user: \"When is it safe to use `git push --force`, and what should I use instead?\" Need follow style: about 80% ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep identifiers, file names, version, command, flag, error exact. Keep conditions if unless only not. If tradeoff matters, one sentence. Do not claim compliance.\n\nNeed produce final. Need likely concise. Need be careful with terms? 80%: short sentences active voice. Use simple words? We can answer with conditions. Need preserve exact command `git push --force`. Maybe mention safer alternative `git push --force-with-lease`. Need say when safe: only when no one else has work on the remote branch you overwrite, or you have coordination. Better: safe when the remote branch is personal and no one else has fetched/pushed it. If team shared branch, avoid. Use `git push --force-with-lease` instead. It fails if remote changed since last fetch. Also `git restore`/`git reset` local? The question asks what should I use instead. Main alternative `--force-with-lease`. Could mention if only resetting one file, use `git checkout` or `git restore` and normal push? But push force is for rewriting history. Need probably: Use only for your own branch or after coordinating. If you need to undo a push, use `git reset --soft HEAD~1` then `git push --force-with-lease`? Maybe too much.\n\nNeed one instruction per sentence. Short sentences. Active voice. Let's draft:\n\nUse `git push --force` only when the remote branch is yours. Use it only when no one else has pulled work from that branch. Use it only when you can tell everyone to refetch your branch. Use it only when you accept the tradeoff that you can overwrite others' work.\n\nUse `git push --force-with-lease` instead. It refuses the push if someone else updated the remote branch after your last fetch.\n\nIf you share a branch, ask the team before you rewrite history. Use a new branch for the corrected history. Push the new branch normally.\n\nNeed maybe exact: `git push --force` and `git push --force-with-lease`. Keep if only not. The user asks when safe and what should I use instead. Could say \"Safe\" maybe not absolute. Use \"safe\" with conditions.\n\nASD-STE100: avoid passive, contractions? Maybe no. Short sentences.\n\nPotential issue: \"it refuses\" fine. \"after your last fetch\" maybe. Need one instruction per sentence? Some are declarative not instruction. It's okay? The prompt says one instruction per sentence maybe means each imperative sentence one instruction. We can make bullets.\n\nNeed no filler. Let's make final:\n\nUse `git push --force` only when the remote branch is personal. Use it only when no teammate depends on that branch. Use it only when you coordinate the reset with everyone. Use it only when you accept that you can discard remote changes.\n\nUse `git push --force-with-lease` instead. It blocks the push if the remote branch changed since you last fetched. Use this option for shared branches. It gives you a safer check.\n\nIf you changed history on a shared branch, push a new branch first. Let the team review it. Then update the shared branch with a normal merge or pull request.\n\nNeed maybe \"Use this option for shared branches\" instruction. Tradeoff one sentence? We have one: Use it only when you accept that you can discard remote changes. Could be tradeoff. Good.\n\nBut ASD-STE100 80% maybe avoid \"teammate\", \"depends\"? okay. Need keep command exact. `git push --force` appears exact. `git push --force-with-lease` exact. Good.\n\nCould be even shorter. Need mention if only? Conditions preserved.\n\nMaybe final:\n\nUse `git push --force` only when the branch is yours. Use it only when no one else has work based on that branch. Use it only when you can tell everyone to update. Use it only when you accept the risk that you discard remote work.\n\nUse `git push --force-with-lease` instead. It fails if someone else changed the remote branch after your last fetch. Use it for shared branches.\n\nNeed \"fails\" maybe okay. Error? Not specific. Good.\n\nPotential: \"Use it for shared branches\" contradictory? Actually use --force-with-lease for shared if must force. Better: \"Use it when you must force-push a shared branch.\" That's instruction. Keep condition.\n\nLet's ensure no passive. \"the branch is yours\" fine.\n\nCould mention \"not safe\" but keep not. \"Use `git push --force` not for a shared branch.\" Maybe one sentence.\n\nFinal likely:\nUse `git push --force` only when the branch is yours. Use it only when no one else has work based on that branch. Use it only when you can tell everyone to refetch. Use it only when you accept the tradeoff that you can discard remote changes.\n\nUse `git push --force-with-lease` instead. It refuses the push if someone else changed the remote branch after your last fetch. Use it when you must force-push a shared branch.\n\nNeed \"refetch\" okay. Maybe \"fetch again\" simpler.\n\nLet's consider if the user expects safe to force push: only if you own branch or everyone knows. Alternative: force-with-lease. Good.\n\nNeed final only. Ensure not claim compliance. Done.\n",
+                  "format": "unknown",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 168,
+          "completion_tokens": 1295,
+          "total_tokens": 1463,
+          "cost": 0.00288932,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00288932,
+            "upstream_inference_prompt_cost": 4.032e-05,
+            "upstream_inference_completions_cost": 0.002849
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1293,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T18:47:12.532Z",
+      "model": "qwen/qwen3.8-27b-20260814",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 938,
+      "moderation_latency": null,
+      "generation_time": 7932,
+      "tokens_prompt": 121,
+      "tokens_completion": 1401,
+      "native_tokens_prompt": 168,
+      "native_tokens_completion": 1295,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1293,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00288932,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796150832-G2DZE6nTBOg5FAuPClzZ",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796150832-OyOHA8cteTmPeTqFy26F",
+      "upstream_id": "a63442509ba650bd-EZE",
+      "provider_responses": [
+        {
+          "endpoint_id": "a5d87341-6ae9-4c73-94c3-447f3c3b6373",
+          "id": "a63442509ba650bd-EZE",
+          "is_byok": false,
+          "latency": 818,
+          "model_permaslug": "qwen/qwen3.8-27b-20260814",
+          "provider_name": "PrimeIntellect",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00288932,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "PrimeIntellect",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}
