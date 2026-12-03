@@ -1,0 +1,125 @@
+{
+  "call_id": "145708_openai_gpt-oss-120b_low_pip-ci_ste80_r2_e3f2f8",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T17:57:08.925659+00:00",
+  "finished_at": "2026-12-03T17:57:55.830902+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:57:08.925684+00:00",
+      "latency_s": 17.98,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:57:26 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2835",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796320643-y1iYBKxKeY4EUbZztBRB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=4G08ZJ8vJYKe6GVFuvweAJfpZ8lIIjF0KugAP90kkOc-1796320643.7210267-1.0.1.1-EeyNGiufYywHd1bhS7uT9dmeyLPofmBpQSqURMu_YQ9Ktoij_IA4E6h_XuWTcPYtRLPoRaFUAzEduYM3Rz5g6K77BcygGVGk0cz5_LhO46t8Px5Q_0MHU0ZrAYaSGFJ4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:27:26 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64474173e2ca78a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796320643-y1iYBKxKeY4EUbZztBRB",
+        "object": "chat.completion",
+        "created": 1796320643,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Crusoe",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "`pip install -r requirements.txt` reads the file *requirements.txt* and installs the listed packages.\n\nThe result can differ because the Python version on the CI environment may not match the Python version on your laptop.\n\nThe CI may use a different operating system, which can change the available binary wheels.\n\nThe CI may have a different default `pip` version. Newer `pip` versions resolve dependencies more strictly.\n\nThe CI may set environment variables that affect package installation, such as `PYTHONPATH` or `PIP_NO_CACHE_DIR`.\n\nThe CI may run in a clean virtual environment. Your laptop may reuse cached wheels from previous installs.\n\nThe CI may use a different index server. Check if the CI sets `PIP_INDEX_URL` or `PIP_EXTRA_INDEX_URL`.\n\nThe CI may have network restrictions that prevent downloading certain packages. The install may fall back to source builds, which can fail or produce different binaries.\n\nThe CI may enforce a different platform tag (e.g., `manylinux2014` vs. `manylinux1`). This can cause `pip` to select different wheels.\n\nIf the CI uses a Docker image, the image’s base OS and libraries can affect compilation of packages that require native extensions.\n\nIf you pin exact versions in *requirements.txt*, the differences shrink. If you allow version ranges, `pip` may select newer versions on the CI that are not yet installed on your laptop.\n\nTo reduce differences, specify the Python version, `pip` version, and exact package versions in your CI configuration. Use the same virtual environment tool on both machines. Check the output logs for any warnings about version conflicts or missing wheels.",
+              "refusal": null,
+              "reasoning": "Need to answer with simple sentences, active voice.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer with simple sentences, active voice.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 187,
+          "completion_tokens": 353,
+          "total_tokens": 540,
+          "cost": 9.76e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 48,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 9.76e-05,
+            "upstream_inference_prompt_cost": 9.35e-06,
+            "upstream_inference_completions_cost": 8.825e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 10,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796320643-y1iYBKxKeY4EUbZztBRB not found",
+        "code": 404
+      }
+    }
+  }
+}

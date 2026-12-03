@@ -1,0 +1,175 @@
+{
+  "call_id": "150652_openai_gpt-oss-120b_low_fastapi-timeout_ste100_r2_aca95f",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T18:06:52.288344+00:00",
+  "finished_at": "2026-12-03T18:07:49.593557+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:06:52.288370+00:00",
+      "latency_s": 4.29,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:06:55 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3012",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321212-4BTwiEY4aMD0giG4LUrB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=MYOVBC1IliH2gVB8e8AslxAkzCymQQq0I2vd7oC3LjI-1796321212.006955-1.0.1.1-PEnJPBlJRLFuy3iVFoo72QBrhEckeSATkU_5pYkeiYvGwIumxVjukGDzs8nhbylJzE5I5ynEh_LZKbtzcFNmA3UyRawzwB3BWoht.hQvJOTWnL4At_xSSMWKtJuhTedu; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:36:55 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64481f70a9e11ca-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321212-4BTwiEY4aMD0giG4LUrB",
+        "object": "chat.completion",
+        "created": 1796321212,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "CHECK THE FOLLOWING ITEMS:\n\n1. **NGINX TIMEOUT SETTINGS**  \n   - Examine *proxy_read_timeout* and *proxy_connect_timeout*.  \n   - Increase the values if they are set to 60 seconds.\n\n2. **FASTAPI SERVER TYPE**  \n   - Verify you are not using the development server (uvicorn) in production.  \n   - Deploy with a production server such as *uvicorn --workers* or *gunicorn*.\n\n3. **GUNICORN OR UWSGI PARAMETERS**  \n   - Review *timeout* and *keepalive* options.  \n   - Set a value greater than 60 seconds if the request needs more time.\n\n4. **LISTENING SOCKET**  \n   - Confirm NGINX forwards to the correct host and port.  \n   - Use *127.0.0.1:8000* or a Unix socket that matches the FastAPI service.\n\n5. **FIREWALL OR SECURITY GROUP**  \n   - Ensure no rule blocks traffic after 60 seconds.  \n\n6. **LOG FILES**  \n   - Check NGINX error log for *timeout* messages.  \n   - Check FastAPI or gunicorn log for *worker timeout* messages.\n\n7. **HEALTH CHECKS**  \n   - Verify any external health‑check service does not stop the connection after 60 seconds.\n\nADDRESS EACH ITEM IN TURN. ADJUST THE SETTINGS THAT CAUSE THE 60‑second STOP. THEN RE‑TEST THE ENDPOINT.",
+              "refusal": null,
+              "reasoning": "We need to answer in STE100 simplified technical English, strict. Use limited vocabulary, short sentences, clear. Provide checks: nginx timeout, proxy_read_timeout, uwsgi, gunicorn, keepalive, socket, firewall, logs. Use STE vocab list.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to answer in STE100 simplified technical English, strict. Use limited vocabulary, short sentences, clear. Provide checks: nginx timeout, proxy_read_timeout, uwsgi, gunicorn, keepalive, socket, firewall, logs. Use STE vocab list.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 108,
+          "completion_tokens": 370,
+          "total_tokens": 478,
+          "cost": 0.0002382,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 65,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002382,
+            "upstream_inference_prompt_cost": 1.62e-05,
+            "upstream_inference_completions_cost": 0.000222
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 53,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:06:52.009Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 282,
+      "moderation_latency": null,
+      "generation_time": 4005,
+      "tokens_prompt": 43,
+      "tokens_completion": 356,
+      "native_tokens_prompt": 108,
+      "native_tokens_completion": 370,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 53,
+      "native_tokens_cached": 65,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0002382,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321212-FAUiHbYv3bDNk7HQQOrY",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321212-4BTwiEY4aMD0giG4LUrB",
+      "upstream_id": "0a2f1e05475349c5858b2f99ce8834c5-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "0a2f1e05475349c5858b2f99ce8834c5-aws_ue1",
+          "is_byok": false,
+          "latency": 231,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002382,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

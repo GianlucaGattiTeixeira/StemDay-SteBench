@@ -1,0 +1,123 @@
+{
+  "call_id": "161330_anthropic_claude-haiku-5.5_fastapi-timeout_ste100_r1_d5003d",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:13:30.145240+00:00",
+  "finished_at": "2026-12-01T19:15:09.099881+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:13:30.145266+00:00",
+      "latency_s": 12.51,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:13:34 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3010",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152411-JfFk4CBFsJvELwdOt3z6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=_h4zWyL58ltkFhRf92R.K475lC7BA4x1h38uz4Am_CQ-1796152411.023227-1.0.1.1-2VqWHjeX.0dZKaz9ayGZUXRiHz4Js0R8QflvCZUnWn2eEeMXCDQ_yjARhklSfUlZJcCWmpf8NZPetonon.1bX_NMQ1AA37T4gr7h71qpXyiV_Ryswon0au_wPp_IUjLn; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:43:34 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63468d8e9edc191-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152411-JfFk4CBFsJvELwdOt3z6",
+        "object": "chat.completion",
+        "created": 1796152411,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "# Check These Items When the FastAPI Endpoint Times Out Behind nginx\n\nThe 60-second limit is probably an nginx default. nginx uses 60 seconds for `proxy_connect_timeout`, `proxy_send_timeout`, and `proxy_read_timeout`. Check these items in order.\n\n## 1. Confirm the source of the timeout\n\n1. Read the nginx error log. The default path is `/var/log/nginx/error.log`.\n2. Find this message:\n   `upstream timed out (110: Connection timed out) while reading response header from upstream`\n3. If you see this message, nginx closes the connection because the upstream did not answer in time.\n4. Look for a 504 status in the nginx access log. This status confirms a gateway timeout.\n\n## 2. Measure the real duration of the endpoint\n\n1. Call the endpoint directly on the server, bypassing nginx:\n   `curl -w \"%{time_total}\\n\" -o /dev/null -s http://127.0.0.1:8000/your-endpoint`\n2. Record the time. If the time is above 60 seconds, the endpoint is slow.\n3. Compare this result with the same call through nginx. If only the nginx call fails, check the nginx configuration.\n\n## 3. Check the nginx configuration\n\n1. Find the `location` block that forwards to uvicorn.\n2. Check the timeout values:\n   ```\n   proxy_connect_timeout 60s;\n   proxy_send_timeout    60s;\n   proxy_read_timeout    60s;\n   ```\n3. If the endpoint must run longer, increase `proxy_read_timeout` for this location only. For example, set `proxy_read_timeout 300s;`.\n4. Run `nginx -t` to test the configuration. Then run `nginx -s reload`.\n5. Use `proxy_http_version 1.1;` and keep the upstream connections open if you use a keepalive pool.\n\n## 4. Check whether the endpoint blocks the event loop\n\n1. Look for blocking calls inside an `async def` function. Examples are `time.sleep`, `requests`, synchronous database drivers, and CPU-heavy loops.\n2. A blocking call stops the whole event loop. Other requests then wait, even when they are fast.\n3. Use one of these fixes:\n   - Change the function to a normal `def` function. FastAPI runs it in a thread pool.\n   - Use an async library, such as `httpx.AsyncClient` or an async database driver.\n   - Run blocking code with `await run_in_threadpool(...)` from `starlette.concurrency`.\n\n## 5. Check the number of workers\n\n1. Look at how uvicorn starts. A single worker handles one busy request at a time for blocking code.\n2. Start more workers if the work is CPU-bound: `uvicorn app:app --workers 4`.\n3. If you use Gunicorn with Uvicorn workers, check the Gunicorn `--timeout` value. Its default is 30 seconds. Gunicorn stops workers that take longer than this value.\n\n## 6. Check external calls and connections\n\n1. Set explicit timeouts for every outbound HTTP call, database query, and queue call. Calls without a timeout can wait for a long time.\n2. Check the database connection pool. If all connections are in use, new requests wait for a free connection.\n3. Check the logs of the slow service, such as the database or an external API.\n\n## 7. Check the long-running work design\n\n1. If the task takes a long time by design, do not hold the HTTP request open.\n2. Use one of these patterns:\n   - Return `202 Accepted` with a job ID. Run the work in a background task, a Celery job, or a similar queue.\n   - Provide a status endpoint that the client polls.\n   - Use server-sent events or WebSockets for progress updates.\n\n## 8. Check other layers in front of nginx\n\n1. If a cloud load balancer, CDN, or proxy sits in front of nginx, check its timeout too. Examples are AWS ALB (default 60 seconds) and Cloudflare (100 seconds on most plans).\n2. The shortest timeout in the chain controls the result. Increase each timeout in the chain if the request needs more time.\n\n## Summary\n\n- The error log confirms whether nginx causes the 504.\n- A direct `curl` call shows whether the endpoint itself is slow.\n- Raise `proxy_read_timeout` only for endpoints that need the time.\n- Fix blocking code and worker count to remove root causes.\n- Move very long work to a background job.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 2298,
+          "total_tokens": 2369,
+          "cost": 0.0011561,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0011561,
+            "upstream_inference_prompt_cost": 7.1e-06,
+            "upstream_inference_completions_cost": 0.001149
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 823,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152411-JfFk4CBFsJvELwdOt3z6 not found",
+        "code": 404
+      }
+    }
+  }
+}

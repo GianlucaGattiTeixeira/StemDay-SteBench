@@ -1,0 +1,111 @@
+{
+  "call_id": "205314_google_gemma-4-26b-a4b-it_force-push_plain_r3_63a1de",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:53:14.050529+00:00",
+  "finished_at": "2026-12-01T23:54:02.982422+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:53:14.050551+00:00",
+      "latency_s": 8.19,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:53:17 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796169194-LDypubAzucbDJRqZEMzB",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=auyKZnioZMu2D9wSFl5650tVS_HDaB3kG4UXJGFCVwA-1796169194.8328342-1.0.1.1-4saz1hIiwbyH6ZdUBt16hy1FV5uzy6jHv5eG2oUnwT27oZp75My3fkXsuwExhAF4PC68OK2vjDx44aMxVROTl6d4BRLBzPnhfMGxPH.OjrOe2sy_JJILm9mhjghy5N4c; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:23:17 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a636029bbbdc3cb5-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796169194-LDypubAzucbDJRqZEMzB",
+        "object": "chat.completion",
+        "created": 1796169194,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Darkbloom",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The command `git push --force` is essentially a command that says: *\"Ignore the history on the server and overwrite it with exactly what I have on my computer.\"*\n\nBecause this can delete work submitted by other collaborators, it is one of the most dangerous commands in Git.\n\n---\n\n### 1. When is it SAFE to use `--force`?\n\nIt is only safe to use `--force` if you are the **only person** working on that specific branch.\n\n**Specific scenarios include:**\n*   **Private Feature Branches:** You are working on a branch alone, you just performed a `git rebase` to clean up your commit history, and you need to update your remote branch.\n*   **Cleaning up a PR:** You are working on a Pull Request/Merge Request, and you want to \"squash\" your commits or fix a mistake in a previous commit to make the history look cleaner before the maintainer reviews it.\n*   **Correcting a mistake in a sandbox:** You are experimenting in a branch that has no importance to the project and you accidentally pushed sensitive data (like a password) that needs to be wiped from the history.\n\n**Never use `--force` on:**\n*   `main`, `master`, or `develop` branches.\n*   Shared branches where other developers are currently working.\n\n---\n\n### 2. What should you use instead?\n\n#### The Gold Standard: `--force-with-lease`\nIf you must force push, **always** use `--force-with-lease` instead of `--force`.\n\n*   **Why?** `--force` is a \"blind\" overwrite. If a teammate pushed a commit to the branch while you were working, `--force` will delete their work forever.\n*   **How it works:** `--force-with-lease` checks if the remote branch is in the same state it was the last time you fetched. If someone else has pushed new commits, Git will **refuse** to push, preventing you from accidentally overwriting their work.\n\n**The Command:**\n```bash\ngit push --force-with-lease\n```\n\n#### The \"Safe Workflow\" for Shared Branches: `git revert`\nIf you are on a shared branch (like `main`) and you realized you made a mistake in a previous commit, **do not rebase or force push.** You must move *forward* in history, not rewrite it.\n\n*   **How it works:** Instead of deleting the bad commit, you create a *new* commit that does the exact opposite of the bad commit. This keeps the history linear and doesn't break things for your teammates.\n*   **The Command:**\n    ```bash\n    # Find the hash of the commit you want to undo\n    git log --oneline\n    \n    # Create a new commit that reverts those changes\n    git revert <commit-hash>\n    \n    # Push normally\n    git push origin main\n    ```\n\n---\n\n### Summary Table\n\n| Situation | Command to use | Why? |\n| :--- | :--- | :--- |\n| **I'm alone on this branch and rebased.** | `git push --force-with-lease` | It’s the safest way to overwrite your own branch. |\n| **I'm on a shared branch and made a mistake.** | `git revert <hash>` | It preserves history and doesn't break others' local repos. |\n| **I want to \"nuke\" a branch entirely.** | `git push --force` | Only if you are 100% sure no one else is using it. |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 767,
+          "total_tokens": 799,
+          "cost": 0.00013154246,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00013154246,
+            "upstream_inference_prompt_cost": 1.50528e-06,
+            "upstream_inference_completions_cost": 0.00013003718
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796169194-LDypubAzucbDJRqZEMzB not found",
+        "code": 404
+      }
+    }
+  }
+}

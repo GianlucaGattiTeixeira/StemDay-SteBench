@@ -1,0 +1,175 @@
+{
+  "call_id": "151832_openai_gpt-oss-120b_low_pip-ci_ste100_r3_f22c32",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:18:32.300675+00:00",
+  "finished_at": "2026-12-03T18:18:51.537240+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:18:32.300693+00:00",
+      "latency_s": 6.9,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:18:36 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3104",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321913-5dhqDYnbS9u0mm4u00Os",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=mCgRI.643GmrQhBmOnUU01G0fKDXGoIx3YKz8r.GYC0-1796321913.0062218-1.0.1.1-3bD4liD5vdZ3coljXSd029gPkokmDBf6wN_XR4PlzVIhIiIeAGBdd2l33qwfM2qa9FaMQ7DOxVifxbe9oEn6BuKzd4KsuW230_PJT0Ko4Bzc5OtEPMHh.kEmiPVhW_Cz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:48:36 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a644931448405040-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321913-5dhqDYnbS9u0mm4u00Os",
+        "object": "chat.completion",
+        "created": 1796321913,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "`pip install -r requirements.txt` may produce different results on your CI system and on your laptop because the environments are not identical.\n\n* **Python version** – CI may run a different major or minor version of Python. Some packages have separate wheels for each version, and version‑specific dependencies may be selected.\n\n* **Operating system** – CI often runs on Linux, while a laptop may run Windows or macOS. Packages that contain compiled extensions choose different binaries for each OS.\n\n* **Architecture** – CI may use a 64‑bit container, a different CPU type, or a different ABI. This can change which pre‑compiled wheels are downloaded.\n\n* **System libraries** – If a package depends on system libraries (for example OpenSSL, libxml2, etc.), the versions present on CI and on the laptop may differ, causing pip to select different dependency versions.\n\n* **Cache** – CI pipelines often start with a clean environment, while a laptop may already have wheels cached in `~/.cache/pip`. Cached wheels can be reused even if a newer version is available.\n\n* **`requirements.txt` contents** – If the file contains version specifiers such as `package>=1.0` or `package==1.*`, pip will resolve the latest compatible version at each run. Differences in the package index (e.g., a private index used by CI) or in the time of execution can lead to different resolved versions.\n\n* **Environment variables** – Variables such as `PIP_EXTRA_INDEX_URL`, `PIP_NO_BINARY`, or `PIP_USE_DEPRECATED=legacy-resolver` can alter the resolution process.\n\n* **Pip version** – Newer pip releases implement the modern resolver, while older versions may fall back to the legacy resolver, producing different dependency graphs.\n\n### How to achieve identical results\n\n1. **Pin all versions** – Use exact version numbers in `requirements.txt` (`package==1.2.3`).  \n2. **Use a lock file** – Generate a `requirements.txt` or `requirements.lock` with `pip freeze` or a tool such as `pip-tools` or `poetry`. Install with `pip install -r requirements.lock`.  \n3. **Run the same pip and Python versions** – Specify the Python version in CI (e.g., `actions/setup-python@v4` on GitHub Actions) and ensure the same pip version (`python -m pip install --upgrade pip`).  \n4. **Match the operating system** – If possible, run CI on the same OS as the laptop, or generate wheels on a comparable platform.  \n5. **Disable caching** – In CI, set `PIP_NO_CACHE_DIR=1` to avoid using cached wheels from previous runs.  \n6. **Document environment variables** – List any variables that affect pip in a `.env` or CI configuration file and replicate them locally.\n\nBy making the Python interpreter, pip version, operating system, and package specifications identical, the installation result will be the same on CI and on your laptop.",
+              "refusal": null,
+              "reasoning": " to answer in ST English, concise.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to answer in ST English, concise.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 112,
+          "completion_tokens": 636,
+          "total_tokens": 748,
+          "cost": 0.0003292,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0003292,
+            "upstream_inference_prompt_cost": 1.12e-05,
+            "upstream_inference_completions_cost": 0.000318
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:18:33.008Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 462,
+      "moderation_latency": null,
+      "generation_time": 5668,
+      "tokens_prompt": 39,
+      "tokens_completion": 729,
+      "native_tokens_prompt": 112,
+      "native_tokens_completion": 636,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0003292,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321913-zzJNNjXoMerOFgyfzIs5",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321913-5dhqDYnbS9u0mm4u00Os",
+      "upstream_id": "chatcmpl-73b1c9e0e74a4045b3c8f234b870f2f2",
+      "provider_responses": [
+        {
+          "endpoint_id": "8727923e-c4b6-4dac-b5d5-6f2238b35a25",
+          "id": "chatcmpl-73b1c9e0e74a4045b3c8f234b870f2f2",
+          "is_byok": false,
+          "latency": 422,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0003292,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

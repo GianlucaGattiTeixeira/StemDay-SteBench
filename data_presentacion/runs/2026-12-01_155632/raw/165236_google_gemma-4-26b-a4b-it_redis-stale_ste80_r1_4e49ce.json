@@ -1,0 +1,164 @@
+{
+  "call_id": "165236_google_gemma-4-26b-a4b-it_redis-stale_ste80_r1_4e49ce",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:52:36.799112+00:00",
+  "finished_at": "2026-12-01T19:54:01.792562+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:52:36.799138+00:00",
+      "latency_s": 2.27,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:52:38 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2220",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796154756-DbbyGHxVT4WMxvp1NlQ4",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=EAukaXvd1uwZEyf1wuwnwpiZUmqf_ytkNFJ7wLy6oBo-1796154756.658034-1.0.1.1-fL7yKoRN88Ar3BAUBHgP.b13I.ye0mUizgMLy_WFbT_uFvEddqI2xrn7uLQFLz1jXFTp6cm3A4q25Dy5rrS.KpPHHx3_FxONbR9B2Me6iI9gTdhTZ.Okrvj6qPO_fvMr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:22:38 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634a21d1da91a7a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796154756-DbbyGHxVT4WMxvp1NlQ4",
+        "object": "chat.completion",
+        "created": 1796154756,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "You must synchronize your database and your cache. Stale data occurs because the cache does not reflect the new database state.\n\nSelect one of the following strategies.\n\n### Strategy 1: Cache Invalidation (Write-Through or Write-Around)\n\nThis strategy removes old data from the cache when you update the database.\n\n1. Update the database record.\n2. Delete the corresponding key from Redis.\n3. The next read request will result in a cache miss.\n4. The application must then read the new data from the database.\n5. The application must then write the new data to Redis.\n\n**Tradeoff:** This strategy ensures data consistency but increases latency for the first read after an update.\n\n### Strategy 2: Cache Update (Write-Through)\n\nThis strategy updates the cache at the same time as the database.\n\n1. Update the database record.\n2. Update the corresponding key in Redis with the new data.\n\n**Tradeoff:** This strategy reduces read latency but increases the time required for write operations.\n\n### Implementation Checklist\n\nCheck your code for these common errors:\n\n* **Race Conditions:** If two processes update the same key at the same time, the cache may hold old data. Use a distributed lock if you use Strategy 2.\n* **Missing Deletions:** Ensure your update function always calls the `DEL` command for the specific key.\n* **TTL (Time To Live):** Set a `TTL` on all Redis keys. This ensures that stale data expires even if your invalidation logic fails.\n* **Transaction Failures:** If the database update succeeds but the Redis command fails, you will have stale data. Wrap these operations in a logic block that handles Redis connection errors.\n\n### Recommended Redis Commands\n\nUse these commands to manage your data:\n\n* `SET key value EX seconds` (To set a value with an expiration)\n* `DEL key` (To remove a stale key)\n* `EXISTS key` (To check if the key is in the cache)",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 132,
+          "completion_tokens": 423,
+          "total_tokens": 555,
+          "cost": 0.00012609,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00012609,
+            "upstream_inference_prompt_cost": 1.188e-05,
+            "upstream_inference_completions_cost": 0.00011421
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T19:52:36.66Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 590,
+      "moderation_latency": null,
+      "generation_time": 2007,
+      "tokens_prompt": 124,
+      "tokens_completion": 479,
+      "native_tokens_prompt": 132,
+      "native_tokens_completion": 423,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00012609,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796154756-u7tr7mE0Mt8P02pD9dqo",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796154756-DbbyGHxVT4WMxvp1NlQ4",
+      "upstream_id": "chatcmpl-2c95acfc-beb2-472e-b48f-b1fbcf56abf4",
+      "provider_responses": [
+        {
+          "endpoint_id": "a40c0765-b206-48bb-83bd-0be51924144d",
+          "id": "chatcmpl-2c95acfc-beb2-472e-b48f-b1fbcf56abf4",
+          "is_byok": false,
+          "latency": 533,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Makora",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00012609,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Makora",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

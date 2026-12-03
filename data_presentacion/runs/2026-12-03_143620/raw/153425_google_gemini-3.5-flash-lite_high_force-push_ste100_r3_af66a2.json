@@ -1,0 +1,180 @@
+{
+  "call_id": "153425_google_gemini-3.5-flash-lite_high_force-push_ste100_r3_af66a2",
+  "session_id": "2026-12-03_143620",
+  "model": "google/gemini-3.5-flash-lite@high",
+  "question_id": "force-push",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:34:25.805135+00:00",
+  "finished_at": "2026-12-03T18:34:53.760403+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.5-flash-lite",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "high"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:34:25.805161+00:00",
+      "latency_s": 8.6,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:34:31 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322868-zz4KZ0MXiKqedb4uDhwU",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;082718f5-307f-4b6e-bcbf-7a47fa4d6752",
+        "set-cookie": "__cf_bm=4n3CYMckm4204LeyWSnbN0lmscSbRo4ioJJg9PIvHn8-1796322868.5362766-1.0.1.1-MMDL3Z1UUTQZE.j2Gs2XkjFeARham1H8fLRPIkctiNoIaPaS1uh4t_AEdgTV8pyT91CVlZNh1AX4lc5eOXJaEpgOEj57NFujCnZ59BDxyYhBHR1EPgKKrxv1mC9JHD_A; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 19:04:31 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a644aa685e0ac706-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322868-zz4KZ0MXiKqedb4uDhwU",
+        "object": "chat.completion",
+        "created": 1796322868,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "**Safe Use of Git Force Push**\n\nThe `git push --force` command replaces remote commits with local commits. \n\n**When it is safe to use `git push --force`**\n\nIt is safe to use `--force` only when these conditions are true:\n* You are the only person who uses the branch.\n* You do not share the branch with other team members.\n* You changed local history (for example, you used `git rebase` or `git commit --amend`).\n\n**When it is unsafe to use `git push --force`**\n\nDo not use `--force` on shared branches (such as `main`, `master`, or release branches). If you use `--force` on a shared branch, you can delete work from other users.\n\n**What to use instead**\n\nUse `git push --force-with-lease` instead of `git push --force`. \n\nThis command is safer for these reasons:\n* It checks the remote branch before it overwrites data.\n* If another user pushed new commits to the remote branch, the command stops.\n* It prevents you from deleting the work of other users.",
+              "refusal": null,
+              "reasoning": "**Analyzing Force Push Rules**\n\nI'm currently evaluating the safety parameters for using `git push --force`, particularly in collaborative workflows. My focus is on identifying scenarios where it's permissible and exploring alternative, safer methods to manage history divergence.\n\n**Investigating Push Force Safety**\n\nI'm assessing when `git push --force` is safe. My current thinking is it's okay on private branches. I'm looking into safer ways to fix history divergence without risking collaboration.\n\n**Exploring Force Push Alternatives**\n\nI'm refining how I explain the dangers of `git push --force` on shared branches, emphasizing the risk of lost work for collaborators. My current focus is on clearly detailing safer alternatives like `git push --force-with-lease` within the STE content.\n\n**Adopting Force-With-Lease**\n\nI'm now prioritizing the adoption of `git push --force-with-lease` as the default recommendation. My current focus is on clearly explaining its safety benefits over a simple `--force` and integrating this guidance into the STE content for maximum impact.\n\n**Understanding Force Push Safety**\n\nI'm now reviewing sentence lengths for clarity regarding `git push --force`. My focus is on ensuring the explanations are concise, especially concerning its use on shared branches and the risks involved. I'm also confirming it aligns with STE rules.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Analyzing Force Push Rules**\n\nI'm currently evaluating the safety parameters for using `git push --force`, particularly in collaborative workflows. My focus is on identifying scenarios where it's permissible and exploring alternative, safer methods to manage history divergence.\n\n**Investigating Push Force Safety**\n\nI'm assessing when `git push --force` is safe. My current thinking is it's okay on private branches. I'm looking into safer ways to fix history divergence without risking collaboration.\n\n**Exploring Force Push Alternatives**\n\nI'm refining how I explain the dangers of `git push --force` on shared branches, emphasizing the risk of lost work for collaborators. My current focus is on clearly detailing safer alternatives like `git push --force-with-lease` within the STE content.\n\n**Adopting Force-With-Lease**\n\nI'm now prioritizing the adoption of `git push --force-with-lease` as the default recommendation. My current focus is on clearly explaining its safety benefits over a simple `--force` and integrating this guidance into the STE content for maximum impact.\n\n**Understanding Force Push Safety**\n\nI'm now reviewing sentence lengths for clarity regarding `git push --force`. My focus is on ensuring the explanations are concise, especially concerning its use on shared branches and the risks involved. I'm also confirming it aligns with STE rules.\n\n",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "AY89a1+sHa3oV3MiT1j3sNwZoxibg8Pyb3m37GHBZh09owGf/G+TS5KVATJSfNehFrNYzRFxV9flHleAZSH2/UwXZNNP4wvS/k0R7a7BUcCEFSNwIG12QXOsG7ngWGnlylvTGUEgMHS54g8iYGXHKENIAuWmEAPeHoPLk7QBagm9EGxbWvzeMcBrQXiUoDOSktPORQq9/URxT+Ejcxf21F1Pq9h0za66KLERYpHEqz7cUXMurtt52EmT+vS63ldIueRShCio32pFL19izw7TYuAJDZjkXd4zLS6fvhnT4gM9YAZRd6Y50O8FJxAtYneZL+LZdflSdUGwJe/+Bj9t7cRr25pkp6pfI+On9PxU/C1QBSFkdmsK1uAMwQoJXTyT95FjlSEShv6JuEa38gal9FDK7NNVG9G1iY7nXag/LEFSwddf1hOWnWB/mNujvy2i3EMM1XExnPqDHSCPz2mFdQ1uD99fgDUOUbhQj1TwIqsTvAS3bqlBp6flcm8IA5jnEVNTuCkXx3bzodQa8FWkBaNSiBSC8ptndoPTqv4TWp8belnQV8fyuzIAL4lkUPHLCgu4vsnSi6AvnmZ82DKpkmzcnwDRMUYMzpkEPc5Ho+jrasgcgY8ClIxZPrUUhsnTaayobl8sNz1MEyIAoGl/T5K6yRbj3UKxcpdogGtLxWELJOb0vb6jROghlLren2KWloqsFx6D33Q/PEmYXBP/19tTEhtbnx48wtQAmkIaaXX3i8symC5vNAxZ3atrhHBgqUgt0QfyclnuylcWR81mC9hchgxbJUw1nsNn13s0ami+iRnYqjGzqYWWOPh7HtK2Ri1uaqWU0PQLIw6yaSi5E1CtwxIKxGofChS+JA6nNJUCbXFj7cYCLRGnG+ITZg6dMcMRgzm3zEuH5+tVpdOE9b4tOd/h32eLxZ1Mkob6f+5yo9IgVhtilLF3uI0m+aYLmcGEnRHH3jik+cszPF0nNmZQDOOgjqbPBiA7PfdDMHkX3ZIKxK5UhoRWtBbQMyd4An0PM3HtUrTtgedmX7xYNWI5YPz/rZ6w2nETFEJdyLQRc5drg5luD8RnKWtnocxH4a+uxwzcNplrskr+V2qrX69bmLsiH8rrdv8zk7zRLhs0ZDELZ5qXaDwwyfKQlxm6C+3fo4L96fOrpXs5gaKq7S+8pNCbSIVW7zut74P4q6VB9Y4NOjMYzJ025yJIG1+g4qZEmNn8sQzffIECQZxaCYoTzQ5+GOa+Bfiv7zPslTeaO6TL2AVzsKIW1X+0ExYxOBVhGLmryqAkChsJ76DCGqxFWYzzCkwhpmgKE2EhlWdE/QHzqe4bdBBwd1xz/iR27KcW2awub9NrftBYL1uydKsH2oMLEtezd8LANHOwN5g7cRypY4gQ6YsQBMmBb8R20Q6gZg3pAvDp05f2dNTzmCOHqmmO/B+O1HLqJjz8O6TZxNrYL3NzKMLdZdlM84D6/qOAOTEDjWJpd8yuiTkdrfym7M8tsbHNr/NjrApdO4GjJP6HFgdOBLw10E8ubljKquSQFdbsl6JRqa+VQVGY1o6JbebmtPFt5ajgAO2atIzhUs0gS3P+4g6Yi/PkSu6/DkOtqkWMWWotNL/JuaTbDQwuN2g0apNQFRbafibCIllpdhhhlQDu4eAsccgOnAGt9WQETyfFEvrh0dvTJ8v5ehZuu/DZbAnTqdiZT9bAWBg5NzUiJXQzQdO6F+iMdxPnhYeJEfhif8unB6kJUYzV/k+iQ+2vyHc3eeseuLCtpZ3OwQ1HYAUMJQz5KJmvLBLYpJwhotdfnN6q4Gw09P4oT0KTlja/3bWVtp/mE9sqzBIZRwI8xR/QhpiEncDU+0jOS4JvzALDAouFdJb2UbC0nk1YiwyTKcB1EirW5tMqswsBjDpE4c9gq+X9VUbtZsy7hKM3rbAG2SbIMnbK00q+Mbf8loSbwhlD+YFysygpShv02Bf5HLRga5FJzoM0voqgijoNboVYmEEd9u2u/DSFz5hrNA2J9bMWgSoXN9/ZKRB+23GwIXwqHHGPcP74W8Fi+fAc0gPt4nTaP9OltVCHiCzTOxecx/mrpa/8mlT0bxh4Tp0ZEZ7ufG6sdpbGmqqG7QD0ivwodqqdKbPSA91VD4ix+NCBkQcuDaf2PTpqnaEGg40km5Z0zqp8RqHOpH/om2YiUNrREluODPEQ9cayuvbQi4FP8iDz9wQWWw6Kai46UqNEEVi8fpn6B/sWUlA2BETxQS++04KY2zJIKn2nPeR/XyL5KB5eRib7WoUocru4Jx/Dc8CizjCjPrv4Xuubjd+BROokDY9H3PdqkYTbWHlYw74fbBnMvMG6Um+OuhlAEUUKQ5oHCvqYtRWGYNk+Rz3ry3pfRF+95ChtMrwcLUn1GNCPSJ9vdBF74JRCDIIysdCf4mEwelfIkrnqUwoYV75quPY1AjH6ai8kqVGRA89ZzYP5Bwd5X2DT/KbuVaYuNTsBO+Xp59pZldU/ZnAzUD+PdKHdKsjcdTB5NUjGuUHq+DxgTZAiojgP5ptIDewgz3CMg/H21EBOt2fQ7kul1bRgHkanNG/JIUVkOiPgfZK42u3KpQKWXzQjLolWOW0pC/XifVdDKud01jossbKQLokIl3REjRQnnGPitmcaKLG5W0gtN+U2M02CwWoSxvTvMaFOh9sHABk1zeWhfbf7Y/XWYLpAJsW1iIpzVUyyuxyV0pkTFScV5bb68QMm6O+8UG7yt/AngNxSeO0jUXSaM4Gt2V8B+GTCT/Pq56E2fmL7Ta20GCyLV8I48lkIYxXzlOU/JkIPwFUOK0+/pvpm+AEIdFQhL8X1RHLzG1SK4b+WwkzRpG5+UhQXn02QFdOikz1mhQMBu6MPrSklWmeTgeQvpZ1kONRkDkK9fT/jma+tx8O/Avdy8QcSj1YWF4T+dE4kvcOhxjs8pJNpJfwPfNXFuo6GjHR76KdyI61bUARol7c1/djI1ysWF3JI0hdUeUlio0B4tfY3+mfYvt/+9YT+ndGhSWYDwYAXMVfHKnvCCTJtJsBmsr7uptlsiIuObq6rPIdHEhhzDDBw7/aJLF3CDAHh+KOFc+TIXHmbiYQfXcNNF3PmNRWqTNK+fPq2Qp+TDBEr+CJz3xxwzyp7OKk+pXMrz7MgJ3Huu1hSysg423kVn00DTs71XtsOf3HoTUBcJBFJqX6r5+kqgSvOjWvVYN0ACkc0y35toFQwgkbBw18iIjG00pEgdYGTWfF/krbnOwO6UrXC5TcA+H9w4azC0eOdVUQQSvbLnZZvWkhbLApq1/M1W3xI1jBx0nOaPtEK5yNg2Bo+pxNIvpl5aFCjiN0fWYbocyWav+PVL+cvqwBP4ONMYR2xSnJgs3tLHA+q5Z4cvzIKt+E1GjoKXOGe7Tcj248hzErg+D8FirKP6BxqvOpKbPSWjausB9aT3TbYyZ7KEcThHTXDBYq70ME47jzzuPNeJHTLgcKDpueOhLGJRhIIzWy/9LyXzMMO0HNY8u6cb1ZDVi+0Au453HfuhFn5nmlbDsQAIyvEfgFlSLbcj6XmH4lltnz5q2WENTEscxQGEhiGD5RW7zXTHpuJyXjqYbFNZwGh8hnYaaAKhClSBFp+i6VekYLCQxZYCkCpC5nrxYO/9qfsYhCkYdjb4wz8sMLuTmpNjyNtAr/fgPq17Ce8MZhdOp5xykWYjQoTY+8dCgHjjR/vSTR1BAUjd8sI/YSoYoPv7Fd1Vkben4BotcFhbO+ajOOP83XSh/x8UmimDuEAfs+DcgKNdJ72UC0vukGlSL0T0fCNVScTWpaZSbU+0BgE+HK4Tj4o/Jz1PM3VIF6n17OzW0k9AXqP1AoykTwPu6erfZAvBt9HgI3sL3yiXHUytnR5zDujUwZWbSiFqgFrumUQDsktAJom+XBjuyt+wH+s9R7EFrbMj/2Pel8fVtFPx/GaE3ssZP5lM9XlQhBbKn2mxy66Cqqtk2l1tLwzztLsNZQPEGWfnh53UNCUT3scJSO4Us3Ms0ywnI9QOq5CxOkj3LqibT39Lh2hKAxpYvcNdXGu+9wIoCPrWOBta5TvPHst3bTnQ6GH8gidEZGYNATHdr+yjMGadNSICfqPMCGAex4Su4A4SgyY8Ew6KyH3yzkplokp9Caslnkh34SWcho87JqVjOsiITeGhDbhBuMQ/ZOCj0AnlPMTEu7nuyqC1/zuQfMKb9R7mOA45gqhxtznsQDbBbDuC1q1WQXuLw12ZpkGYHMB3T7uE2tirNnHq+vSjrjKXCAipG7XcRpGAnQkPbk8STePi/0ubJhINu+WsW5TuL0mTkHbqmKKfu/DhyJdEntl2x3+Gb/HjY5rLz34eZLCk3FUhbGcoKFmfNHthq7VxgO8ekgm6pAEpKXnqajPxNYqqr20MbdFR3MzHM28AT0InwFH2ZN4ES1ZNQ4RyTLYTmdUyJICJ+kyFTzQT+JvFLWvtc1BCOkayfYql4CUknnap2Ka9tYWvlSshdBD0HCJKFUWWPJR4MZY9oq47ICyUflMDYgoe9AL8ZSb0MO1W+hNk0u7lBh8LtiPJzDu2zJ+wPr0gEMfu+K+fc/VFSXPUWHR7iyEEU5Q5Ar7LIWYozl5yDqEJ2DEGr2lzLlifRLUG1g496kPRcgM72MXrMQn3tr/bW5E753xy9y1sOmjoE442aF52wz/ITJB9iJmmnxBYLt4IOIiDyRIZ7v9x1E58Epk/3WCayKsq//AiWLHVlwvpi9HB6Z8EsD7ylXWFuO9/hcNeFBP5lJI1msuJN2iXCm0BgfIkS4QnzVg7vEwb2jnlsLIpB4u34cLgTtEMcVpu0rCqSNLVhhWrE/vvuxpEcDKVpuv/ojN32qwmdUwgTShWkdINwlFP1vnic77tee/rj50jiuT+H3r/Gw61a3AajtOrS+s5MogmsOTu2/vI3WyRz5Jm7XprBN1E6x16IIkuw2Lf1LDyIBA4i+cnvwqWHHWQ/Pe1muSrG43jMveO6eb1svhQ5aDf/Qx1lmjbbK7YJHzbNLZ0L7vFYpRBnxFWUOcS+z9ucOWEOM95QsVEQU1xqDcQmlk05P2l7QqDoEs66lnk59HEqgfD67W4w51Kt7bZPG9Ez0BVjMdsfRIg4Fw5SnLG2jfkR3Zk94B68IJgET7ip0EYud4e1hoMP53hM2COJQszEmZZofL7/4B9kJ/NC740dcMBmFcDMtp53LMAWqsoOpIa/80eQfY2h4cPMNQzW2XQmdJRkviMfMDz8IPqnRjYsGRS3/FtRAXAp1ilxbUxd9/UBdTiXOOZOk0iKY5gnm2KLZFEKmB5RJ/SHWMsC110ULelKaUBklsXmWu0+GVYU7Fz1C3BEnz+uI/f9/OutB2lWtGi1FkufessSPSTdp9cUZ6ky4iwLqJaz9KonJYAOCaZ0snlJ/kZht1B24n32x27MHmD70Wz0p99kTWq9mihvzkQ9h9L+GCLBoAeo0TOpvokgv+8n1HqtP1Cr7VBekCs3v1xnzAD+GYGCEkEbebpjq9OIX3yw5cEwqTwS5knEhf57XIThTuSiXcAwELGF6h2RGsWIvAZMO7tVxPJI5+PLeMFk/Zf/jYNIK4LPhv7fMw4D5xSB7VvNAiEpy+Q2n4IuqIQB7UKpgoWHXqeqekRlzmbCeaOn7bCOKEZggnE9j1JV03lLOCjRyPSXVcdth6tXxlDQPOw2UZTAnym1yYndn+IUI6VsdQT8ONo2UhsZZfmaC3WnDAuK2CmTRG4GuYTPzcz9soVQUau96Jln9M40Hy7u2IywOotcjG7Mw0ky7FY77XRFFYovWI9mwbbz40OeL31bYJ+Slc5VdyYVlb8gnHWXFCQZ4n268O0Y8hXPg6oDpJlVTlmmhO8xNxS1H+PUoj1Bhs+JQhFXH98/5is8cnVPs2kE+q6M+q+35PQ7dV/KN0wNj7aFpE1MSUI4qgScKUKxZyPD7MPfyHYjKTBBbIc3tKdJUIagMa0m7lBdLbChIcFT7Sctv++Ec9J3Yacq46lWd6ENEncQR7KoS9bH5Nj1moqnRp4NG0upvspnkWIW/57Zp9QMC+FBmFYnFmLMo6m1H0L2CXyfkVCmmc0kvoyI34H89wWNLxZekMJ6xA6TzLxpdxC4vV6tpypwhCNfd0EDDgp3D54uPiXRRDq7F3zM/h2yLlSYtkYGvB3kdlzkXqGFPyHy/FXwUeDx94K+O+eBvN7XdsaVmKImnY2IN3lErLaBODtm10PJNnKUcRp1CXURIeb8ak8G7r+yu0E8Rtb3ZLm63cy8Uzj+uxXgB8NWiKISLOFmMUwCsWB7sVG+u2ynJvuldAutxRAgoJG/L6mUa3FWK47aspeKGHEpZwedb3a4RPvs+qXXDbf5f8evH++YMUbeIaMaOYVHOepOIKNdmkGKPv6ZOErxI1PlKMl1tw6GzEnapbxlAuXHL/PFK314e5/frllajz3WldKbGKEdhyWHNkHKYzkOo55neJl+GPBWwIEg8RXvXiQ+uVM+6Ic0VkD+/o1GD+XRNWNxWHn47a0L79MYgPN97QXbYVEeocx5LhaN2BmzjJRI57Qto5Dmi+xc1QTmlmFmCV7FIN1xJYcV7mjIkDhpvG5e4egI/6Vtp+0DHyFyRB7XSJtrazuxH8/X2kaP60p1ReSlb2BCQ7I/sdVzpBppkjFsdIheX3dwhvFl8Z2/656HwAvbbynMcSx/rJekh6E3Ni4HSlGyg+RMjNxuz2Du6wMrE6AiiCWUm+LGd9lA9NJqD03ap6JfF8/Yrjz/8Spb/pfzWZ4B+s5NcUiUFByrpmfwC7TM27uTd732TavThrh6ZLL2Lfav51Ogsy5BA5QYp5cmjaVw2cKwffZTXNOHSmzDujBi7OocKu1kf2SMNk8kvUZog1qi3M8gimjdgIBZ7gMQ9r6A+YTeMuGbC6D1IXbnmaWyQmxZ8WcoS3xodJOFIq+Y7RSyOmH51hYSBiUfxuzuz6qy/dE7TI9fbSM6sKYGQeKdYYc6Ye8FZs7lG6oaHUEILbGF4TTc98/LPM2RIhb68+OX2lnNC0dEgKt+Ki9kXuika5fS8XmvTP1I7moPioGzGcR/eISipuW9tMs2F1sHE3jN2dTrTogj18yKnWRt+wVR0YTSXhb8n8/g4HlDMD617CpMTSqSK0A3nfLek6ZwRIVzLxPV6auq0kFi2RQpDfW1LjApOB+4yMh3ZkliIuwnJFSvApnwWYm3CccFCkeNT32X50PqiflPYrhQQ+mkZt7PU1vZkGg1FjbKnDmIfLiRKKNbiDx3UeJ8oobR1aABs3k7OnY1ugjRX8H5d/7uvtRy0Bsr1NpuF5w20do4ZVsuQAdOeglSwVWzsC/RWeBPHCsVH5YU8DIKNTssVha9hCzdCyITYv2cOuaHfLfyDM0fUGxbQBTLW5jxFnZ0ThW09cMM4SAFJQmmrRYYPq5EccIksTQ/+PzQrEhV0ohO/60v6zu9WYQFwGn6wuW2hdONxaT11CzX6+ycIS+6Jn/g7dEzJr/WgyqWQjmAOv819Wzgekmowu9HM1brpIJlUCPkEajCsLVJ1T6IGPBYTN0OM91aF2YNy/+uSExyAHVbNwZCLqdPEl95pmIoIPshpkFDX9W3JEbK331ELp2zwbPeEvjX+SqGQ178DK5Lwl6Y3UK58g04xLUFVOAEzkMh8UMkDfvdzyYxJRc/Ehqa+20vKhpUoV5Xe67SY1OJ6V7GMUEZUR0t1dEZNywV8WidkD68WT8m9zZyFcSOCjyoQbjfYj0WEg+hfyap34EZmr53Q1iHa9bZ9jMrnnsxZbAOWkYEBrL83+26Bioyf8JiNf0tOMm9F0zavbphdm1fiqcA4ILTQxnxCZg5F+7q2NFL2AkJqo4sw4fHS2+gAtB5RYPjElPqzUbipPGZSwsRffq+aNJ7w8hSuI8B5NDQzbshW22VuG1ABPi5I9w2XBb9iaNPUFfUd5LICPyKWmejawYdwW82YOd9fyEDfdbrIHWvR8IHTVx5uZY4AM4dxyaU25qppVi1Utb9Ags2awZWxlG0W5B1wtuWIklheVCA+ZcAyR6ev1JIXJpS/e/bfkYkOG4jgXS+Fk/iY3icTv1Ta7yA6WbDvRROhyu6R8RQ/tTFy04B48Uho/UQBfmRhCBDOR+ncVtLbsvd0Sowxwd60CCUJ2fr/KibZ2pE5hWlFVkF5aKAzXKXLgpOxVjTZSxO555nhkGc+aONvF98DeH9jSh1Xs8Wn5YfrP9Inz3g9Imy6ynlLODBYPW1dUbo4+bs0EaSH+4JmEi5dDMGeIVPCKeM3z7LPc1mLXG2FEBoOcuxlENkJmy5OYwe3TvEWpcUur7C8JJn2qZA==.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 1618,
+          "total_tokens": 1650,
+          "cost": 0.0040546,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0040546,
+            "upstream_inference_prompt_cost": 9.6e-06,
+            "upstream_inference_completions_cost": 0.004045
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1375,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:34:28.539Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1443,
+      "moderation_latency": null,
+      "generation_time": 5293,
+      "tokens_prompt": 34,
+      "tokens_completion": 594,
+      "native_tokens_prompt": 32,
+      "native_tokens_completion": 1618,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 1375,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0040546,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796322868-UlRIs3pBHa8IKyjyVXCU",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796322868-zz4KZ0MXiKqedb4uDhwU",
+      "upstream_id": "NLYRa8aMMJCHn_AP_-njcQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "NLYRa8aMMJCHn_AP_-njcQ",
+          "is_byok": false,
+          "latency": 1443,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0040546,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

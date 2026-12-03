@@ -1,0 +1,125 @@
+{
+  "call_id": "145759_openai_gpt-oss-120b_low_pip-ci_ste100_r2_99822d",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T17:57:59.835588+00:00",
+  "finished_at": "2026-12-03T17:58:42.492391+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:57:59.835614+00:00",
+      "latency_s": 10.93,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:58:09 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3037",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796320686-ueb1oSddoWMU7E2r4Ah6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=pLPTFq6IV8v1aiP7V4OSx_QAHFsyle1Rva2S6xh2Hho-1796320686.6193538-1.0.1.1-3_albG1a6nfD2B6EGSm1dqVoshWOURzjjkJ5rjKqmOjVDb7iOpKVDcbLzsaOt.uMOZTJpXbu70cPQTfOHcuSuf5uT5Tnl2lM5ypCr7IOA6IrNyCtrS7QPRBnEsBrrtra; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:28:09 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64475235ad81e90-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796320686-ueb1oSddoWMU7E2r4Ah6",
+        "object": "chat.completion",
+        "created": 1796320686,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "PIP install reads the file *requirements.txt* and installs the listed packages.  \nIf the result is different on the CI (continuous integration) system and on your laptop, check the following items.\n\n1. **Python version**  \n   - The CI and your laptop may run different Python versions.  \n   - Some packages have different wheels or source builds for each version.\n\n2. **Operating system**  \n   - CI may run Linux, Windows, or macOS while your laptop runs another OS.  \n   - Packages that contain compiled code can produce different binaries on each OS.\n\n3. **PIP version**  \n   - An older PIP may select an older wheel or a source distribution.  \n   - Update PIP on both machines: `python -m pip install --upgrade pip`.\n\n4. **Cache**  \n   - CI may use a clean environment, while your laptop may have a cache of previously built packages.  \n   - Run `pip install --no-cache-dir -r requirements.txt` to force a fresh install.\n\n5. **Dependency resolution**  \n   - Newer PIP resolves dependencies automatically.  \n   - If the CI uses an older PIP, it may not resolve transitive dependencies the same way.\n\n6. **Requirement file syntax**  \n   - Ensure the file does not contain environment‑specific markers, such as `; sys_platform == \"win32\"`.  \n   - Markers can cause PIP to install different packages on different platforms.\n\n7. **Virtual environment**  \n   - Verify that the same virtual environment is active on both machines.  \n   - Installing in the global Python environment can pick up unrelated packages.\n\n8. **Network source**  \n   - CI may be configured to use an internal mirror or a different index URL.  \n   - Check the `--index-url` or `PIP_EXTRA_INDEX_URL` settings.\n\n9. **Platform specific wheels**  \n   - Some packages publish wheels only for certain CPUs (e.g., manylinux, win_amd64).  \n   - If a wheel is not available, PIP will build from source, which can lead to different results.\n\n**Steps to troubleshoot**\n\n1. Print the Python version on both machines.  \n   `python --version`\n\n2. Print the PIP version on both machines.  \n   `pip --version`\n\n3. Run the install with verbose output.  \n   `pip install -v -r requirements.txt`\n\n4. Compare the list of installed packages.  \n   `pip freeze > freeze.txt` on each machine and diff the files.\n\n5. Align the environment (same Python version, same PIP version, same OS image) or use a containerised environment (Docker) to guarantee identical results.",
+              "refusal": null,
+              "reasoning": " to answer in STE100 simplified English. Use limited vocab, short sentences, avoid complex. Provide reasons.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to answer in STE100 simplified English. Use limited vocab, short sentences, avoid complex. Provide reasons.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 112,
+          "completion_tokens": 582,
+          "total_tokens": 694,
+          "cost": 0.0003022,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0003022,
+            "upstream_inference_prompt_cost": 1.12e-05,
+            "upstream_inference_completions_cost": 0.000291
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796320686-ueb1oSddoWMU7E2r4Ah6 not found",
+        "code": 404
+      }
+    }
+  }
+}

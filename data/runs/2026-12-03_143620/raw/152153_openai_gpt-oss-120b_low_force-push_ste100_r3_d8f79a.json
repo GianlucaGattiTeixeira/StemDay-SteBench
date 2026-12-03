@@ -1,0 +1,175 @@
+{
+  "call_id": "152153_openai_gpt-oss-120b_low_force-push_ste100_r3_d8f79a",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "force-push",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:21:53.877604+00:00",
+  "finished_at": "2026-12-03T18:23:13.116829+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:21:53.877623+00:00",
+      "latency_s": 45.77,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:22:38 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3024",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322155-UnsvNiCAXN1ARHHixUtp",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=3Cl9dfj1uDA7jqWwECZNsiX6Qv8xauyrne4_gutAC5E-1796322155.6864014-1.0.1.1-YiVRrKLYAwsBnTyfCaFBQCWsrH9aReAiUrfE4rcNFb1V0qlbw0DW.m8EXSi09xIZgxqcLqTJXdTR9aShweLgY78MWeRTHqY4FQjj7whM2uoTGtUSWw4uYbxciZPDi.9.; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:52:38 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64499010cc183ea-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322155-UnsvNiCAXN1ARHHixUtp",
+        "object": "chat.completion",
+        "created": 1796322155,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "SAFE USE OF `GIT PUSH --FORCE`\n\n1. You are the only user of the branch.  \n2. The branch is a temporary or feature branch that will not be merged into a main line.  \n3. You have confirmed that no other developer has based work on the commit that you will replace.  \n\nIf any of these conditions are not true, do not use `--force`.  \n\nALTERNATIVE COMMANDS  \n\n* `git push --force-with-lease` – This command checks that the remote branch has not changed since you last fetched it. If the remote branch has changed, the push is rejected and you are warned.  \n\n* `git push --rebase` – First rebase your local commits onto the current remote branch, then push normally. This keeps history linear and avoids the need for a forced push.  \n\n* Create a new branch – Instead of rewriting history, create a new branch name and push to that branch.  \n\nPROCEDURE  \n\n1. Fetch the latest remote data.  \n   `git fetch origin`  \n2. Verify that the remote branch has not been updated by another developer.  \n3. If you must replace the remote history, use `git push --force-with-lease`.  \n4. Communicate the forced push to all team members.  \n\nFOLLOW THESE STEPS TO MAINTAIN A SAFE GIT WORKFLOW.",
+              "refusal": null,
+              "reasoning": "Need answer in Simplified Technical English, ASD-STE100. Use limited vocab, short sentences, avoid complex. Provide guidance.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need answer in Simplified Technical English, ASD-STE100. Use limited vocab, short sentences, avoid complex. Provide guidance.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 103,
+          "completion_tokens": 315,
+          "total_tokens": 418,
+          "cost": 0.00020445,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 66,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00020445,
+            "upstream_inference_prompt_cost": 1.545e-05,
+            "upstream_inference_completions_cost": 0.000189
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 27,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:22:35.689Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 215,
+      "moderation_latency": null,
+      "generation_time": 3172,
+      "tokens_prompt": 34,
+      "tokens_completion": 334,
+      "native_tokens_prompt": 103,
+      "native_tokens_completion": 315,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 27,
+      "native_tokens_cached": 66,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00020445,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796322155-FfS1J4Fx5lqpaQcGcK6y",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796322155-UnsvNiCAXN1ARHHixUtp",
+      "upstream_id": "faf90d575a4e4ea68039ba97c1b4da08-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "faf90d575a4e4ea68039ba97c1b4da08-aws_ue1",
+          "is_byok": false,
+          "latency": 173,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00020445,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

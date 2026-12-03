@@ -1,0 +1,126 @@
+{
+  "call_id": "161513_openai_gpt-6-luna_pip-ci_plain_r1_255bf7",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:15:13.105373+00:00",
+  "finished_at": "2026-12-01T19:16:01.310751+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:15:13.105398+00:00",
+      "latency_s": 30.78,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:15:40 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152537-iM4FWB1UQ1Vkf3aW9rIJ",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=mrpq2GzCy1mcDnNZwHtyD0hIvla9q3peSzNxpl.rA0o-1796152537.0633345-1.0.1.1-0q3JV3vTeoMGuB1VtxxlsrRR_83EHE.p4yZM.3Tv1MA0ZU2_5CH_dw3i9cnGkWj6usfjUkO8fdLrePP63RP5IdrDXAjQ2OYUJwOIOSiw0s.rm0b1iNIwXtcQWuzjbMqj; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:45:40 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6346becabfab368-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152537-iM4FWB1UQ1Vkf3aW9rIJ",
+        "object": "chat.completion",
+        "created": 1796152537,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "`requirements.txt` may not fully specify what gets installed. If it leaves versions open—such as `requests` instead of `requests==2.32.3`—pip can choose different releases on your laptop and in CI. Even with pinned packages, the environments may differ.\n\nCommon causes:\n\n- **Different Python or pip versions.** They can support different package releases or resolve dependencies differently.\n- **Different OS, CPU architecture, or Python implementation.** Environment markers and available wheels can change which packages are selected or built.\n- **Unpinned transitive dependencies.** Pinning a top-level package doesn’t necessarily pin the packages it depends on.\n- **Different package indexes or caches.** A private index, mirror, or stale cache may serve different artifacts.\n- **Build-time dependencies.** Installing from source can pull in build tools or dependencies that vary over time.\n- **A reused CI environment.** Packages already installed can affect what pip does, especially if you aren’t installing into a clean virtual environment.\n\nCompare the environments first:\n\n```sh\npython --version\npython -m pip --version\npython -m pip config list\npython -m pip freeze\n```\n\nThen try installing in a fresh virtual environment on both machines. For more detail, use:\n\n```sh\npython -m pip install -r requirements.txt -v\n```\n\nFor repeatable installs, use the same Python version and platform where possible, pin dependency versions (including transitive dependencies), and use a lock file or a fully pinned requirements file. For stronger reproducibility, include hashes and install with `--require-hashes`; note that hashes need to cover the artifacts available for each target platform. `pip freeze` can help capture one environment, but it doesn’t by itself guarantee the same result across Python versions or operating systems.",
+              "refusal": null,
+              "reasoning": "**Explaining troubleshooting steps**\n\nI need to tackle broad troubleshooting by addressing several factors like environment differences, versions, platform specifics, and nondeterminism. It's essential to make things reproducible using methods like lock files and pinning exact dependencies, including versions and hashes. I’d want to clarify that \"pip install -r\" may yield different results depending on the environment. Including CI diagnostics commands and discussing the dependency resolver will be crucial here, alongside a checklist.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Explaining troubleshooting steps**\n\nI need to tackle broad troubleshooting by addressing several factors like environment differences, versions, platform specifics, and nondeterminism. It's essential to make things reproducible using methods like lock files and pinning exact dependencies, including versions and hashes. I’d want to clarify that \"pip install -r\" may yield different results depending on the environment. Including CI diagnostics commands and discussing the dependency resolver will be crucial here, alongside a checklist.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDxzdXT3I6aVvKBt6QGIxRuxorAqvUAeIrK8Sq6rjHCoLHninqUPBqVYf5DFYUW0ukljRQV5Jc_ZoBRbwG-0IVhI1INKU7VTEd9B-XVB2-FcFbQFGpeQb2C3pRR54d1Q0bHzHXl1yr2akQtr1i0PDV6JlQITGOs9kjqQAbDP9NOEjOYyASV9d_qZxCHOnNHA8H4O7lLxCWaRbipiJc3jQczA_bk7xSk56b2G_47SY140yVekmB79kIn2Pws4jKqaBz829Uwi0lowjsYetHu1KyO18vN8FxinWNyxBdp64Shajp5a2gps5L8rbNWvSSXDvo26URugDvnqJfR4TATWZE-0m7xY3fUNDtFZ-hcPu0HTDgTrl8pwXaCqI5v_-AT9dlu_BSjQeyXIV_z48KVC9Qbl4XkNA0QqQAnzzCRg-Ec5aANkBzYAWpPRAqJiC0yv5QfQKeM-gixHINZc2_WEMBOWFRMjuM7RBuazK0hhBmseeWp1odspm6IjSPcZUQBWThYwAbePARrUewPTimtKYNM0YH02FQLrpxDIzBX5IjNq8E66LzRXvGH5lTatFC3GOjt2nRZadOOY4Nj1r6SD11fzMhAx2kmQaD2YNF5vA1xLibWvCzOVKqIR_dKfL5UWN_hA7FMwpemmxzlwXxaPkaTI4jx7eKdKg1PSAwCgRFH1k3KS-jTBcDIvt9sEYr3E2qch7DwuGa-glx8hGYRDEnu0rCl6OjGxlVlJGn8HZrDH1bYLREWaX6osFBBibq1e39l3nOm-PS4rMmeqhIHVOiBuveQ1xAb5fDgcfPDz0zPEC1AU9VJ2MdQKOljNVsnxtFDsfiQ1ccnQjgy_c7zLYLyRgQf4p2EK7yNtcWAPF-RrjrwO14oHQ7Q5dXVFKOsPlHHXO4f2b4pMVxPf_yobc6DwlM-HUTa-X5cblLkVp5tFKOQvC9tWEdV9ofqD9aN7A_sIdX5KWf6oGeBY57YivCg-zybHEKQ-iyj-VHnYvPLGk9vWCyQZy1orb1gKePUJO5ljZ-6c17nf8HTuJxYbq7WeGTUvH56XEqZhK1uFgH4APoGl8uT2pyFEivUD-YFHSt61A9LbTrUER4gSy5FlLIJMEqsGx3zrS8G9939z90AUYNG8wkubCiEK7pYI4Im8bF3qLWkqpCeaKjFQNIyCOwILuvf8-TkeM-JI0KgbUiJghWpqNzBaBWFpJOL9I3cnP6H1hmHikLsUtzkDrjFZCz5rHxTGTZ4guK3mrNgMBOU5HRofl0dlPCzn6LFLgIxNDsmm5BooXDeN8ZLFqCvB9i6y-kJAAEcU9ezSugN_gYcA62Hfc2Nmch3hnPt2L8HIfD9lH64ihDAi9opgXVK-Mxh-hOFo_WGHidO3Hz0tfqYbKivrialhUwIMUJEJSNp6JFA8oJi6MJwBIl8DaNikXoKvu_GlFpee4YxD31C054BQXOmE9_-uQmy-fNYbe_bX0n-XmC8znLMVU2DynKNMeEUSoQ3cYneMXiKVLtfLJ4ohrElC92o6HMs2sSWlw846hLhAnNeU20iqP-lO5HUXjj60YxIhu5XmjU_DruzRlptljrWW79WgK0YZ3eFU5IyIn_z2u-kctAY7EB_57JbJZW30IwkFu8eNtzflXv4oxuKRnbB_ZFm_1HwaeY7CS7aydYwHqsbULDKUbajaNmsH7eE0zdjo_1IODKOa6TwjNC92rulIAxt4w-JVZtryAxi4XI9bWi0VWKJ8NblKXyRC6cO9DaXCEO_NlT-5exEn7WFsxBkTbR_RByKBS7FEpG8BTio2PjvKvTz_rWUwUXNqpV4XOQoMZL7rzaA8BSVrobKkjyAWkELX5VWPogxC8PAw2zYA2UbH2V_BrIFRa9pdnXz8Tgwtje3oayuWc-DLwl59EeTn3tPAZ6T3bChJxkyVqrE2vxiYXfMWHPj4SsrOCk8GAeiyvGBcCKaA1oAqWJecho_FVgGHP-12UNv69NXZ5o7duMzvS9g08Z6ZQjPGxLI6gZuCdYGj-Y9mSr1wepk9jDrF0o-zCzegM3BxpM26CDlM0dhVN6dR6we7J1gKvFQn9dYpyDRi8OeYPrQsdRZCXAYmFb4-7bH2hSlwblr-xvJ_FQ7PDa3P1LOwBKFXkpSGSruXOFrkvQwsezJ6pIBU80gKz2g_2Pc7KgibQJf8oCrOcMN5Q0_TUs1Shu0rdjrd3LS7KLDJFyYSiOA4_u6S-uKA48CHT2JnPBCwW9GhY4VsN0_iDSxfQvfJBP9TSGryorLfALFeZxtaRMXDl9dXY-T2wMfqVaFCXt9OgEXK1SKnDSNxyKxtwMlst3uS8ndTsGLMm7SwnC7fTyFlDbqEeveLiY1D0-bI6fS8PljM0TlfC0ZDFtxY1JJIvODMwnLh8hIz71zOddE5QR_NHn6_UKbyXRPjQbxIiIDQbbYtzpfPT6sldpj-mC0z8UoJjsF9g_RMWAX6CLHNGCCrdU_zHnz5KVIxqUDgJYiN2qi281C-I64oHv1oyThjf_ityiG1CeTLvRHS-ecoxwZJQoMdQ88mrY2yx_XBP7HVk9LoMUMdmOuJCIg8B1QNOBZeb30m05FJoDyr_ktjKf9F9_VqVpSV1CFz7LpTIMcuVLjR889fJvkMyDJo3vnuYyvrh-zMB8SCOlYV2PdyTcmZ9Ur02JRo4ecp4_yJYJAYFQ922hG6YRMeri79-tZfw5iSMb6TNqq33d9gRz7JjEtYfdqf3UVFmAsB-JOJKQVkKzVExu1pkZ1CA_5xPwomukzUgTk4Tfg54vQB-29TFL7n6lNa_FGJ2yjls4wpgL6uqrGfo-4OE4H-M1rWQuEuuMEJr0XkEiRaljkg3upU4S_XBujl-WjK6AJLUQBQ7ZDHUtD2O7jg2lh98JoYCC9UEQXCXwrqf2eymVNHH5HBdpkhrGOuMPJGRdQEpkRb3N2UO47amQmP-cCSoMgH3gtlT2laRm0cHTPC8MDTNeokbks-KU-ly5UYUvyxRg7VJhH-JP_zxizYGs0kSVnEf2KFcXVIFQvRO1d6oXWPV1MhlliHxvVbgSkd87r0iH4xcJOJelKWYCoedQgwn8AetdvzUwAWDMaRSn85iT09SpqaqV3ot7J2-r0X-ntyZk75cH1a9Hj3LynsoWvDgZ1KOyeZZk09MfO3jNQmLZWjXNmowobWNuEFWauZjuZi47l3jPPOTPh28WSHJeRiMr9c7Zs6JnOnIkYsck3ukf2WPt5G31POXU6N3lSinddx5-HjNXEHcftUhgui3yuYEBeLpZyE-TqYKiWHxbHfhx7wubvqDoHea3XhBu-aLydBtyF2EsudccqpzIMzrVmAIpqwFVeBiyORVtaZtGLrCQZsmm0Ctoe_2CofeOkAvnK-zmP6oLF8Yq3JQylz7lUltncj6X-6laHJ8TjtfgLZnsUtKAzZf8xGfjId1wZmcXPr5JlnXD2RVYgvYipnVNkMYbm_IQuvJTwpwsSbSslpYmageb0E8Ue-4c5rHCxom-FtosU0T7YTQalm0WmQmeJNHOuSJ_4Xm3cya5kw1ZtgGidoeevHWvCKF9whcS-GQfI9RPup0obuho0pNK-MWP1FIvfa_1ufNeIvkqviW6Bqx_ZZ2ZGLo2gbsmmjKpMupIBnWx8rwtNFumT0LtoYY6wL4Vki-DHT3Gg6wf8gCv8JdByN4s9M8BNg__JrWLA06TINfBDBbjwwB8GFjhLDP3uPClwMH5eKDs_ySlyJUwMLx6d_pUCyY3EVa01oMMyHXRdZLpDh2Tj-j1oZNONBFFIzO1s57mnU2QINMkFj0mBRWjSFWKjtcndDsN6cieimKn9BSglYmyU2t29Jguu7xnq3bbwcel4u7MG-HuxiitT4QwbzEDjoCW21zyn1NFRJHSiPAf5dccjg6prrjCyO-PO7Z8knEF7A5LB1JAYBPUjPmjvBdgzcOFA_AsfqFTqFwh10iI5pKCBbwfLoxuAGagwuZgVwc-FDtELbpXaN9-GcOt4X0mzEFC0uo5_si2Tm15eli988-pSeC6rchx0_Hdk-L8XmZFonRJ4v3ijYmM4UqRGB9_c1CV9WCoQ5nWKuO9ClwIJp64mG-Jz2vwQ5xjA91UTMKZQ4KwWZClOWMGcDmxReXM8ScBz0_J27XqwPdRkHHy70WpOExqqsnT74BLrrDHKyy6uk-rwCBfkWp-Em51wVaUVuPfn38fsbxQAK59Bf7Eqslne3IPcxKwO3r0webGRIYLGFyNY88860PIu4m6KaQsbWhb48LyWhQZ_lTN2KCmiy7BkuG6-LQDVlDQvlXHaavObj7M_YlY6NXX3NU_Rks_34NSi5WAv2gWNdExmf-ZT8MsWv3u6u8gAqWd6Hp-4gmJeSWLl0GvxGqK8J6t5ZyCSfA1aIhf13NlhChf3X5bM4bv_bmOFr951uXv8kQQL_kMM7zANP6DWcVUvu-BPR8FsJQRT_ArWUEsEtLVCWnJlaUsYSIqFJ_z7w0ZaXsHZtMej2InpK-nGP1A23VjKh4koWmaumJh7JOH1B2ZyZhgVkrlBPJ9FOOac9p5fc0mTp5_qIta8eF1Qr0Ne-9oVCeVNYng6uoTa7PrRFdtNQ0qXFh1YdUDIYf-vthLb8ZCXByWX9dAMxESK8I4mJA5v7H4mpQT-LgpQ1_YrvHh4N-jWss1FlSNVQXcQMTgS70ttiSpSCVBiyWu_P4oIR3gemCGvhkEv6G-0cD9rhq4HWHMfisO--XveyE4M2kM12ymhp24JWG0FiemBVIsDKEMNg9Tn-t0jJ2e1V7bdWWpoEz4MJMIcUWgD4zxxgCD9mitd3TB42CrNgC3h-xmYfbA-dGgdOsEgG7MTlwt48=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_064c9519429f6309016b0f1cdacc3887d1b117cfd4b1ece50e",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 28,
+          "completion_tokens": 539,
+          "total_tokens": 567,
+          "cost": 0.0002723,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002723,
+            "upstream_inference_prompt_cost": 2.8e-06,
+            "upstream_inference_completions_cost": 0.0002695
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 164,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152537-iM4FWB1UQ1Vkf3aW9rIJ not found",
+        "code": 404
+      }
+    }
+  }
+}

@@ -1,0 +1,172 @@
+{
+  "call_id": "182941_anthropic_claude-haiku-5.5_fastapi-timeout_ste100_r3_0018c5",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:29:41.082894+00:00",
+  "finished_at": "2026-12-01T21:30:09.946209+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:29:41.082922+00:00",
+      "latency_s": 11.6,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:29:43 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3001",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160580-7uh59s5VT3w0fHD5C2IJ",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;4c8a49a2-f017-4893-9ccf-d509b5d3cb70",
+        "set-cookie": "__cf_bm=MRmWYKGyQb9d6um6lHVxZLv7sScgG7AKaFXWXFChRMU-1796160580.924178-1.0.1.1-J61McagEJr.CnGOiYSGUSnsrSrzUmqZIs5dKbYNZPFdux628laIZ7lKgt3sqHtaKrN0DB8OHh1Q5umos8jO7EdwkRjwv0sYFapmx6HhO8tmcuUJWyPkBz5r.Vq7nCwzz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:59:43 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635304eca162014-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160580-7uh59s5VT3w0fHD5C2IJ",
+        "object": "chat.completion",
+        "created": 1796160580,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "# Why the endpoint times out behind nginx\n\nThe 60-second limit is probably the nginx default for `proxy_read_timeout`. If the upstream does not send a response within this time, nginx closes the connection and sends a 504 error to the client.\n\nWork through these checks in order.\n\n## 1. Check the nginx timeout settings\n\nFind the `location` block for your API. Look for these directives:\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_connect_timeout 75s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n}\n```\n\nTest the configuration and reload nginx:\n\n```bash\nsudo nginx -t && sudo systemctl reload nginx\n```\n\nIf the request now completes, the cause is confirmed. Set the timeout to a value that matches your slowest valid request. Do not set a very large value without a reason.\n\n## 2. Read the nginx error log\n\n```bash\nsudo tail -n 100 /var/log/nginx/error.log\n```\n\nLook for this message:\n\n```\nupstream timed out (110: Connection timed out) while reading response header from upstream\n```\n\nThis message confirms that nginx waited for uvicorn and gave up.\n\n## 3. Measure the endpoint without nginx\n\nSend a request directly to uvicorn:\n\n```bash\ncurl -o /dev/null -s -w \"%{time_total}\\n\" http://127.0.0.1:8000/your-route\n```\n\nIf this takes more than 60 seconds, the problem is in the application. nginx is not the cause. Go to step 4.\n\n## 4. Check for blocking code in async endpoints\n\nAn `async def` endpoint that calls blocking code stops the event loop. No other request can run during that time. Blocking code includes:\n\n- `requests` or other synchronous HTTP clients\n- `time.sleep()`\n- A synchronous database driver\n- CPU-heavy work\n\nUse one of these fixes:\n\n- Change the endpoint to `def`. FastAPI runs it in a thread pool.\n- Use an async client, such as `httpx.AsyncClient`, and an async database driver.\n- Move blocking work to a thread with `await asyncio.to_thread(func, *args)`.\n\n## 5. Check the process manager\n\nIf you run gunicorn with uvicorn workers, check the `--timeout` option. The default is 30 seconds. Gunicorn kills a worker that does not respond in time.\n\n```bash\ngunicorn app:app -k uvicorn.workers.UvicornWorker --timeout 120\n```\n\n## 6. Check external dependencies\n\nFind out what the endpoint waits for:\n\n- **Database:** Check for pool exhaustion or slow queries. Check the connection pool size.\n- **Third-party APIs:** Set explicit timeouts on every outbound call.\n- **Locks or queues:** Check for waits that never end.\n\nAdd timing logs around each step to find the slow part.\n\n## 7. Check other components between the client and the server\n\n- A cloud load balancer can have its own idle timeout. Check its settings.\n- A CDN or reverse proxy in front of nginx can also time out. For example, Cloudflare closes idle connections after 100 seconds.\n\n## 8. Check response buffering for streaming responses\n\nIf the endpoint streams data, for example with server-sent events, add this to the nginx location block:\n\n```nginx\nproxy_buffering off;\n```\n\n## Why it works locally\n\nLocal testing skips nginx, so the 60-second limit does not apply. Local tests also often use smaller data sets, fewer concurrent requests, and a single worker. Check the production data size and load.\n\n## Summary\n\nStart with step 1. If the timeout value fixes the problem, the endpoint is slow and needs optimization. Use steps 3 to 6 to find the slow code.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 71,
+          "completion_tokens": 2360,
+          "total_tokens": 2431,
+          "cost": 0.0011871,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0011871,
+            "upstream_inference_prompt_cost": 7.1e-06,
+            "upstream_inference_completions_cost": 0.00118
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1126,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:29:40.926Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 5967,
+      "moderation_latency": null,
+      "generation_time": 11308,
+      "tokens_prompt": 43,
+      "tokens_completion": 875,
+      "native_tokens_prompt": 71,
+      "native_tokens_completion": 2360,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 1126,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0011871,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160580-Ab06vTyAmcivBlrtEOXn",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160580-7uh59s5VT3w0fHD5C2IJ",
+      "upstream_id": "msg_011Chbia66iqo218YagYiL1H",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011Chbia66iqo218YagYiL1H",
+          "is_byok": false,
+          "latency": 285,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0011871,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

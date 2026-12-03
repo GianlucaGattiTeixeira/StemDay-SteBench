@@ -1,0 +1,130 @@
+{
+  "call_id": "145522_google_gemini-3.5-flash-lite_high_fastapi-timeout_ste100_r1_0e9e4d",
+  "session_id": "2026-12-03_143620",
+  "model": "google/gemini-3.5-flash-lite@high",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:55:22.651797+00:00",
+  "finished_at": "2026-12-03T17:56:31.073943+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.5-flash-lite",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "high"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:55:22.651822+00:00",
+      "latency_s": 48.38,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:56:07 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796320564-RX0YeCiWgqhtOW1lFzkA",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=XfnZFZbq4k5y9kpDL4wseBC3jmjpuD4a4qUluyZxh0M-1796320564.4438431-1.0.1.1-VQwdNhJJ_mVpdizyVU0CrgcNQq50ILx629E_LPbi_CbmJ3AD4QwH9bgOzp8Lf1MZK.8iOWUO_vYjuwPw4lGlk3c_I.OsEkSVniNcreTin_Rml3qmNzFvs3vRLhNrs0ff; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:26:07 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6447227cfaf35c2-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796320564-RX0YeCiWgqhtOW1lFzkA",
+        "object": "chat.completion",
+        "created": 1796320564,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "You have a timeout problem because Nginx waits for 60 seconds by default. \n\nDo these steps to fix the problem:\n\n1. Open the Nginx configuration file.\n2. Find `proxy_read_timeout`.\n3. Increase this time value. For example, set the value to 300 seconds.\n4. Find `proxy_send_timeout`.\n5. Increase this time value.\n6. Restart Nginx.\n\nIf you use Gunicorn with Uvicorn, check the Gunicorn configuration. \nIncrease the worker timeout value. \n\nIf your task takes a long time, use a background task queue. \nDo not keep the HTTP connection open for a long time.",
+              "refusal": null,
+              "reasoning": "**Investigating Timeout Issues**\n\nI'm currently exploring why my FastAPI application, which runs perfectly with uvicorn locally, is timing out after 60 seconds when proxied through Nginx. My focus is on Nginx configuration settings that might be responsible for this behavior.\n\n**Checking Nginx Timeout**\n\nI am now examining the Nginx configuration. The issue appears to be the default 60-second `proxy_read_timeout`. I will adjust this value.\n\n**Adjusting Proxy Timeouts**\n\nI'm now focusing on the Nginx `proxy_read_timeout` and `proxy_send_timeout`. My plan is to increase these values to prevent the observed 60-second timeouts, ensuring smoother communication between Nginx and my FastAPI application.\n\n**Investigating Uvicorn Configuration**\n\nI'm now considering if Gunicorn, when used with Uvicorn, might be introducing its own timeouts. If so, I'll need to check its configuration and potentially increase the worker timeout. I'll also consider background task queues for long operations to avoid keeping HTTP connections open.\n\n**Configuring Nginx Timeouts**\n\nI'm now adjusting Nginx's `proxy_read_timeout` and `proxy_send_timeout`. My goal is to significantly increase these values, setting them to 300 seconds as a starting point, to allow for longer request processing. I'm also reviewing Gunicorn's worker timeout and considering background task queues for extended operations.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Investigating Timeout Issues**\n\nI'm currently exploring why my FastAPI application, which runs perfectly with uvicorn locally, is timing out after 60 seconds when proxied through Nginx. My focus is on Nginx configuration settings that might be responsible for this behavior.\n\n**Checking Nginx Timeout**\n\nI am now examining the Nginx configuration. The issue appears to be the default 60-second `proxy_read_timeout`. I will adjust this value.\n\n**Adjusting Proxy Timeouts**\n\nI'm now focusing on the Nginx `proxy_read_timeout` and `proxy_send_timeout`. My plan is to increase these values to prevent the observed 60-second timeouts, ensuring smoother communication between Nginx and my FastAPI application.\n\n**Investigating Uvicorn Configuration**\n\nI'm now considering if Gunicorn, when used with Uvicorn, might be introducing its own timeouts. If so, I'll need to check its configuration and potentially increase the worker timeout. I'll also consider background task queues for long operations to avoid keeping HTTP connections open.\n\n**Configuring Nginx Timeouts**\n\nI'm now adjusting Nginx's `proxy_read_timeout` and `proxy_send_timeout`. My goal is to significantly increase these values, setting them to 300 seconds as a starting point, to allow for longer request processing. I'm also reviewing Gunicorn's worker timeout and considering background task queues for extended operations.\n\n",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 38,
+          "completion_tokens": 1644,
+          "total_tokens": 1682,
+          "cost": 0.0041214,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0041214,
+            "upstream_inference_prompt_cost": 1.14e-05,
+            "upstream_inference_completions_cost": 0.00411
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1494,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796320564-RX0YeCiWgqhtOW1lFzkA not found",
+        "code": 404
+      }
+    }
+  }
+}

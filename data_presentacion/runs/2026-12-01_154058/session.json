@@ -1,0 +1,82 @@
+{
+  "session_id": "2026-12-01_154058",
+  "status": "finished",
+  "started_at": "2026-12-01T18:40:58.369975+00:00",
+  "finished_at": "2026-12-01T18:52:32.952735+00:00",
+  "api_base": "https://openrouter.ai/api/v1",
+  "args": {
+    "models": [
+      "anthropic/claude-haiku-5.5",
+      "openai/gpt-6-luna",
+      "google/gemini-3.7-flash",
+      "google/gemma-4-26b-a4b-it"
+    ],
+    "questions": "C:\\Users\\Gianluca\\source\\repos\\ste-bench\\questions.json",
+    "only": [
+      "force-push"
+    ],
+    "data_dir": "C:\\Users\\Gianluca\\source\\repos\\ste-bench\\data",
+    "runs": 1,
+    "max_tokens": 8000,
+    "delay": 4.0,
+    "retries": 5,
+    "max_fails": 2,
+    "budget": 0.5,
+    "no_generation_stats": false
+  },
+  "variants": {
+    "plain": null,
+    "ste80": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance.",
+    "ste100": "Write in strict ASD-STE100 Simplified Technical English."
+  },
+  "questions": [
+    {
+      "id": "force-push",
+      "question": "When is it safe to use `git push --force`, and what should I use instead?",
+      "facts": [
+        "--force-with-lease",
+        "only",
+        [
+          "shared",
+          "other people",
+          "others",
+          "team"
+        ],
+        [
+          "overwrite",
+          "lose",
+          "discard"
+        ]
+      ],
+      "must_not_say": [
+        {
+          "pattern": "\\b(is|it's|always)\\s+(always\\s+)?safe\\s+to\\s+force",
+          "note": "says force pushing is always safe"
+        }
+      ]
+    }
+  ],
+  "planned_calls": 18,
+  "already_saved_before": 52,
+  "counts": {
+    "ok": 18,
+    "failed": 0,
+    "skipped": 0,
+    "truncated": 1,
+    "failed_attempts": 0
+  },
+  "totals": {
+    "prompt_tokens": 1310,
+    "completion_tokens": 28072,
+    "reasoning_tokens": 20243,
+    "cost_usd": 0.05035343,
+    "calls_without_cost": 0
+  },
+  "skipped_models": [],
+  "filtered_copy": {
+    "source": "data/runs/2026-12-01_154058",
+    "answers_kept": 12,
+    "answers_removed": 6,
+    "note": "Filtered copy for the presentation: answers of the removed models were taken out. counts and totals below still describe the original session."
+  }
+}

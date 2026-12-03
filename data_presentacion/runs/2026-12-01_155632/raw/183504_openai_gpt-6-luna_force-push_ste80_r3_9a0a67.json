@@ -1,0 +1,179 @@
+{
+  "call_id": "183504_openai_gpt-6-luna_force-push_ste80_r3_9a0a67",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:35:04.158119+00:00",
+  "finished_at": "2026-12-01T21:35:32.621565+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:35:04.158144+00:00",
+      "latency_s": 5.31,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:35:07 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160904-rZXjwQ2MQex7cVinklfa",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;4c8a49a2-f017-4893-9ccf-d509b5d3cb70",
+        "set-cookie": "__cf_bm=ctNXoSEcbBC5TpscYcIYe5wd80Ef7fRAwxG.jWOKve8-1796160904.9807172-1.0.1.1-d946RXxxVQX4JEinaNeH5KxlAgiPfntmXf2l0NdD5q0QjgwJ9c5ENOiWHca7ebHV_LcoD_gtXNa0Sj6eQVLlAP5xHfHagT63E_YkpxjxCGBMKnx23P8EMDQz60hED5o3; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 22:05:07 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63538381d2cca16-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160904-rZXjwQ2MQex7cVinklfa",
+        "object": "chat.completion",
+        "created": 1796160904,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "`git push --force` replaces the remote branch history. It can remove commits that other people have pushed.\n\nUse it only when you intentionally rewrote history on your own branch, and no one else depends on that history. Check the remote branch first. Do not use it on a shared branch unless the team has agreed.\n\nPrefer `git push --force-with-lease`. It refuses to push if the remote branch changed since your last fetch. It is safer than `git push --force`, but it can still overwrite work.\n\nUse a normal `git push` when you do not need to rewrite history. Use `git revert` to undo a commit without removing it from shared history.",
+              "refusal": null,
+              "reasoning": "**Explaining git safety options**\n\nI need to provide a concise answer regarding Git commands and cybersecurity. It’s essential to explain safe conditions when using `git push --force`, with a preference for `--force-with-lease`, especially for personal branches. I should mention the importance of coordination and the risks of rewriting remote history, as it could discard commits. I'll include that `--force-with-lease` checks if the remote branch has changed since the last fetch. Alternatives like normal push, revert, or merge can be suggested too. Keeping instructions clear and one per sentence would be great!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Explaining git safety options**\n\nI need to provide a concise answer regarding Git commands and cybersecurity. It’s essential to explain safe conditions when using `git push --force`, with a preference for `--force-with-lease`, especially for personal branches. I should mention the importance of coordination and the risks of rewriting remote history, as it could discard commits. I'll include that `--force-with-lease` checks if the remote branch has changed since the last fetch. Alternatives like normal push, revert, or merge can be suggested too. Keeping instructions clear and one per sentence would be great!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDz2MbClWvajA6RJ5POX5_2MCU3jjrZY-GvL-N2DIiGL1rAiVr2yhn76-5mNcT7M7_TED8sN-5e-aA4jg-XJ0dHXqEeUmfQmHXqZtUMktCBgcaU5PYoQEIpJ-ZiC2it8I-Zf8Wfo6bkmy8g9RtXiLTd1GPyQzEMI4niVD6EFvF7aRLdrMZNIdyR2WIsbX62htOMy6tU093GQzkhW1ejGHIqJqvrPbbkF8mjc2MyDtdXUjQzPmvpX86gAwrUt8xmD8p5e7jHfCvVNPc1Yej8YXJj1eeIyULjf2xNBO5WslOjZ97Yhj6dvvRurCQv_bMbD6zd0wHkkJjS1qgdsbqZnsoKt5onGmlC9EhmYVuKQaybITIdCf34f8Jsk39EWOir7xiz7QWC_NwXSmmn59mxYbIx7ly3dd-Jvq7E0Jp3sy--IOjrOnPtKxkuKzw56zzKD3O0qyxdtdStoFsbSrf7ExLaI4VD2g7ALxV8QDnLUektpMjP3O6WAXe81L4ybAIGA4B93Kvs8QuOeN2Gq-D0_1zvxPCsx6qiCWTIwaAR7iCP7E1Sg0_GX0Z3WMKTlncqmz8DA7c41fXWZJpoaOBbdmyHaVO37qHjdVhK-QvTcGXuw60quGxnvkxnXFRiInvbMUI_7buoul3EeIDnx5SWQsRt-H6oREh0E7_jDDkBBPPo1LobKFwUvoW1RfsAR_VtwhvIFrH88g-5kWV1BrCLKOyrjHh9oIFIdXz0Z3SK3mEn-cK_bYoRZfSUiLx0jYdSr800A0-igw_MOJbq3C5XIm9ipMF1Kl6w_c8lEDUnSlc2opxSjjFN-UQtR61hmi_-nSCunOsa5LF8whFocwPZDXQ-BQb2gCVtxX1o4QIpuTkCXmxloAACbie0fEp3wQCW_F5owF09g_TRc7cqir7ZLbcPXdUfMCDmADrjH71X5XAqDiUZ2negOo5ob-E41Hz91KxkWsEImV1hqtj9RyoIIklPCvWPugbG-PaZW1LNOWnCmyqcnOLB0aCfPw2G-PX1MRUzUJ-UeB46qfFjoUQ196OVYXLFEjZGP-XOP87BeXOUoVMRrhwLAsvBY05vG36yaESQXsrB4yg3sAhiJyVqGRBs-SPlYGP4zwhm5sfGngTt83HokcInJroIADwctlSGO5W377gKh8ulwAhjzifVQ3yq4rC6raDAuHCqKzk-fjC6FozLRCBkjKfWdWwOrQSeqhnnK0uBCSSu6rSAKEqd1blQVXZvpS2FTOEjiVw444bK5hUSI2jlInskoy8i7y3enfcMvzd4Q_qSLRsho0Tj8B6AkT79CJU7edd7ZCJj4CB-uE1KQir3w7BKciyhYrpWo-xLLaCuTEI4q81rF4tp349hTqUPtrw7Qte6fOJeLPFUqJ0yBRqbcaHxWBb1vw3JJx1UZZZr0Es0w0sXG55sHLuwzk_6IwIp8re0YM5E6z7s2G-kIXt2zS0240qMs96x3su9GrhTRMZavx4jJdS4YcTSgsm8TOfChzT8ielxsd1figzAVdxsInu-GV8hVCi8vK3reA8F79L9PG2yJRBXG9SPlpQLgrtCEJz01XsMb-cYdXgkKXvfhUvUHnmfSZSVdz7GhJAuzk8PmKqMkevDpmblem3FqWxOuCLSuVRxC1qscY9t7bucuBezEuosV0SJo5Yq3xgw02VpzNWB8FMgoTKfn6h_LP5_Ak17Jp21NbH-VSgokLUcEaRFNPppjel-zSEPJJHN1pKcwCqiGmkHpKmBF1pWZQZ7CIN46DcBzqUivtJsaA6BLANlwBv-YKp7QVNdZwolhtji-e8CEDTJh9RMM1IL0oWE4WAp28JpkAd_4JNLl-VhPw9HS4G-CVoEB4UfKnh8Cz7Fq0Xfd2LN3pXnLC4YG0UJuo2RlwWaaZiLF4YT6gpK6UuppmnQkmNMXFuKTwR6QNL2nVjQ_LwSFFqm30aqBUC2qX3VuJkwStD9rXLvU__lAsXUuP6_6kbOe_mjwrRxeRAWq_uUZdhUKXEHf_swsYtMUpDo6Kipi-vH4WcuJHz9Vr14n0Cb2qeS2ZUwT2_F86n34WckBXWePz2qVVnMhqoe4kVx3ehlJvS02EHyE0cNCLpFbmhff3j-LQEcg1DTUMUHxJcDV1Svxz0CNeTqPI1ohs8xdh-_Q11Dn1B5tkuR-1gjzl7rCF1FYQTv6S1ZDsxcBbKopF8EcPaRD-_2q0XgzZGEg_eJcX2FiLxnFDWLRi9j4SXUm_txjWjnQtzBmSwTu6a1yoEn2BV5odOTE9n4IzJ9o7ocFuv6I_ckWojBOfiZI-twoTlir95lsnoUgbhiQmukZZX7JBfi9YA7Gdz_6XBmq9d1J1ZWp4A2TfHZjej4_UqoR-lL1d8XPas1GGOH7jqCM-oNN-OVC3Ey8Za2o0uNOaunglN_fqo62FoU8dO6B2sJNjDWuZNR2uJTuf7ty1B9DCWg1O53fgJPpl938gg-8gOhvX653dGsF8LoujhR2ZTKfpkVlnGE_kEi8xnKEheLgvZXttDo0Tq8PxAk9QycpJmDYEIi3nBBMPVTGWPxPPQAbYzsnXlLxq33gFJ8qRa0lj_r7w61H3B3awHktd_A5IFDvKv_OvqUqsyvFBhSORmGrnRgZk90BecM4_djSbLdi2CL2stmg6HWxHCupoGmXIZH9U1hTreW3O1V27OmDkofLBfgbSfJSfX_oCN4KP7crgLBDRcQDiUly-ZfjDmLCuTpMlePe2j7sQGZOuBIy8HInu6DknGDIVW4V907gNlqyGAy5_Vek1PZ7GxRl9LzANhQq3HYIHDsPnne9can-edQea-_8lMK1DsokWo3_H3GjTFvLGnFZBxrYhhnj3TZco2yxrfxOK4T4VaOjh-n9Y-ZN0BnKmgkx_94cx8-gE4SO4MUAWX-tnP7AAAEegelCVvXU9pkXT7Z1e3pC8GB4_oV5W3zgmd7WrRnqQ_pTyesugM59ewXIq7bUo9nLgg5Ue1kInYMb-AD_ugSkKmeQjU9u3Sd1DcJoCjOwxshDay8_jX684NWpFofgSXLkGoURg1yRSUjun9lzg1x2Y2VKo5L--khAM--va6fxkvtjpTMqVC_0Ta7AltoglCyFcO5lYUdUDPy4-kDiTceZuBVarI-nDAwysKoFFbnMKNIr5HAhlmeuF5PtzDYOIHA5eIy8-ePf2TBiswE1wFILBEhSSKzeM3DHyHivWDrbqazTXMoy1K82Es6TZzFpuVbSR9C8RNiO96l5cdqq2z2lrmXpsgGCQ5uqWJ6ec0LN8wYYwrCE1C93TwnoQPAek_HANhJd_X5HjSFdb7f0Jmn7OutXEzLIxBR8mgJCT_Y9L5VRDbZNCwbMoDhlygmgYahTqKyU3vRWpzDIUQyQ-cjvfoz-_CHNyuH5tjvWO68Y3skmUFim8kf6YnkbdSZDrT4ZWGUdviGyFqW7ToPCc8hVjs-oA9XlLuwvFCVBPdlmQlek5zN3NizW4ewZM8WvP3yfux2kpvfXmNG0LRkO5--JqgYOblACo_3R68sEgJLuo8Fx9eCm5mB9hz1US4Bw3B1e0YHZHirlCegcwhTQhR-p8-t1zxg6zomShN5kzNQ-ZR8TleopUCdNS32PbfEFhyGbYaMjQQNJcNvi2LhIk_8S-L91djNGBP5aWJUmX1bsSFk_BYKv-KEra2wjjo7vJnEIiNIW5Ix78vKBI5Ikp5hV_V-nQkz-frosdlbucNdY3J9H4mZJ3Au4VZPvNDnZ3Zqh1KgZdg3XYJHS73gZYGT7QKAlG0VrDxk06h8xh-_zUBcDSQaWfaQ_GfSTorZZRbC1sJP1-46A-LoaGyAvnbBJJNcjNKqiyMMzhhWeiU0C2YLsW1xAe4bhoGMGegukac-BuuQ_eIu5RhN7yqVusNYplgO1iUolImu4Ck37zwCKJ-PiizLut4LkApy9OtsqoJ3RihdYlrKzRRf_fyrC20GTv7nb98MQnU03U_WSssWlLoOGGgoqNXvgQt3gRCeMMN6F3KZ84LUp-oCsZEy3PWZECJM8KPc5zzNZeCyFXOgHxL3AHeewHhRRrRhH_0Hr5ufpqbDW5TugDp_N1tD8zCsTmgbNnref2lxQWh_Ju_R4gojmKGxNOPndGz7DWOPFd-87SgMNKb4O8zOYmlUhncTlkwohRWkuXmRntwN-Bw3bsEKedJ_RGiJTRyYYeA7Jidcx71X6YgPBtNQ6DBdd-rn4OLM0wetUgbT9CYPn9XS1PQaBV2mXBSXl-ikvjnJzSKYAeX2C9YnQtyMo5cZs10nLIOqyMXvk3uEfw2w16O7RyBkfpWAWpXfQ_MEWHRCMoBIZHIH2LhAMveg51eeKsx_M5ABbLDDIPYEC-nAUTb-Gh0XpMMTpk7knj8NjXiPYHZRNdsq9x0tw7McXTtf_Tm8HEAmY14yZFywakSQdpApcheP-ofc7Tcwgw4Gbe75BPY1T4fiRQH2GomCBwytZH6BXnLa8qGKM5tIOHOlsdDsncOS4Bb3roIf4BDjuJDV2t1WyXgzL2QAl3YloiHkzCFD7Ibr2gmHN-bRijEnZGgec9tak47pyuHqLQ7y9ZPF4hHBM1dUlDTHAtJ3UyXTmXi5hBNsx0k2X5snv_ZlcS_4_NuC6QOzKA5qdfvQzSYwpFDGH2c7OoGduj-m32nozWeDEBeStWFgguOBmFEf_Bx4UrH9oAryPx8QI1gbwsbkr2cICKgSuyg0Wiv6uBC9f1gYuuF31jX4E83UNoLI9vs46zztRaIBX64eRwUuCvoVgVOi8_UoO3dMjb297abX3-aUJxH-smJmxtKu_82kEyS8hYgm9j8f6esEDEyPu8_ZOL1YPMP-jBTCmL6WZgPXpiWMsT8OKmL83hFshDKAg4DBmwFVIpmg2kOVEajAYqxWqp2rLKAsu7h-VktYpFZJRFe-2e-tAbVe88gesHLA1KsbYZDsxxnzZwrplz0FB0b1pc8rYboSW2dylGCl_45JLHD5aYXi9QLjaVtvpJs0aYfbGyEBbo9oRCj-mcNjtmPiClESfgHuwTie-Whs5zkvl_Ua8AYP9am4rARMk6yJSivSOzO8Cc3jqTY1rvKRYtZeL4pdRDYOxZfzY50cna8itYj7FOxVnTCJJY5AXsAIc4gbz07GUmqUHvvfomjo7RVK8bt4_JhjKAt62B8gAvp4E=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_09cc5b069c214fe7016b0f3d89b23087d19c36792821b7d1fe",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 120,
+          "completion_tokens": 336,
+          "total_tokens": 456,
+          "cost": 0.00018,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00018,
+            "upstream_inference_prompt_cost": 1.2e-05,
+            "upstream_inference_completions_cost": 0.000168
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 192,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:35:04.983Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 2352,
+      "moderation_latency": null,
+      "generation_time": 3879,
+      "tokens_prompt": 121,
+      "tokens_completion": 316,
+      "native_tokens_prompt": 120,
+      "native_tokens_completion": 336,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 192,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.00018,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160904-fYg7m2F2yPCWjZMWPDzo",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160904-rZXjwQ2MQex7cVinklfa",
+      "upstream_id": "resp_09cc5b069c214fe7016b0f3d89510c87d1851e4f207f9aa9dd",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_09cc5b069c214fe7016b0f3d89510c87d1851e4f207f9aa9dd",
+          "is_byok": false,
+          "latency": 366,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00018,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

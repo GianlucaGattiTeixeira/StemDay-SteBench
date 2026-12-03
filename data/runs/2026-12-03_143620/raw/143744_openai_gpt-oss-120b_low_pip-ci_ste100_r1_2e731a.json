@@ -1,0 +1,175 @@
+{
+  "call_id": "143744_openai_gpt-oss-120b_low_pip-ci_ste100_r1_2e731a",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:37:44.987832+00:00",
+  "finished_at": "2026-12-03T17:37:58.144084+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:37:44.987871+00:00",
+      "latency_s": 4.26,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:37:48 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3044",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319465-N0WaYuN0N7Rc6VnqQlyO",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b56c6f5-e231-4d3b-ad7e-0b3a6c698f6d",
+        "set-cookie": "__cf_bm=gTu58lHZvWgPBIIlqi1dYjqteAbbJJUtEGYwNHzwwhI-1796319465.7443109-1.0.1.1-3gsoFA3qh2zsZIDgMRg8jGwQXSrmwcg3Tz1BfF1NV1VWILZW0ZqTGDwqAXg1grUQG86Byk4UwjM37mEwN9H2qQ14R51ABCBHsa3QbzTEyI0Kw6KtGfbLFnNtY4JBNtQz; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:07:48 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6445754ee5c1e90-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319465-N0WaYuN0N7Rc6VnqQlyO",
+        "object": "chat.completion",
+        "created": 1796319465,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "PIP INSTALL -R REQUIREMENTS.TXT may give different results on CI and on a laptop.\n\nCAUSES\n\n1. DIFFERENT PYTHON VERSIONS.  \n   - CI may use Python 3.8, laptop may use Python 3.11.  \n   - Some packages have version limits that depend on the interpreter.\n\n2. DIFFERENT PIP VERSIONS.  \n   - Newer pip resolves dependencies with a newer algorithm.  \n   - Older pip may select older package releases.\n\n3. DIFFERENT OPERATING SYSTEMS.  \n   - CI may run on Linux, laptop may run on Windows or macOS.  \n   - Some packages have platform‑specific wheels or source builds.\n\n4. DIFFERENT ENVIRONMENT VARIABLES.  \n   - Variables such as PIP_EXTRA_INDEX_URL or PIP_NO_CACHE_DIR change the source of packages.\n\n5. CACHED PACKAGES.  \n   - CI often uses a clean environment without a cache.  \n   - Laptop may reuse cached wheels, which can hide dependency conflicts.\n\n6. DIFFERENT REQUIREMENTS FILE.  \n   - The file may be edited after the CI run or may contain relative paths that differ on each system.\n\n7. CONFLICTING DEPENDENCIES.  \n   - Two packages may require different versions of the same library.  \n   - Pip selects a version that satisfies the majority of constraints; the selection can vary with the resolver version.\n\nMITIGATION STEPS\n\n1. SPECIFY THE PYTHON VERSION in the CI configuration and on the laptop.  \n2. LOCK THE PIP VERSION.  \n   - Run “pip install pip==23.2.1” before installing requirements.  \n3. USE A LOCK FILE.  \n   - Generate a requirements‑txt with exact versions using “pip freeze > requirements.txt” or a tool such as Pip‑Tools.  \n4. RUN PIP WITH THE SAME OPTIONS on both systems.  \n   - Example: “pip install --no-cache-dir -r requirements.txt”.  \n5. ENSURE THE SAME OPERATING SYSTEM OR PROVIDE WHEELS for all platforms.  \n6. CLEAR THE CACHE before each CI run: “pip cache purge”.  \n7. VERIFY THAT THE SAME REQUIREMENTS FILE IS USED.  \n   - Commit the file to version control and reference it directly.\n\nBy applying these actions, the installation result should become identical on CI and on the laptop.",
+              "refusal": null,
+              "reasoning": " to answer in Simplified Technical English, short sentences, clear.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to answer in Simplified Technical English, short sentences, clear.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 112,
+          "completion_tokens": 505,
+          "total_tokens": 617,
+          "cost": 0.0002637,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002637,
+            "upstream_inference_prompt_cost": 1.12e-05,
+            "upstream_inference_completions_cost": 0.0002525
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:37:45.746Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 350,
+      "moderation_latency": null,
+      "generation_time": 3028,
+      "tokens_prompt": 39,
+      "tokens_completion": 541,
+      "native_tokens_prompt": 112,
+      "native_tokens_completion": 505,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0002637,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319465-9fyeciFnVUT5UC56WUBr",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319465-N0WaYuN0N7Rc6VnqQlyO",
+      "upstream_id": "chatcmpl-9ddfa83387ff4afeacd2cffe847065a0",
+      "provider_responses": [
+        {
+          "endpoint_id": "8727923e-c4b6-4dac-b5d5-6f2238b35a25",
+          "id": "chatcmpl-9ddfa83387ff4afeacd2cffe847065a0",
+          "is_byok": false,
+          "latency": 333,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002637,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

@@ -72,6 +72,7 @@ Number of calls = models × questions × 3 variants × runs. For example, 6 × 5
 | Option | Default | Meaning |
 |---|---|---|
 | `--models ID ...` | required | OpenRouter model ids. `openrouter/...` auto-routers are refused, because each call can go to a different model. |
+| `--models ID@EFFORT` | none | Sets the reasoning effort for that model: `none`, `minimal`, `low`, `medium`, `high` or `xhigh`. Example: `openai/gpt-oss-120b@low`. The suffix stays in the saved `model` name, so each effort is a separate model in results and reports. Without it, the model uses its default. |
 | `--only ID ...` | all | Ask only these question ids from the questions file. |
 | `--runs N` | 3 | Samples per model, question and variant. Answers vary between runs. |
 | `--budget USD` | none | Stop this session once its total cost reaches USD. It can overshoot by one call. |

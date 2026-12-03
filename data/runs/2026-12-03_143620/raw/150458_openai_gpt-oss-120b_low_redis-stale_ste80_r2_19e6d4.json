@@ -1,0 +1,175 @@
+{
+  "call_id": "150458_openai_gpt-oss-120b_low_redis-stale_ste80_r2_19e6d4",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T18:04:58.222328+00:00",
+  "finished_at": "2026-12-03T18:05:13.526554+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:04:58.222349+00:00",
+      "latency_s": 3.57,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:05:01 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2510",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321098-n0iAVgFowzIBOv5LeoSf",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=cV4.wfiHwosCyB4F2lK_DF6C.LHfLzKvL0jYEQk_rxQ-1796321098.9340298-1.0.1.1-LHiQaXlOVuz82k8Nk..PqYpFvOfBGAMw6XTlXnrF2wO6rCmOHvTrbR5v5HTmDQ_ShrhF2f4FzN.NM5JXgLbCXvF9jCvEMUoQ1iKEmh74tUjuAghZ7SnZC6.gWh3KQpU8; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:35:01 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6447f345bdbf3fe-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321098-n0iAVgFowzIBOv5LeoSf",
+        "object": "chat.completion",
+        "created": 1796321098,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Amazon Bedrock",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "Update the data in the database.  \n\nIdentify the Redis key that stores the stale data.  \n\nRun the command `DEL <key>` to delete the key from Redis.  \n\nIf the key is part of a hash, run `HDEL <hash> <field>` instead.  \n\nCheck that your application writes to Redis after a database update.  \n\nAdd a call to `redisClient.set(<key>, <newValue>)` (or `HSET` for hashes) after the database write.  \n\nIf you use a cache‑aside pattern, ensure the code invalidates the cache before returning from the update routine.  \n\nIf you rely on Redis expiration, set an appropriate TTL with `EXPIRE <key> <seconds>` or `SET <key> <value> EX <seconds>`.  \n\nIf the problem occurs only when multiple instances update the database, add a lock around the update and cache invalidation.  \n\nIf you use a message broker, publish an “invalidate” event after the database update and have each instance subscribe to it and run `DEL <key>` on receipt.  \n\nTest the fix by updating a record and reading it immediately; the returned data should reflect the latest database state.",
+              "refusal": null,
+              "reasoning": "Need to give steps in simple sentences.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to give steps in simple sentences.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 181,
+          "completion_tokens": 260,
+          "total_tokens": 441,
+          "cost": 0.00018315,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00018315,
+            "upstream_inference_prompt_cost": 2.715e-05,
+            "upstream_inference_completions_cost": 0.000156
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 10,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:04:58.937Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 812,
+      "moderation_latency": null,
+      "generation_time": 2331,
+      "tokens_prompt": 124,
+      "tokens_completion": 279,
+      "native_tokens_prompt": 181,
+      "native_tokens_completion": 260,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 10,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": null,
+      "usage": 0.00018315,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321098-lzICJoqOKFScnPaj8pFR",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321098-n0iAVgFowzIBOv5LeoSf",
+      "upstream_id": "2e7eaf9a-af09-4e86-a119-f17b56047cbd",
+      "provider_responses": [
+        {
+          "endpoint_id": "b3f80c05-e31a-44f6-b63f-414467b87553",
+          "id": "2e7eaf9a-af09-4e86-a119-f17b56047cbd",
+          "is_byok": false,
+          "latency": 812,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Amazon Bedrock",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00018315,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Amazon Bedrock",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

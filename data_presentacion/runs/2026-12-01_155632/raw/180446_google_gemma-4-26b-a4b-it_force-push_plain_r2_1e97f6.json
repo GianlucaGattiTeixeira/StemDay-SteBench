@@ -1,0 +1,160 @@
+{
+  "call_id": "180446_google_gemma-4-26b-a4b-it_force-push_plain_r2_1e97f6",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:04:46.729983+00:00",
+  "finished_at": "2026-12-01T21:05:50.290913+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:04:46.730008+00:00",
+      "latency_s": 19.46,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:05:04 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3011",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159101-hXDH6xCjMmhuGPqC7GkY",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=5VmJv6xKdzVunYTWSt1BXej9TR.TlAzByX0q_sqgr2U-1796159101.606146-1.0.1.1-eg6URPsj0A9GcQnAP1Z.cTY6ST6MtlVZVqaqd_2OYr5Tzoi6HP.KQhO4yGojSjrn8PHglrj..QfSF5RM3WkGyvC_bjG3Y3juqvo5L0jB_3UrZPbS9pFnVNjcJ37cqI9J; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:35:04 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6350c310ea51eb4-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159101-hXDH6xCjMmhuGPqC7GkY",
+        "object": "chat.completion",
+        "created": 1796159101,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "NextBit",
+        "system_fingerprint": "vllm-0.34.0-d957f7d6",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The short answer is: **`git push --force` is only safe when you are working on a private feature branch that no one else is using.**\n\nThe moment you push to a shared branch (like `main`, `develop`, or a collaborative feature branch), using `--force` becomes a \"destructive\" action that can break your teammates' workflows.\n\n---\n\n### 1. When is it \"Safe\"?\nIt is safe to use when the **only** person who will be affected by the change is **you**.\n\n*   **Personal Feature Branches:** You are working on a branch alone, and you want to clean up your commit history (via `rebase` or `squash`) before a Pull Request.\n*   **Fixing a Mistake in a Private Branch:** You accidentally committed a large binary file or a secret (though if it's a secret, you should actually use tools like `git-filter-repo`).\n*   **Cleaning up History:** You want to use `git commit --amend` to fix a typo in your last commit and want that change to reflect on the remote.\n\n### 2. When is it \"Unsafe\"?\nIt is unsafe whenever you are working in a **collaborative environment.**\n\n*   **Shared Branches:** Never force-push to `main`, `master`, or `develop`.\n*   **Collaborative Feature Branches:** If you and a teammate are both pushing to `feature/login-system`, a force push from you will overwrite their work, potentially deleting their commits from the remote history.\n*   **The \"Lost Work\" Scenario:** If a teammate has pulled your branch, and you force-push a rewritten history, their local repository will diverge from the remote. When they try to pull, they will face massive merge conflicts or \"duplicate\" commits, and they may accidentally lose their own local work trying to fix it.\n\n---\n\n### 3. What should I use instead?\n\n#### A. The Gold Standard: `git push --force-with-lease`\nIf you absolutely must force-push, **never use `--force`. Use `--force-with-lease`.**\n\n*   **Why?** Standard `--force` tells the server: *\"I don't care what is currently on the remote; overwrite it with my local version.\"*\n*   **How `--force-with-lease` works:** It tells the server: *\"Only overwrite the remote if no one else has pushed any new commits since the last time I fetched.\"*\n*   **The Safety Net:** If a teammate pushed a commit while you were rebasing, `--force-with-lease` will **fail**, protecting their work. A standard `--force` would simply delete their commit.\n\n#### B. The \"Safe\" Workflow: `git revert`\nIf you are on a shared branch and you realized your last commit was a mistake, **do not rewrite history.** Instead, move forward by creating a new commit that undoes the old one.\n\n*   **Command:** `git revert <commit-hash>`\n*   **Result:** This creates a new commit that is the exact opposite of the mistake. It preserves the history (which is good for traceability) and does not require a force push, making it perfectly safe for teammates.\n\n#### C. The \"Fix-up\" Workflow: `git commit --amend` (on private branches)\nIf you just need to change the last commit message or add a small file you forgot, use `amend`.\n*   **Note:** This still requires a `--force-with-lease` to push, but it is a much cleaner way to manage small corrections than creating \"fix typo\" and \"really fix typo\" commits.\n\n---\n\n### Summary Table\n\n| Scenario | Action | Tool to Use |\n| :--- | :--- | :--- |\n| **Working alone** on a branch | Clean up/Rewrite history | `git push --force-with-lease` |\n| **Working with others** on a branch | Undo a mistake | `git revert <commit>` |\n| **Working on `main`/`master`** | Undo a mistake | **NEVER** force push; use `git revert` |\n| **Accidentally pushed a secret** | Wipe history | `git-filter-repo` (and rotate the secret!) |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 32,
+          "completion_tokens": 914,
+          "total_tokens": 946,
+          "cost": 0.000235518,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000235518,
+            "upstream_inference_prompt_cost": 2.448e-06,
+            "upstream_inference_completions_cost": 0.00023307
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:05:01.608Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 322,
+      "moderation_latency": null,
+      "generation_time": 4162,
+      "tokens_prompt": 19,
+      "tokens_completion": 918,
+      "native_tokens_prompt": 32,
+      "native_tokens_completion": 914,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.000235518,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159101-pUXfkhrewavYIILeev3I",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159101-hXDH6xCjMmhuGPqC7GkY",
+      "upstream_id": "chatcmpl-a78537ff12496a52",
+      "provider_responses": [
+        {
+          "endpoint_id": "e22ce918-7adb-4e4f-b2e2-c6c5b3066b69",
+          "id": "chatcmpl-a78537ff12496a52",
+          "is_byok": false,
+          "latency": 322,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "NextBit",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000235518,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "NextBit",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

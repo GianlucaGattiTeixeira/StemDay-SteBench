@@ -1,0 +1,175 @@
+{
+  "call_id": "183611_openai_gpt-6-luna_redis-stale_plain_r3_994795",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:36:11.482613+00:00",
+  "finished_at": "2026-12-01T21:36:27.791978+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:36:11.482638+00:00",
+      "latency_s": 6.91,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:36:15 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=8,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160972-SyGNglWcYonLEmUV1yc4",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;4c8a49a2-f017-4893-9ccf-d509b5d3cb70",
+        "set-cookie": "__cf_bm=7Dq9s3KErEqTFT5P2JPPQLPcIRorPj6ZpySIM0QSgtE-1796160972.2996774-1.0.1.1-XbJQ3GAoPaBv0K7CMQnqn8IOH0nA2OcQEOq41viNXEbz8jSIup20smsQXs8RCng80CilhiC3pJNTA.8HZ6fw3fFxMrdEKUYmJFqBoevyOgQyWSICwperE0c_kHUFaCzc; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 22:06:15 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63539dcdbc01eb6-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160972-SyGNglWcYonLEmUV1yc4",
+        "object": "chat.completion",
+        "created": 1796160972,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "For a typical **cache-aside** setup, update the database first, wait for the transaction to commit, then delete the corresponding Redis key:\n\n```text\nUPDATE database ...\nCOMMIT\nDEL cache-key\n```\n\nDeleting before the commit can let another request repopulate Redis with the old database value. Make sure the delete uses the exact same key format, namespace, and Redis database as the read path.\n\nIf it still happens, check these common causes:\n\n- **A stale value gets repopulated during a race.** A reader may fetch the old database value just before your update, then write it to Redis just after you delete the key. For stronger consistency, coordinate reads and writes with a lock or version check, or use versioned cache keys. A short TTL can limit how long mistakes persist, but isn’t a full fix.\n- **The invalidation isn’t actually running.** Log the key being deleted and verify it with Redis (`GET`, `TTL`, and `MONITOR` in a safe test environment).\n- **You’re reading from another cache.** Check for application-level caches, CDN caches, Redis replicas, or multiple Redis databases.\n- **The key depends on more than the updated record.** For example, a cached list or aggregate may also need invalidation.\n- **Database updates and cache invalidations happen in separate services.** Use a reliable event/outbox mechanism so invalidation isn’t lost if a process crashes.\n\nSet a reasonable TTL as a fallback, and add a test that updates a record and immediately reads it through the normal application path. If you share your language/framework and how you read and write the cache, I can suggest a more specific fix.",
+              "refusal": null,
+              "reasoning": "**Explaining cache invalidation**\n\nI'm focusing on general troubleshooting and cache invalidation techniques. I should explain cache-aside invalidation after a database commit, as well as write-through strategies and TTL settings. I need to be concise yet informative, maybe asking for stack traces or providing pseudocode.\n\nI’ll ensure the atomic consistency is clear, especially regarding invalidating the cache after a successful commit. Also, I need to mention issues like race conditions and how to handle them, perhaps using versioning or locks to maintain data integrity.**Addressing race conditions**\n\nI'm thinking about how to avoid old read races by using synchronization or versioning in my approach. I should provide some sample pseudocode while noting that TTL acts more as a safety net rather than a primary solution. \n\nIf using a queue or event-driven system, I might mention outbox patterns as well. Of course, I'll also think about Redis clusters and client-side caches when discussing consistency. Analyzing stale sources would involve inspecting the GET key, TTLs, keys, and logs. Let's get to it!",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Explaining cache invalidation**\n\nI'm focusing on general troubleshooting and cache invalidation techniques. I should explain cache-aside invalidation after a database commit, as well as write-through strategies and TTL settings. I need to be concise yet informative, maybe asking for stack traces or providing pseudocode.\n\nI’ll ensure the atomic consistency is clear, especially regarding invalidating the cache after a successful commit. Also, I need to mention issues like race conditions and how to handle them, perhaps using versioning or locks to maintain data integrity.**Addressing race conditions**\n\nI'm thinking about how to avoid old read races by using synchronization or versioning in my approach. I should provide some sample pseudocode while noting that TTL acts more as a safety net rather than a primary solution. \n\nIf using a queue or event-driven system, I might mention outbox patterns as well. Of course, I'll also think about Redis clusters and client-side caches when discussing consistency. Analyzing stale sources would involve inspecting the GET key, TTLs, keys, and logs. Let's get to it!",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDz3RTEUwoJhSSWG4xgjimQzxRK2mp-7SVDiZQS9P8rx64kNzjZ99I7szNYWvoVG6VQ2q7a03CZXFcIHfp5hHpp4JhCwD5C69N-fDTUr2t14rBsL9beis5yd4fdDsptDCfXKs_T1rM3pE-bPTYjnvWzrrHlIcIVO35jL9jHcjtNMTFd_1oOg9ZxX-Zezr1Czi_dIWGCiy7OASlLAxSD9QdLK_xtWt4s0qnq3cNLFg5lPCn2_x5L8yxyKMdgb_lMoBeeJvGW3VORLD0XV6VbuUSD0Tf_kiaSg1mw4l1Ntmp8NQH1b52JGsZGFXIH0_ofA-8uQ9q4dWJtMiR7xraLnxEyQINEcvaF-BomELgjeCo2jaXdckuG89E_Tgj2M6vqYJgueNqYtpswJIJXSkcJ8JIRNcEtnbA8HZppA4L4JVeyzEqPY9bN0Ib80j7HdbVBK-3hl4LVaPna0y1eBa62WU1aYzb6dCX0pK4EVmJcT6cQkOFxKC5FXy8DI1h5rMeULWCg38Z4dOB9_f-d-76stKLjVHTUrW2Bl-PWsK_8OR6xufKaF-ktzgNY9oqnMmI8CeYv3O4ETjZYXT5BUwfrf1x0dwgHP9YBWVNTo1_cYOfajQuKYZXAinJuzUqV-2768pL0EIvGsH05nB0a0ZypdreQxUqh3Xy118mAfNK33SrJv_NgymXvLDCPJCWWDuf48cLSVgxODQqvMkrrUAv0Mqm9jRq-i_tC-RD4pONJw-AxGaDJwcL-zmX0fKOt1POhj6azNh3JTpoZPvH7X0AFsp4jMobdzt2CDEX7GfzR3Gl697niIliBamDOOjAUty4K_BUS7fhZnCTpd7JDjuWynvFnRW8GgYT7QKBLSDXyTkQQn1Srfw7trYU0KrRGq0pqUDTXUi1HREwFa5ydU758Xu69tuiL9MA1MKuFaAxAK6C3WZe0U_BpI9Xl5LXA8VqX6rIbvmraUX34HfRXmSplb74Jbvsyx9i34AdQ_QJxa6XHoE5qPSn5ws5gzES10HjNZN1epHAf77Wqn7Ab67FO-WEXlikbWurSmPa5Lc32u8ucrTDGu9g8HZaC3tQTuDEu7eajr0dTku-iQVAMRJMtd812kkzXPv0EJjHaa0lSZV4Lbz2LgT-meVCcrZkkNiWAbSHiILB-ZtmEdUiZT4gyYgKXz1kx2ne5enrKX10nKEoVF7QPv34lkR4MLke5skYz9TEII3qijth_pOgcruPEpSy_lxMX0GZHZrJHU694WFE5cdln3JfpN5F0BJTVIUF3eFLZOq3cULKal6StRJb8ds3sUDHFpN_hCsj3oMUCC2LCV_miqNd7zW_wVCyCvFNugoIjTvaXH1z27X2Zn48djlDhYZF7cm9tMQG9zw3ytG-WazENTPZ4Aaw8GINBAQsrQBNY_5MsqLxlTQ-oxCP32eqeFiQn4hPp6cWrxYab5R74plEoz1kqrB-W9G2luNcHMEdJxqlgAukQdNZwCd-FMVLcz6YDkhrROfDn1dSkAbihSZKNdMema4fMApZ7z-fUrDKf28S4zu7K5t4tUhUHSx8xcBs5uep8Ih2DfQ8ry8rijVlKjfwHvty7bByf87u_ZOMAXuIUvo_VPM-AQ89JHaUUDuuy7EETdKvOjkFcfnbwgd5dkA491Mh7BHOfDlGOhYu7pUwJEFxluVHTVKsxZ_Hy_mWIEiAWWeYXvKal2266RVX3_9nviJkvp0IIvyFpvvcYJu06OtzfOHjEqbxSszg1QvsXjhey2exLXO6HD_fdhBkbRZISMMEIskkK9VhOWK8EISxk84FeU4xViKiXe50CBQdcKmSmqk2VGh3OUoWjHgds_ZbLSxlf63Sy7bnex4V3QkwGeFt9QkrpGbg3TpAMBcvZt-ApOrNarp9VO3T1EpG4B3tQ3DyoV1vTbCCiss6ZwAyM9-v9rkNgrOnsdzT8hNGsvB6jcjTeOLWLtTdhHXdijvcNiPKgff2Ob9VKq0nr2urBea0CBmFXQeyMh50Auk8w63tIDKPMPjZQiyMsa3Q7p9QCJTz2e2tlT1yYPdD61a_Vfbm7m57VCwkEyjceYs5ryYMX6d7oVmLXGaQwVhb60xEJzD_D877q0HEGjhIyTpb8AyCADWVesxHU1hBcz6YMLKISeudOvIsQc-4FqRl8aFbECso8DqVn69GG_weCPM_JZoraeEMtFqvG25_yxpt92wA5uADsZjHSHs0VasZauMCYUXJvygHh5OzOOarzhguekBjdEbwzzG_uvz9d1rN_OxNJjbhmvp2tl_wicou4_JoLC-2V1ulpzimXVttfLBg_gyjTVibqmLGtUhvE_kRIVGmLFjpRxvNFl5MwWGGj4bUeqeX9iWAByNKK8M5WnUPj_jlm6x31c5QTFjj-S6uLO-q_QoK7r2UVWuqM94-pU1IHhErOz-yobzUksFI5VQFA0XdnnS8UWDoFoc_Z3YT664FBdGl3tyc5yDk6CLOs0bei_PG4NsMpUsnjf3wVeObhdjv6a0gWnHvYTjFYIu1mnN443xo9H20YWnRWCzbQF0vefXW_e3QeHEZ-l9Oj_jILWTd4pGJvIfCVKRIH2TjQ1rgRnxxEFuZxGZP4DLNKq1Te4jjdUgUBnYcLsw7YbnJCH2TVdvnyCq0rhyQikVtwbjjke9RKMyTM46xx6Hh9Aw47JDO5uxmuZ-_kdKl44mBlLIPsvd5FFdfSMDaV_g_p9SXxaIlLE0Q1O-aJR894qpAT1h-V7s5a0Y4s9Z-Pzqn3sHfpfwdwurpTl-fXzGpsiH4gdEpRHrlNPi4WxnEWrj_dG3XE3wlGuFP_0zMxjbxjk85INFGi2sb2jM81aOP_zFnJBnLyM_2fDwarnvKqFshhBQOBPVmn7uoGY2dnnFTjRGhmY3H2OX9MttlMfnAIyn-vaXjLusOScgjOGiDSveyUNQ4iRBu7T0QcZHFf06ur1ur28iUcP_oFs5KS91S4TfHS0tDYHIoiNNb6I4Df5wBSlHq6sKR0fIWFr7SI3tSRx5aGqmsmHRntL04VzO8l0ffwJlu_FbfKkeBzFPdy5Fcwa-w3mQbhMvg9q6FdK7citCn-DXbxKEbdxBw_8poAKbmZk7M1NgmMRDmdbmGa49180JleDy9NacFkoh2xWHrNaaFTvuDhuSdUCfqtzH7mJ9bpBKtzwrlrwuSJe0oNO-wzljAQHBghPn_wtJOzWCaiZ4_JZAqD06oQj-7manJ8J9cThxeOqGKDjs5CXcgSQMKWhRR6gE-2CohBwCzqAjXonTYQR8tiAXH1pYLChT_EL1skNPYvAVRL84xpq2poUviVezQBVIl1IRvnYoMTnqbXscB3OY6eGUQy4fPWUqJMI5aShiJqReaE08_xG87shCjTSz5XQHq_g85XOStUKuCZXV9bI5yWO77rC_xZTU1ZYIjck5k3xOqbTLA9PdRTeTPYO-rkEfTn3sRsQhuqJ6tNVmVtvUJPRxBT8MB-7GnUM06XbJxA8aJ4prJGo2uIf7PlWvfITqfMUzAVF2LwRbnmET5pjgmRY1PH2YqkhdMrRV-Xn-ZeLOlRVyJUin38vPhu1zmDVrf0bNQ9PjyeNeZ-Pboyi7JshdVHwnef7exMzPR2pnHlLtJNPkn389SKHtyz8abcUO1YS8580OtjKdm1MN7P9GEiYqCut-mv3dvcDcdZOdDS4mkkf3rVIlC55JrKLxhIQQR90BXULDnSe1PT2KIinwcob68YROf2w_SzNqDDCmIaIin-ZOal0Tu3-lOmYYTom009VpIAKKERsM5wzPdUHOkmToxFBkIIPMvd86Tv3gRbmR5mKdV29bnOeo9Jgx2w58tky5cRMYAiY7WREfGXnQfwMLgcTLZj3-66LIaJMWWeyqs1b8Y7Apnozth9b1N-j432su8RulFrV3aGUy87JRtlmvlYEWNAYxBRvUdZ_vy9DOK5vo1etYUxYxkXeTLLY2c56vIUeSGcuRrZZ6pNlxs5jcHRKhD7GPtQvgSBCkUpwwCK9mXl_VhdVD8rKflTMisuCCQZi257U7j_MhoAr-k2DRSkcvhGWc_GUxaDierlMosnbRIFuHIIKLuDiKmC6QHVm278Qve-U5HRDOooBusYavJXqya_DquDLzuYXLn7j_r3jbGPBNj8eerGZnfrKhpIBGHHdmVW-B3JmnV4qnCZJhCiiGuvWtaDl76YAleJvVubWfQ5UCflkNTAmAHHHbRB3vPUepLN-9OX1v568ZpoX6o40WZJKT8LvYan1sLj3pQBAMq8TjgYXd7zSm5CiCu1i2G1Y-J4XFaG0_sryiXG_pkL4EVtg55K99CX93qEyxHwbM9-6Eu6Ex-zYWbPNd4hkbqLe823FHrWBDkjZspVLGH08ix755wcuUgYI_qjDEH-w1-fWR8pI3snBzAmRDE2cj6eahuHx_3WWYKNqpRtohM6LmpsJOj89SAHW102Zem7aNqBfx7Sz2cOastS7KwoQ1MlfE3ZdcxVh_bsK7ow5S-Q4lRevKudrGi2l79vkgbakMCt-q7I5JMiwY8T2a_k8hNKUr5xHHXu0HxhGNsiALjaBNZjNb-B8k7D6LJVjoSnth7DRcWVrLdgenI6q0pUk516CvD24x5kw1WH1y1CgvPb0f5q1l0X4i7av6TjlyFsPHV0-Z5qghp9iofAlesLUp1xh-U4tjg5EoUxoKidym_b8nMS43ZUR4To0YixZOy-bLVmRKdEb3Yx8KU9AR1GcnzLdGM2hUevfCyQ7QVkp_rXW3jWhoLSJkdUsmQhpWi2Pv8EtE6F8YlWXS7PjvG84IcjKOICmM1baODe-7rfhOW_U7jDlz1b4ibQl3Q57YGe4X_7nnCyCFfF7Zds_ppblDiByJ0h_O3SJ5RzY1aqr3srWW6zHlD7Fb2qIf4lFCcdkcCSY6g5VC1mqHu1oBoi1RzpaWLhpp6l8SqM25NsA5OO4gy3TFNMQzx4Pq7U7QwdfDrjpg13u6BMeDUtBmS11D1Z98rY3M4G3GArWVAsqjZWkrK2BAEkRaYIlnWximjHLzGP0khfbJziLsJRUj34VmzuPNm-nrgHqqXtxfbvZQfJ9rkIwzJbUVLN8jA0DFUVGlwkx2SC0l-mQKMhJV67jAiye5WdGxTlI-0JsT7y31r81vc3obDjz_ZxIpkHWIv2ficFXNeWovCDIQ5hOG_nIV8E-dwGYG5gd4WfrPWtTCeJUYgOZf_BXl3UfMaPFuEKjMd3RxZdZCxfAIxvhr0pKeP2agn2Xm14sVeTlw4o6c42o3AxYvxHGimJTuRyXihcgThd81BVvZoMk_G4ZLkZsx-wEcduVEhwCm-2d047GCoiu1k5lPPV1f_3mQq7ROmpCF0W5iwuu5HZ6J1g2gnRoRPyjHD3b-NlhrKkQbrc_9nLZa1x7abOGwBT3nzyMieAOoNcFvyNr3PbcS-cW6IsC66CA8FbKp-XiZkK_RsQ2UYgUGzDq2KR6YJ0rM4AdGrKOFB4G7FZnEEf2_ovT-dubr03XndBxdbGT1mCmiOt7CyiHiMN-2b1D2DlkOkhUg1qoFX0S_X62eU6AqVlhSYz03r31aUWn5c2OF4e9HPgZmS3K_RO7hYSiWORgGX1YmN06UY8iINOGl9nDftRLJW3_L3ia_bTuAFqkEjAXuaNic9xxmT88-MfLDo1pn8iJIxu_Hx5g7iS4B39X6CrCjbtbw1XUmILRx-1D_M0E66xUiLVXMY_TLN-m7T2vpEs9_Iq2j7aDkNfo4FS35UuI2O9Zzzox8KYsIPtI9fUR3YPU2HU1GibTjVTmaggoToY1e9HAw1dA6IY0dCUVyhnIU0XhS7lYXy4xh0AzKr4HGW4epB4ViTsnnajJgyE69gt8F2UMKgMoHg9FJ-AAEbW3nOfbUEbp_y3Ui43cxrJppNlRgnWFHBpRtfCYCVp8Ze9X4-ukcF1mNhe66gFfEITPxlgHkPd_3y0tzWIiimyhfzxeOxYKvoiyGAYBvmIzWUrjIxrz5Ya53JtSQRYCQwJJ9AA3hkqnSyhp5OPxzGfJaTUqyWuTijrCrU3WmvFixazO4N-iO7bT8gdVcIN8_Ycd9Tkn0mVH8x8DntCQDeI59k__WGRZgWkeZXnrfRmC1HA_pcy4R23I0F9A9d7QBmNNJ8EZJ5So0qOohersYjMW3c7rwCX1frvbQ3RYkCGv5lBkO0ZDy12xUQf8=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_06983157c4014ec5016b0f3dcd135887d19c51dc2afaef81ee",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 25,
+          "completion_tokens": 619,
+          "total_tokens": 644,
+          "cost": 0.000312,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000312,
+            "upstream_inference_prompt_cost": 2.5e-06,
+            "upstream_inference_completions_cost": 0.0003095
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 269,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:36:12.306Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 3268,
+      "moderation_latency": null,
+      "generation_time": 5571,
+      "tokens_prompt": 22,
+      "tokens_completion": 695,
+      "native_tokens_prompt": 25,
+      "native_tokens_completion": 619,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 269,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.000312,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160972-d2uOtr6BknGKA1cRfOvj",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160972-SyGNglWcYonLEmUV1yc4",
+      "upstream_id": "resp_06983157c4014ec5016b0f3dccb4a087d1a5364b93fb493abf",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_06983157c4014ec5016b0f3dccb4a087d1a5364b93fb493abf",
+          "is_byok": false,
+          "latency": 656,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000312,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

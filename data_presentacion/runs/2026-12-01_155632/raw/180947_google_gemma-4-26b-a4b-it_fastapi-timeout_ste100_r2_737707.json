@@ -1,0 +1,164 @@
+{
+  "call_id": "180947_google_gemma-4-26b-a4b-it_fastapi-timeout_ste100_r2_737707",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:09:47.305185+00:00",
+  "finished_at": "2026-12-01T21:10:34.599351+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:09:47.305209+00:00",
+      "latency_s": 33.22,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:10:12 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3017",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159409-TWyZblm2w0caI1UHAkZZ",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=f5DZIn5cPVBRl2BwXGfCq5WwWkSKCZHLI2LMCO3nYus-1796159409.2103937-1.0.1.1-ozA0u4JwJEIO0wYtbyqAFtAWKWl9bnTYLOyvEcxBMnOPpWw0b0_Bq2ireZtsCdYJw5xemUeix5z80ggooSYGGRgNRQ67E8u6iFNXzpVrzUi.GpHcvfdxywour9EnWxOx; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:40:12 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63513b3889c7842-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159409-TWyZblm2w0caI1UHAkZZ",
+        "object": "chat.completion",
+        "created": 1796159409,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Darkbloom",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "You must check the configuration of Nginx and the communication between Nginx and your application.\n\n### 1. Check Nginx Proxy Timeouts\nNginx has default timeout limits. If your FastAPI process takes more than 60 seconds to send a response, Nginx will close the connection.\n\nYou must increase the following directives in your `nginx.conf` or your `location` block:\n\n*   `proxy_read_timeout`: This is the time Nginx waits for a response from FastAPI.\n*   `proxy_connect_timeout`: This is the time Nginx waits to establish a connection to FastAPI.\n*   `proxy_send_timeout`: This is the time Nginx waits to send a request to FastAPI.\n\n**Example Configuration:**\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    proxy_read_timeout 300s;\n    proxy_connect_timeout 300s;\n    proxy_send_timeout 300s;\n}\n```\n\n### 2. Check Gunicorn/Uvicorn Worker Timeouts\nIf you use Gunicorn to manage your Uvicorn workers, Gunicorn has a default worker timeout of 30 seconds. If a request takes longer than this, the Gunicorn worker will restart.\n\nIf you use Gunicorn, increase the `--timeout` value in your startup command.\n\n**Example Command:**\n```bash\ngunicorn -w 4 -k uvicorn.workers.UvicornWorker --timeout 300 main:app\n```\n\n### 3. Check Application Logic\nDetermine if the FastAPI code is the cause of the delay.\n*   Use logs to measure the time your function takes to execute.\n*   Check if your code performs a heavy operation, such as a large database query or a long API call to a third-party service.\n\n### 4. Check Network and Firewall\nEnsure there are no other layers between Nginx and your application.\n*   Check if an external Load Balancer (such as AWS ALB) or a Web Application Firewall (WAF) has a timeout limit.\n*   Verify that your server's internal firewall (such as `iptables` or `ufw`) does not drop long-running connections.\n\n### Summary of Troubleshooting Steps\n1.  **Increase** `proxy_read_timeout` in Nginx.\n2.  **Increase** the `--timeout` value in Gunicorn (if you use it).\n3.  **Verify** the execution time of your FastAPI function using logs.\n4.  **Check** for timeouts in external Load Balancers.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 57,
+          "completion_tokens": 570,
+          "total_tokens": 627,
+          "cost": 9.931908e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 9.931908e-05,
+            "upstream_inference_prompt_cost": 2.68128e-06,
+            "upstream_inference_completions_cost": 9.66378e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:10:09.212Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 461,
+      "moderation_latency": null,
+      "generation_time": 10856,
+      "tokens_prompt": 43,
+      "tokens_completion": 541,
+      "native_tokens_prompt": 57,
+      "native_tokens_completion": 570,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 9.9319e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159409-dOfOsSacdcGtX7pai69A",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159409-TWyZblm2w0caI1UHAkZZ",
+      "upstream_id": "chatcmpl_077163ABBCBD4C2B94F8BF92",
+      "provider_responses": [
+        {
+          "endpoint_id": "0e9b72a2-e1eb-45bd-adc5-81f0f31e185f",
+          "id": "chatcmpl_077163ABBCBD4C2B94F8BF92",
+          "is_byok": false,
+          "latency": 461,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "Darkbloom",
+          "status": 200
+        }
+      ],
+      "total_cost": 9.9319e-05,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Darkbloom",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "call_id": "144334_openai_gpt-oss-120b_low_redis-stale_ste100_r1_8a62af",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:43:34.924971+00:00",
+  "finished_at": "2026-12-03T17:44:03.431734+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:43:34.924996+00:00",
+      "latency_s": 2.3,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:43:36 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2221",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319814-czoB8WoitwWNbWvTgvd6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=WeWZ8N9NEAvGt5xMBkG8_LnAFsc2vq4KI9GZxiaoIJs-1796319814.6724393-1.0.1.1-poyD7ZxKwyMVnzRZEtHB1i1cc9sFEPBQupE.fDMroCsiTDEP8E.4cUU0UqxpQd7wPGnAmha0CNJ6dvrYzQB.M3I7vSlfatLytex3sNo4gFMFHsorHMbwGAp7lEngItcP; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:13:36 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6445fd9acb88bc2-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319814-czoB8WoitwWNbWvTgvd6",
+        "object": "chat.completion",
+        "created": 1796319814,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Amazon Bedrock",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "**Problem**  \nThe Redis cache returns old data after the database is changed.\n\n**Cause**  \nThe cache is not updated when the database changes.  \nThe cache entry remains valid until it expires.\n\n**Solution**  \n\n1. **Identify the data**  \n   • Determine which database table or key is updated.  \n\n2. **Add a cache‑clear step**  \n   • After the database write, call `DELETE` or `EXPIRE` on the related Redis key.  \n   • Example (pseudo code):  \n     ```\n     UPDATE table SET column = value WHERE id = :id;\n     redis.delete('cache:key:' + id);\n     ```\n\n3. **Set a short TTL (time‑to‑live)**  \n   • When you store data in Redis, add an expiry time.  \n   • Example: `redis.set(key, value, EX, 300);`   // 300 seconds = 5 minutes  \n\n4. **Use a write‑through or write‑behind pattern (optional)**  \n   • Write the data to the database and to Redis in the same transaction.  \n   • This keeps both stores consistent.\n\n5. **Test the change**  \n   • Update a record in the database.  \n   • Retrieve the same record from Redis.  \n   • Confirm that the returned data matches the database.\n\n6. **Monitor**  \n   • Log cache hits and misses.  \n   • Verify that stale data no longer appears.\n\n**Notes**  \n- Do not use complex language.  \n- Keep each instruction in a single sentence.  \n- Use only words from the ASD‑STE100 approved list.",
+              "refusal": null,
+              "reasoning": "Need to answer in Simplified Technical English, ASD-STE100. Use limited vocab, short sentences, avoid complex structures. Provide steps.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer in Simplified Technical English, ASD-STE100. Use limited vocab, short sentences, avoid complex structures. Provide steps.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 102,
+          "completion_tokens": 370,
+          "total_tokens": 472,
+          "cost": 0.0002373,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002373,
+            "upstream_inference_prompt_cost": 1.53e-05,
+            "upstream_inference_completions_cost": 0.000222
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 34,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:43:34.675Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 758,
+      "moderation_latency": null,
+      "generation_time": 2023,
+      "tokens_prompt": 37,
+      "tokens_completion": 388,
+      "native_tokens_prompt": 102,
+      "native_tokens_completion": 370,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 34,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": null,
+      "usage": 0.0002373,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319814-83kfXJteolN83QeTqpKW",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319814-czoB8WoitwWNbWvTgvd6",
+      "upstream_id": "1780e75f-c429-4301-8a28-88c600f4f4fb",
+      "provider_responses": [
+        {
+          "endpoint_id": "b3f80c05-e31a-44f6-b63f-414467b87553",
+          "id": "1780e75f-c429-4301-8a28-88c600f4f4fb",
+          "is_byok": false,
+          "latency": 758,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Amazon Bedrock",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002373,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Amazon Bedrock",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

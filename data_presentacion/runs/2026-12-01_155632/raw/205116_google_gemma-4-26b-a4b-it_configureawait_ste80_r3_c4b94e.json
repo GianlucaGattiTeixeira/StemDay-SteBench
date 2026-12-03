@@ -1,0 +1,164 @@
+{
+  "call_id": "205116_google_gemma-4-26b-a4b-it_configureawait_ste80_r3_c4b94e",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:51:16.834388+00:00",
+  "finished_at": "2026-12-01T23:51:50.038935+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:51:16.834407+00:00",
+      "latency_s": 2.79,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:51:19 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2725",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796169076-jRIZBQAHHSZyC3UzjDht",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=JpMttBHOEKhv4N3xv62_8biZuy9lhxAU176qvEXi2R4-1796169076.5849876-1.0.1.1-XzuzqQUVCIPrf1SKWaKIaBZyprafeKWB5OFQ5rKQdcOcE_vrxI40zPsEfmLh6klEcKogzLh_ilwgeQLoLBL7WrbA5q4VrgX7WKcPXWXgQPTJwJrxauulWhFIgjntyyRp; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:21:19 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635ffb8ac9669a7-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796169076-jRIZBQAHHSZyC3UzjDht",
+        "object": "chat.completion",
+        "created": 1796169076,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "CoreWeave",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Use `ConfigureAwait(false)` when you write library code. This method tells the runtime that the task does not need to return to the original synchronization context.\n\n### When to use it\n\n1.  **In Class Libraries:** Use `ConfigureAwait(false)` in all asynchronous code within a library. This prevents deadlocks if the consumer uses a specific synchronization context (such as in legacy WinForms or WPF applications).\n2.  **To Improve Performance:** It reduces overhead by preventing the task from attempting to rejoin the original context.\n\n### Use in ASP.NET Core (.NET 8)\n\nYou do not need `ConfigureAwait(false)` in your ASP.NET Core application code.\n\nASP.NET Core does not have a `SynchronizationContext`. In .NET Framework (ASP.NET Classic), a context existed to manage request state. In .NET Core and .NET 5+, there is no context to jump back to. If you call `await`, the code continues on any available thread from the thread pool.\n\n### The Tradeoff\n\nUsing `ConfigureAwait(false)` in an application increases code verbosity but does not change behavior in ASP.NET Core.\n\n### Summary Table\n\n| Environment | Use `ConfigureAwait(false)`? | Reason |\n| :--- | :--- | :--- |\n| **Library Code** | Yes | Prevents deadlocks in consuming apps. |\n| **ASP.NET Core App** | No | There is no `SynchronizationContext` to capture. |\n| **WPF / WinForms** | Yes (in libraries) | Prevents UI thread deadlocks. |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 142,
+          "completion_tokens": 332,
+          "total_tokens": 474,
+          "cost": 0.0001138,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001138,
+            "upstream_inference_prompt_cost": 1.42e-05,
+            "upstream_inference_completions_cost": 9.96e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:51:16.824Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 275,
+      "moderation_latency": null,
+      "generation_time": 2233,
+      "tokens_prompt": 129,
+      "tokens_completion": 356,
+      "native_tokens_prompt": 142,
+      "native_tokens_completion": 332,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0001138,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796169076-Ojb9y7LWooru6hQRHd59",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796169076-jRIZBQAHHSZyC3UzjDht",
+      "upstream_id": "chatcmpl-5d10e1a1-c523-4578-9c8c-586ef0659ec9",
+      "provider_responses": [
+        {
+          "endpoint_id": "78d135a1-6256-443f-9222-fbd9915ae306",
+          "id": "chatcmpl-5d10e1a1-c523-4578-9c8c-586ef0659ec9",
+          "is_byok": false,
+          "latency": 257,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "CoreWeave",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0001138,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "CoreWeave",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

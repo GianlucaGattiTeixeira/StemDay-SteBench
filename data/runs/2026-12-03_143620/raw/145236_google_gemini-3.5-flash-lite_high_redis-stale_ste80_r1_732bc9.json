@@ -1,0 +1,130 @@
+{
+  "call_id": "145236_google_gemini-3.5-flash-lite_high_redis-stale_ste80_r1_732bc9",
+  "session_id": "2026-12-03_143620",
+  "model": "google/gemini-3.5-flash-lite@high",
+  "question_id": "redis-stale",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:52:36.407197+00:00",
+  "finished_at": "2026-12-03T17:53:01.149534+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.5-flash-lite",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "high"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:52:36.407209+00:00",
+      "latency_s": 6.73,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:52:40 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3006",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796320357-QDifK0Qs5w3tIrdYsv33",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=oI_aewg2_8MQzs9LI_KsLmgwQ1SaJq6C8_yidN_q7w8-1796320357.1296053-1.0.1.1-wI1tneEMbwXtYfv96qq6ckpCjGGZuZUeDTlIhsKmLSidZnXOhQdRwyqUYAhwq1pEpqcv3xZPM5Y0IH3pSzQzfxVemefwY5uiAv8MfjohAXc2ITVXWanX9SMQhowXUHjI; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:22:40 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6446d1808eefd7a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796320357-QDifK0Qs5w3tIrdYsv33",
+        "object": "chat.completion",
+        "created": 1796320357,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "Your Redis cache serves stale data because the cache does not sync with your database. You must use a cache invalidation strategy to fix this issue.\n\n**Delete the Cache Key**\nDelete the cache key immediately after you update the database. Use the `DEL` command in Redis. If you update the database, you must delete the matching cache key. *Tradeoff:* If you delete the key, the next read is slow because it queries the database.\n\n**Set a Time-To-Live (TTL)**\nSet a TTL on every cache key. Use the `EXPIRE` command to set a time limit. When the TTL ends, Redis removes the stale key. *Tradeoff:* If you rely only on a TTL, users see stale data until the timer stops.\n\n**Use Write-Through Caching**\nUpdate the cache at the same time you update the database. Write new data to the database first. Write the same data to Redis next. If the database write fails, do not update the cache.\n\n**Prevent Race Conditions**\nRace conditions cause stale data if two processes write data at the same time. Use distributed locks unless you can accept out-of-order writes.",
+              "refusal": null,
+              "reasoning": "**Refreshing Cache Strategy**\n\nI'm focusing on optimizing how I update Redis after database changes. My current approach involves careful invalidation and re-caching to ensure fresh data is consistently served.\n\n**Refining Invalidation Logic**\n\nI'm now exploring advanced invalidation techniques beyond simple key deletion. The goal is to efficiently manage cache freshness when database writes occur, potentially using a publish/subscribe model for more granular updates.\n\n**Considering Caching Strategies**\n\nI'm weighing different approaches to keep my cache in sync. Invalidation via deletion offers immediate consistency but incurs read latency. Time-to-live provides automatic cleanup but allows temporary staleness. Write-through promises consistency with a performance penalty.\n\n**Implementing Write-Through Caching**\n\nI'm exploring a write-through strategy for better consistency. This involves updating both the database and Redis simultaneously within a transaction. If the database write fails, the cache update will also be rolled back. I'm also drafting a section on race conditions, emphasizing distributed locks for out-of-order writes.\n\n**Evaluating Invalidation Tradeoffs**\n\nI'm currently analyzing the pros and cons of different cache invalidation methods. My focus is on balancing immediate data freshness against potential performance impacts, specifically considering the latency of `DEL` commands versus the temporary staleness introduced by `EXPIRE`.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Refreshing Cache Strategy**\n\nI'm focusing on optimizing how I update Redis after database changes. My current approach involves careful invalidation and re-caching to ensure fresh data is consistently served.\n\n**Refining Invalidation Logic**\n\nI'm now exploring advanced invalidation techniques beyond simple key deletion. The goal is to efficiently manage cache freshness when database writes occur, potentially using a publish/subscribe model for more granular updates.\n\n**Considering Caching Strategies**\n\nI'm weighing different approaches to keep my cache in sync. Invalidation via deletion offers immediate consistency but incurs read latency. Time-to-live provides automatic cleanup but allows temporary staleness. Write-through promises consistency with a performance penalty.\n\n**Implementing Write-Through Caching**\n\nI'm exploring a write-through strategy for better consistency. This involves updating both the database and Redis simultaneously within a transaction. If the database write fails, the cache update will also be rolled back. I'm also drafting a section on race conditions, emphasizing distributed locks for out-of-order writes.\n\n**Evaluating Invalidation Tradeoffs**\n\nI'm currently analyzing the pros and cons of different cache invalidation methods. My focus is on balancing immediate data freshness against potential performance impacts, specifically considering the latency of `DEL` commands versus the temporary staleness introduced by `EXPIRE`.\n\n",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 1633,
+          "total_tokens": 1746,
+          "cost": 0.0041164,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0041164,
+            "upstream_inference_prompt_cost": 3.39e-05,
+            "upstream_inference_completions_cost": 0.0040825
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1389,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796320357-QDifK0Qs5w3tIrdYsv33 not found",
+        "code": 404
+      }
+    }
+  }
+}

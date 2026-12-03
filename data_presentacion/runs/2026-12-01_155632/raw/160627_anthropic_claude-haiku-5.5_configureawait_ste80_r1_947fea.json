@@ -1,0 +1,123 @@
+{
+  "call_id": "160627_anthropic_claude-haiku-5.5_configureawait_ste80_r1_947fea",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "configureawait",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:06:27.680555+00:00",
+  "finished_at": "2026-12-01T19:07:30.262550+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:06:27.680581+00:00",
+      "latency_s": 30.2,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:06:52 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3002",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152009-CrfIkL5OOB4CQlpmniAW",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=l.JzNWSUfPbxLosGLtYmw4zxMcG2hqu2dc.ldysqbwM-1796152009.6071153-1.0.1.1-rnjYFA4epH7WcTh_4ayk08SWTRIl8ayg8l8UZayk04GUcUpYUzIUa5FN.n_xod7g0KYwOJfuS99mzgiKKa2qRsCufUH5rXwAlukP5rW9HNwRVAauTI.ow49AHiRm65pv; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:36:52 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6345f0c0f30ad71-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152009-CrfIkL5OOB4CQlpmniAW",
+        "object": "chat.completion",
+        "created": 1796152009,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "## Short answer\n\nUse `ConfigureAwait(false)` in library code. In an ASP.NET Core app on .NET 8, it does not change behavior in most cases, so you do not need it in application code.\n\n## What it does\n\n`await` normally resumes on the captured `SynchronizationContext`, if one exists. `ConfigureAwait(false)` tells the awaiter not to capture it. The continuation can then run on any thread.\n\n## When to use it\n\n- **Use it in shared libraries** that other teams or apps may call. A caller can run in WPF, WinForms, or legacy ASP.NET (System.Web), where a `SynchronizationContext` exists. Without `ConfigureAwait(false)`, a blocking call such as `.Result` or `.Wait()` can deadlock.\n- **Use it in library code that does not touch UI or request state.** Add it to every `await` in that code.\n- **Do not use it when the continuation needs the original context.** For example, do not use it if the code after `await` updates UI controls. Application code that must return to a context needs the default behavior.\n- **Enforce it with the CA2007 analyzer** if your team wants consistent use in libraries. Keep the analyzer off in application projects, where it adds noise.\n\n## ASP.NET Core on .NET 8\n\n- ASP.NET Core does not install a `SynchronizationContext`. The continuation has no context to return to, so `ConfigureAwait(false)` has almost no effect.\n- Deadlocks from `.Result` or `.Wait()` do not occur in ASP.NET Core for this reason. Still, avoid blocking on async code. It wastes threads.\n- Use `ConfigureAwait(false)` in an ASP.NET Core app only when the code is a library that you might reuse in a non-ASP.NET Core host.\n- The tradeoff is small: adding it everywhere in an app adds clutter and gives little benefit, while omitting it from a library can cause deadlocks in other hosts.\n\n## Summary\n\n| Code location | Use `ConfigureAwait(false)`? |\n|---|---|\n| Shared library | Yes |\n| ASP.NET Core application code (controllers, services) | Not required |\n| Code that updates UI | No |",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 190,
+          "completion_tokens": 1437,
+          "total_tokens": 1627,
+          "cost": 0.0007375,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0007375,
+            "upstream_inference_prompt_cost": 1.9e-05,
+            "upstream_inference_completions_cost": 0.0007185
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 710,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152009-CrfIkL5OOB4CQlpmniAW not found",
+        "code": 404
+      }
+    }
+  }
+}

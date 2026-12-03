@@ -1,0 +1,168 @@
+{
+  "call_id": "181927_anthropic_claude-haiku-5.5_pip-ci_plain_r3_a69ae3",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:19:27.898929+00:00",
+  "finished_at": "2026-12-01T21:20:04.421834+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:19:27.898954+00:00",
+      "latency_s": 24.39,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:19:45 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3003",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159982-3pnO6nIC2AtjyBud2yoe",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=1FUiA_zQrKcQ078fShEr_Ob5PxfApuW8n_aYXGZwsa0-1796159982.7896578-1.0.1.1-d_lRbr7RKsP2GqWsNpmXY33q9GCHNTjxS8WrNyadmzMHSir9K7qDyoaNiwGViRQ5tnR9IFHd2V3DK0pp65SQfeveFHt4kF2bel9yf3SJQUfoJiKCF2kf_Xgr0RhgjcmH; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:49:45 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63521b46a460c34-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159982-3pnO6nIC2AtjyBud2yoe",
+        "object": "chat.completion",
+        "created": 1796159982,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "The usual cause is that `requirements.txt` doesn't fully determine what gets installed. Pip resolves to whatever versions match at install time, and several things can differ between your laptop and CI.\n\n**Most common causes**\n\n1. **Unpinned or loosely pinned dependencies.** If you have `requests>=2.0` or just `flask`, each install can pull a newer release. Your laptop may have an older install from months ago, while CI resolves fresh. Transitive dependencies are the worst offenders because you don't control them at all.\n2. **Different Python versions.** Packages with C extensions or version markers can resolve differently on 3.9 vs 3.12, and some wheels don't exist for every version.\n3. **Different platforms or architectures.** macOS vs Linux, or Apple Silicon (arm64) vs x86_64 CI runners, changes which wheels are available. If no wheel matches, pip builds from source, which can fail or behave differently.\n4. **Leftover local state.** Your laptop venv may contain packages that were installed manually and never added to requirements, so the code works there but breaks on a clean CI install. Or you may be using global site-packages without realizing it.\n5. **System libraries.** Source builds on CI may fail because `libpq-dev`, `libxml2`, or similar aren't installed on the runner, even though your laptop has them through Homebrew or apt.\n6. **Different pip or index configuration.** Older pip versions resolve differently than pip 20.3+ (the new resolver). Also check for a private index, `pip.conf`, `PIP_*` environment variables, or proxies that exist only on one machine.\n7. **Caching.** CI may restore a pip cache or a venv from an older run.\n\n**How to find which one it is**\n\nRun this on both machines and diff the output:\n\n```bash\npython --version\npip --version\npython -c \"import platform; print(platform.platform(), platform.machine())\"\npip freeze > frozen.txt\n```\n\nThe diff of `frozen.txt` shows exactly which versions differ. If the versions match but the behavior still differs, the issue is probably platform, Python version, or environment variables. You can also run `pip check` to catch broken dependency combinations, and `pip install --dry-run --report report.json -r requirements.txt` to see what would be resolved.\n\n**How to prevent it**\n\n- Use a lock file: `pip-tools` (`pip-compile` produces fully pinned output), `uv lock`, or Poetry.\n- Pin the Python version in CI to match your laptop (for example, with `actions/setup-python` or a `.python-version` file).\n- Install into a fresh venv in CI and, ideally, locally too, to catch missing dependencies.\n- Use `--only-binary :all:` if you want to fail fast rather than silently compile from source.\n\nIf you share the CI error or the output of the diff, I can narrow it down further.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 39,
+          "completion_tokens": 1597,
+          "total_tokens": 1636,
+          "cost": 0.0008024,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0008024,
+            "upstream_inference_prompt_cost": 3.9e-06,
+            "upstream_inference_completions_cost": 0.0007985
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 660,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:19:42.792Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 4326,
+      "moderation_latency": null,
+      "generation_time": 9049,
+      "tokens_prompt": 24,
+      "tokens_completion": 701,
+      "native_tokens_prompt": 39,
+      "native_tokens_completion": 1597,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 660,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.0008024,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159982-9IomzNbksb73Ai5zjhr2",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159982-3pnO6nIC2AtjyBud2yoe",
+      "upstream_id": "msg_011ChbhozvwbFvERP9D9U5wv",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbhozvwbFvERP9D9U5wv",
+          "is_byok": false,
+          "latency": 294,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0008024,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

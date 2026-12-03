@@ -1,0 +1,178 @@
+{
+  "call_id": "204038_google_gemini-3.7-flash_force-push_ste80_r3_506a59",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "force-push",
+  "variant": "ste80",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:40:38.443355+00:00",
+  "finished_at": "2026-12-01T23:41:20.938110+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:40:38.443378+00:00",
+      "latency_s": 13.16,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:40:41 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3004",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796168438-qPCupRYqL5LWARysloon",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=1eQvRREZNvTGAvJGDnQ2yRzRV1oFxRgGJ6afnj6powQ-1796168438.2067316-1.0.1.1-CTDhyT7ro.w_H1CPmXXRKbnea3iXq.1o3yPWFqWd91.ii.EsZgR.RQ1VZUOQRUFhzTrhAK0ff1gJU3hvZh4yuRhTuEy7sHttwaPdcUivm5kQA4esEzYmJhbibM0kIO9P; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:10:41 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635f022cc2875f3-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796168438-qPCupRYqL5LWARysloon",
+        "object": "chat.completion",
+        "created": 1796168438,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "provisioned",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "### When `git push --force` is safe\n\nUse `git push --force` only if you meet all these conditions:\n\n* You work on a private feature branch.\n* No other developer pulls or pushes to this remote branch.\n* You rewritten local history with commands such as `git commit --amend` or `git rebase`.\n\nDo not use `git push --force` on shared branches such as `main`, `master`, or `develop`. If you force-push to a shared branch, you delete the work of other developers.\n\n---\n\n### What to use instead\n\n#### 1. `git push --force-with-lease`\nUse `git push --force-with-lease` as the default replacement for `git push --force`. \n\n* This command checks the remote branch before it overwrites history.\n* If another developer pushed new commits to the remote branch, the command fails.\n* The command protects remote commits from accidental deletion.\n\n*Tradeoff:* `git push --force-with-lease` will still overwrite remote changes if a background process (such as `git fetch`) updated your local remote-tracking references.\n\n#### 2. `git push --force-with-lease --force-if-includes`\nUse this command for maximum safety when you overwrite history:\n\n```sh\ngit push --force-with-lease --force-if-includes\n```\n\n* This command checks the remote branch state.\n* It verifies that your local reflog contains the commits currently on the remote branch.\n* If your local history does not contain the remote commits, Git rejects the push.\n\n#### 3. `git revert` (For shared branches)\nIf you must undo a commit on a shared branch, do not rewrite history. \n\n1. Run `git revert <commit-hash>` to create a new commit that inverts the changes.\n2. Run standard `git push` without force flags.",
+              "refusal": null,
+              "reasoning": "**Investigating Force Pushing**\n\nI'm currently examining the implications and best practices surrounding `git push --force`. My analysis is focusing on identifying specific scenarios where its use might be justifiable, while also exploring safer, recommended alternatives for managing Git history.\n\n**Exploring Force Push Alternatives**\n\nI'm continuing to refine my understanding of force pushing. My current focus is on illustrating how `git push --force-with-lease` provides a crucial safety net, preventing accidental overwrites by checking for unpushed commits on the remote. I'm also documenting the precise conditions under which `git push --force` might be considered acceptable, such as on exclusively private branches.\n\n**Documenting Force Push Nuances**\n\nI'm currently refining my documentation on `git push --force`. My focus is on clearly delineating the strict conditions under which it might be acceptable, primarily on private branches. I'm also emphasizing the superior safety of `git push --force-with-lease` and the alternative `git revert` for shared branches to prevent accidental data loss.\n\n**Evaluating Push Safeguards**\n\nI'm now exploring advanced safeguards like `--force-if-includes`, which checks the reflog for remote commits. I'm also detailing how `git revert` offers a safe alternative for shared branches, creating new commits to undo changes without rewriting history.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Investigating Force Pushing**\n\nI'm currently examining the implications and best practices surrounding `git push --force`. My analysis is focusing on identifying specific scenarios where its use might be justifiable, while also exploring safer, recommended alternatives for managing Git history.\n\n**Exploring Force Push Alternatives**\n\nI'm continuing to refine my understanding of force pushing. My current focus is on illustrating how `git push --force-with-lease` provides a crucial safety net, preventing accidental overwrites by checking for unpushed commits on the remote. I'm also documenting the precise conditions under which `git push --force` might be considered acceptable, such as on exclusively private branches.\n\n**Documenting Force Push Nuances**\n\nI'm currently refining my documentation on `git push --force`. My focus is on clearly delineating the strict conditions under which it might be acceptable, primarily on private branches. I'm also emphasizing the superior safety of `git push --force-with-lease` and the alternative `git revert` for shared branches to prevent accidental data loss.\n\n**Evaluating Push Safeguards**\n\nI'm now exploring advanced safeguards like `--force-if-includes`, which checks the reflog for remote commits. I'm also detailing how `git revert` offers a safe alternative for shared branches, creating new commits to undo changes without rewriting history.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 1401,
+          "total_tokens": 1514,
+          "cost": 0.0053385,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0053385,
+            "upstream_inference_prompt_cost": 8.475e-05,
+            "upstream_inference_completions_cost": 0.00525375
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 991,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T23:40:38.21Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1966,
+      "moderation_latency": null,
+      "generation_time": 12913,
+      "tokens_prompt": 121,
+      "tokens_completion": 778,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 1401,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 991,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "provisioned",
+      "usage": 0.0053385,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796168438-NNAtfHeIjQ5VR38kGksi",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796168438-qPCupRYqL5LWARysloon",
+      "upstream_id": "9loPa77OGpCHn_AP_-njcQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "9loPa77OGpCHn_AP_-njcQ",
+          "is_byok": false,
+          "latency": 1966,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0053385,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

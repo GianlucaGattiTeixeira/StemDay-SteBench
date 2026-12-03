@@ -1,0 +1,111 @@
+{
+  "call_id": "204757_google_gemma-4-26b-a4b-it_pip-ci_plain_r3_458b89",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T23:47:57.691415+00:00",
+  "finished_at": "2026-12-01T23:49:15.372647+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T23:47:57.691428+00:00",
+      "latency_s": 25.18,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 23:48:21 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=2,cfOrigin;dur=0,cfWorker;dur=3029",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796168898-zDiqRAKtIiQgtEtYJVtw",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;90e51fc6-dec4-4c45-969b-2ed63a901b5f",
+        "set-cookie": "__cf_bm=zZbc22trj4cbOMpAk1bvxWcTs_x0B9mkzJ_wN38Y1ls-1796168898.4979475-1.0.1.1-rINeP7ek85L_ayH7Yd4cf53VSCoUnTBIKsfsNrsMTMkQEa.yRjVuSrUX.Zp2HVQ1bzYXXm405YD9IoZLo12tLOfIqz8IFyCes9hixGDsAScL28k5VGc2_ifXj6BPAiRo; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Wed, 02 Dec 2026 00:18:21 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635fb5f9d97de5e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796168898-zDiqRAKtIiQgtEtYJVtw",
+        "object": "chat.completion",
+        "created": 1796168898,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "Makora",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The reason you are seeing different results is almost certainly because your `requirements.txt` file contains **unpinned dependencies** or **loose version constraints**.\n\nIn the world of Python packaging, there is a massive difference between a **\"List of Packages\"** and a **\"Lockfile.\"**\n\nHere are the four specific reasons why this is happening:\n\n### 1. Non-deterministic Dependency Resolution (The \"Floating Version\" Problem)\nIf your `requirements.txt` looks like this:\n```text\nflask\nrequests>=2.0.0\npandas\n```\nWhen you run `pip install` on your **laptop**, pip looks for the latest version available *at that exact second*. When you run it on **CI**, pip looks for the latest version available *now*.\n\nIf a developer released `requests 2.31.0` five minutes after you ran it on your laptop, your CI will install the new version while your laptop stays on the old one. This leads to the \"It works on my machine\" syndrome.\n\n### 2. Transitive (Sub-) Dependencies\nEven if you pinned your top-level packages, you likely didn't pin their dependencies.\nExample `requirements.txt`:\n```text\nflask==2.0.1\n```\nWhen you install Flask, it requires `Werkzeug`. If your `requirements.txt` does not specify a version for `Werkzeug`, pip will simply grab the newest compatible version. If `Werkzeug` releases a breaking change (e.g., version `3.0.0`), your CI will break, even though your `requirements.txt` hasn't changed.\n\n### 3. Environment & Platform Differences\nPip is aware of the environment it is running in. Differences can arise from:\n*   **Python Version:** If your laptop is on Python 3.9 and CI is on 3.11, pip may choose different versions of a library that provide pre-compiled \"wheels\" for those specific versions.\n*   **Operating System:** Some packages (like `numpy` or `psycopg2`) install different binaries depending on whether the OS is macOS, Linux, or Windows.\n*   **Architecture:** Running on an Apple Silicon (M1/M2) Mac vs. an Intel/AMD Linux CI runner can result in different compiled dependencies.\n\n### 4. The Pip Cache\nYour laptop likely has a local cache of previously downloaded packages. If a package was re-uploaded to PyPI with the same version number but different code (which is rare but possible via \"yanked\" versions), your laptop might be using the old cached version while CI pulls the \"new\" old version.\n\n---\n\n### How to Fix It (The Solutions)\n\n#### Solution A: The \"Quick Fix\" (Manual Pinning)\nRun `pip freeze > requirements.txt` on your laptop. This takes every single package (including all sub-dependencies) and writes them with exact versions. \n*   **Pros:** Simple.\n*   **Cons:** Hard to manage manually; doesn't distinguish between what *you* wanted and what was pulled in as a dependency.\n\n#### Solution B: The Professional Way (Dependency Management Tools)\nModern Python development uses tools designed to separate **Abstract Dependencies** (what you want) from **Locked Dependencies** (what actually gets installed).\n\n1.  **`pip-tools` (Highly Recommended):**\n    *   You write a `requirements.in` (e.g., `flask`).\n    *   You run `pip-compile`.\n    *   It generates a `requirements.txt` that is fully pinned and includes comments explaining *why* each package is there. **You commit the `.txt` to Git.**\n2.  **Poetry or PDM:**\n    *   These tools use a `pyproject.toml` file and a `poetry.lock` file.\n    *   The `.lock` file is a cryptographic snapshot of your entire dependency tree.\n    *   **In CI, you run `poetry install`**, which guarantees the CI environment is a bit-for-bit match of your laptop.\n\n### Summary Checklist\n| If you want... | Use this... |\n| :--- | :--- |\n| **To fix it right now** | `pip freeze > requirements.txt` |\n| **A lightweight, standard workflow** | `pip-tools` |\n| **A modern, all-in-one experience** | `Poetry` |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 951,
+          "total_tokens": 987,
+          "cost": 0.00026001,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00026001,
+            "upstream_inference_prompt_cost": 3.24e-06,
+            "upstream_inference_completions_cost": 0.00025677
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796168898-zDiqRAKtIiQgtEtYJVtw not found",
+        "code": 404
+      }
+    }
+  }
+}

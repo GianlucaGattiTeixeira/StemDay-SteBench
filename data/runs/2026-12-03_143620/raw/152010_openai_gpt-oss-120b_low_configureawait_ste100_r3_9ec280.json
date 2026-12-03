@@ -1,0 +1,175 @@
+{
+  "call_id": "152010_openai_gpt-oss-120b_low_configureawait_ste100_r3_9ec280",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:20:10.435873+00:00",
+  "finished_at": "2026-12-03T18:20:25.829190+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:20:10.435893+00:00",
+      "latency_s": 3.56,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:20:13 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2481",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322011-r31njuLtqrOwJs1Q3Hzc",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=QTN4qdCiyi.lTLU2vtLUS4C3wORBPZGN8XHCJQvrrbY-1796322011.1520786-1.0.1.1-p2DMA6gLFRMbukNFmihfkW0ngWp0CIZF5Sed0IvqIfSI4kKHox4X2_jNdCM6WToSqx8YBZi4uyM5GIEnVDasnJQgMQ8eG9akxMHNjDDftcbWe6AK5SA9wI58.5AgYy66; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:50:13 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6449579be96342e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322011-r31njuLtqrOwJs1Q3Hzc",
+        "object": "chat.completion",
+        "created": 1796322011,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Amazon Bedrock",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "**Purpose of ConfigureAwait(false)**  \n\n1.  The method **ConfigureAwait** tells the runtime how to continue after an await.  \n2.  **false** means: do not attempt to resume on the original synchronization context.  \n3.  This can improve performance and avoid dead‑locks in certain environments.\n\n**When to use it**  \n\n| Situation | Use ConfigureAwait(false)? | Reason |\n|-----------|----------------------------|--------|\n| Library code that does not need the original context (for example, a class library) | Yes | The library should not depend on any specific context. |\n| UI code (WinForms, WPF, MAUI) that must update controls after the await | No | The continuation must run on the UI context. |\n| ASP.NET Classic (pre‑Core) where a request has a synchronization context | Usually Yes | The context is not required for most request work and using false can reduce thread usage. |\n| ASP.NET Core (including .NET 8) | Usually No | ASP.NET Core does not provide a synchronization context. The default behaviour is already equivalent to **false**. |\n\n**Does it matter in an ASP.NET Core app on .NET 8?**  \n\n* ASP.NET Core does not create a synchronization context.  \n* The `await` continuation runs on the thread pool by default.  \n* Adding **ConfigureAwait(false)** does not change the behaviour.  \n* It does not harm, but it also does not give a measurable benefit.\n\n**Guideline**  \n\n1.  Use **ConfigureAwait(false)** in reusable libraries where the context is irrelevant.  \n2.  Do not use it in code that must run on a specific context, such as UI code.  \n3.  In ASP.NET Core applications on .NET 8, you may omit it; the runtime already behaves as if **false** were supplied.  \n\n**Key points**  \n\n* **ConfigureAwait(false)** = “continue on any thread”.  \n* ASP.NET Core = “no synchronization context”.  \n* Therefore, the setting is largely unnecessary in ASP.NET Core on .NET 8.  ",
+              "refusal": null,
+              "reasoning": "Need to answer in Simplified Technical English (STE100). Use limited vocab, short sentences. Provide answer.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer in Simplified Technical English (STE100). Use limited vocab, short sentences. Provide answer.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 112,
+          "completion_tokens": 465,
+          "total_tokens": 577,
+          "cost": 0.0002958,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002958,
+            "upstream_inference_prompt_cost": 1.68e-05,
+            "upstream_inference_completions_cost": 0.000279
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 27,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:20:11.155Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 994,
+      "moderation_latency": null,
+      "generation_time": 2298,
+      "tokens_prompt": 42,
+      "tokens_completion": 514,
+      "native_tokens_prompt": 112,
+      "native_tokens_completion": 465,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 27,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": null,
+      "usage": 0.0002958,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796322011-heJ1413egVFO31JiHmGW",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796322011-r31njuLtqrOwJs1Q3Hzc",
+      "upstream_id": "22b69682-97d1-4fc6-a731-e721756cb660",
+      "provider_responses": [
+        {
+          "endpoint_id": "eda49f69-50b8-4385-9ecd-8452c15a8253",
+          "id": "22b69682-97d1-4fc6-a731-e721756cb660",
+          "is_byok": false,
+          "latency": 994,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Amazon Bedrock",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0002958,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Amazon Bedrock",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

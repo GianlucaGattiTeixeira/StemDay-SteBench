@@ -1,0 +1,171 @@
+{
+  "call_id": "152029_openai_gpt-oss-120b_low_force-push_plain_r3_a2e7fd",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:20:29.833670+00:00",
+  "finished_at": "2026-12-03T18:21:18.130832+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:20:29.833695+00:00",
+      "latency_s": 31.79,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:20:39 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3019",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322036-hH0ZD0OiEHRIr3WDAWfX",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=VFL9NRI90AcYsAtBVFrahg_XqWHhLzvt4fVgNq4wwDM-1796322036.5871987-1.0.1.1-mSkk7RZHLjcxtieITsMOkTmC0I3aHDDai6ZCx6vn2Ba_vEa6TvO4vCkxZVVF7e9umfOu1ak3n8cBV07uStCFfAN6G.apWF_yScvAhad2OapETwUs7vlSokOW36n365e.; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:50:39 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6449618ac3da29b-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322036-hH0ZD0OiEHRIr3WDAWfX",
+        "object": "chat.completion",
+        "created": 1796322036,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "## TL;DR  \n\n| Situation | Is raw `git push --force` acceptable? | Recommended command |\n|-----------|-----------------------------------------|----------------------|\n| **Your own private branch that nobody else has pulled** | Yes (the branch is “yours only”) | `git push --force` or `git push --force-with-lease` |\n| **A shared feature branch that may have been pulled by teammates** | **No** – you risk overwriting their work | `git push --force-with-lease` (or avoid force‑pushing altogether) |\n| **You need to delete a branch or tag** | No `--force` needed; use `git push origin --delete <ref>` or `git push origin :<ref>` | `git push origin --delete <branch|tag>` |\n| **You must rewrite a public branch (e.g. `main`)** | **Never** – never force‑push to a branch that is considered “published” or that CI/CD depends on | Open a PR that reverts/re‑applies, or coordinate a **protected‑branch** workflow |\n| **You are fixing a mistake *immediately after* you pushed it (no one could possibly have fetched it yet)** | Usually safe, but still prefer the safer flag | `git push --force-with-lease` |\n| **You are running a CI job that wants to overwrite a remote “preview” branch** | Safe if the job is the only writer of that preview branch | `git push --force-with-lease` (or `git push --atomic` for multiple refs) |\n\n---\n\n## 1. What does `git push --force` actually do?\n\n`git push --force` tells Git:\n\n> *“Replace the remote ref (branch, tag…) with exactly what I have locally, **regardless** of what’s currently there.”*\n\nGit does **not** check whether the remote ref has moved forward since you last fetched it. It simply discards the remote history and writes your local commit graph in its place.\n\nIf anyone else has a copy of the branch, their copy will suddenly diverge from the new remote history. When they try to pull or push later, they’ll be forced to deal with merge conflicts, lost commits, or (in the worst case) to manually recover the missing work.\n\n---\n\n## 2. When is it *actually* safe to use `--force`?\n\n### A. **Your own, isolated branch**\n\n* You created the branch locally.\n* You have *exclusively* permission to push to it (e.g. a personal feature branch that lives under `refs/heads/feature/alice‑xyz`).\n* No one else has fetched it yet, or you know for certain that nobody could have fetched it (e.g. you just pushed a commit and immediately realized a typo and fix it).\n\nIn that narrow case, `git push --force` is harmless because there is nothing else to “lose”.\n\n### B. **Immediately after a mistaken push, before anyone can fetch**\n\nIf you just pushed a commit that you instantly discover is wrong (e.g. you pushed a large binary by accident, or you pushed to the wrong branch), the window in which anyone else could have fetched the bad commit is essentially zero. Even then, the safer practice is to use `--force-with-lease`; it gives you the same effect while still protecting you against a race condition where somebody else happened to fetch in that tiny window.\n\n### C. **Automated “preview” or “sandbox” branches**\n\nMany CI pipelines create temporary branches (e.g. `pr‑123‑preview`) that are only ever written by the CI job itself. Since only the job ever pushes to that ref, `--force` works, but most teams still use `--force-with-lease` for consistency and to guard against a future change that adds a human step.\n\n---\n\n## 3. When **not** to use `--force`\n\n| Context | Why it’s unsafe |\n|---------|-----------------|\n| **Shared feature branches** (e.g. `feature/login`) that teammates pull and push to. | You could overwrite commits they have already based work on. Even if they haven’t pulled *yet*, they might have fetched the reference and will now have a divergent history. |\n| **Protected branches** (`main`, `master`, `develop`, release branches). | Most repositories enforce “no force pushes” on these because they drive releases, CI pipelines, and tags. Overwriting them can break deployments, roll back releases, or hide security patches. |\n| **Tags** that are meant to be immutable (e.g. version tags). | Tags are typically used as permanent pointers to releases. Force‑pushing a tag rewrites history of a released artifact, violating the principle of immutability. |\n| **When you’re not sure who else may have fetched**. | If there’s any doubt, assume someone else may have the old ref. Use the safer command. |\n\n---\n\n## 4. The safer replacement: `git push --force-with-lease`\n\n### How it works\n\n```\ngit push --force-with-lease\n```\n\n*Git* first checks the **remote’s current value** of the ref you intend to update.  \nIf that remote value **still matches** the value you *last* saw (i.e. the one you have in `origin/<branch>` locally), then Git proceeds and overwrites it.  \nIf the remote has moved forward (someone else pushed in the meantime), Git aborts with an error:\n\n```\n! [rejected]        my-branch -> my-branch (remote contains work that you do not have)\nerror: failed to push some refs to 'origin'\nhint: Updates were rejected because the tip of your current branch is behind\nhint: its remote counterpart. Integrate the remote changes (e.g.\nhint: 'git pull ...') before pushing again.\n```\n\nThus `--force-with-lease` **protects you from unintentionally discarding others’ work**, while still letting you rewrite your own commits when you are the sole writer.\n\n### Lease options\n\nYou can be more explicit about what you’re “leasing”:\n\n```bash\n# Only allow force‑push if the remote ref still points to this exact commit\ngit push --force-with-lease=refs/heads/my-branch:<sha1>\n\n# Lease multiple refs at once (Git 2.30+)\ngit push --force-with-lease=refs/heads/feature1:abc123,refs/heads/feature2:def456\n```\n\nThese forms are useful in automation scripts that want to guarantee they only overwrite *their* own previous push.\n\n---\n\n## 5. Practical workflow examples\n\n### 5.1. Fixing a recent mistake on a personal branch\n\n```bash\n# You realize the last commit has a wrong author or an accidental file\ngit commit --amend   # or rebase -i to edit history\ngit push --force-with-lease   # safe even if someone fetched in the interim\n```\n\n### 5.2. Re‑base a shared feature branch (with team consent)\n\n1. **Coordinate** – tell teammates you’re about to rewrite the branch.\n2. Perform the re‑base locally.\n3. Push with the safe flag:\n\n```bash\ngit push --force-with-lease\n```\n\nIf someone else managed to push in the meantime, the push will be rejected and you can discuss how to resolve the conflict (e.g. they re‑base onto your new history).\n\n### 5.3. CI job publishing a preview branch\n\n```yaml\n# .github/workflows/preview.yml\n- name: Push preview branch\n  run: |\n    git checkout -B preview-${{ github.sha }}\n    git push origin preview-${{ github.sha }} --force-with-lease\n```\n\nOnly the CI job ever pushes to `preview‑<sha>`; the lease still guarantees that a future change (e.g., a manual push) can’t be silently overwritten.\n\n---\n\n## 6. When you *must* avoid force entirely\n\n* **Protected mainline branches** – enable the “protected branch” feature in GitHub, GitLab, Bitbucket, etc., which blocks all `--force` attempts.\n* **Release tags** – treat tags as immutable. If you need to correct a tag, create a **new tag** with a different version (e.g., `v1.2.1‑fix`) and publish that.\n* **Public open‑source repos** where external contributors might have forked or cloned your branch – instead, open a new PR or create a new branch.\n\nIf you really need to rewrite a public branch (rare, e.g., to remove a secret), the usual pattern is:\n\n1. **Create a new branch** (`main-clean`).\n2. **Push it** (no force required).\n3. **Make the old branch protected** (read‑only) and optionally delete it later after a deprecation period.\n4. **Notify users** to retarget to the new branch.\n\n---\n\n## 7. Quick checklist before you type `--force`\n\n| ✅ | Question |\n|---|----------|\n| ☐ | Is the branch **private** to me (no one else can fetch it)? |\n| ☐ | Have I **communicated** with any collaborators that I’m about to rewrite the branch? |\n| ☐ | Could a CI/CD system or automation be pushing to the same ref at the same time? |\n| ☐ | Is the branch **protected** (main, master, release) in the repository settings? |\n| ☐ | If not 100 % sure, can I use `--force-with-lease` instead? |\n| ☐ | Do I actually need to rewrite history, or can I add a new commit that fixes the problem? |\n\nIf you answer “no” to any of the first three, use `--force-with-lease`. If you’re dealing with a protected or public branch, *don’t force‑push at all*.\n\n---\n\n## 8. TL;DR best practice\n\n```bash\n# Normal push\ngit push\n\n# When you need to rewrite *your own* history:\ngit push --force-with-lease   # always prefer this\n\n# Only ever use raw --force in a truly isolated context\n# (personal branch, immediate correction, no other fetch possible)\ngit push --force   # rare, but safe in that limited scenario\n```\n\nBy habitually using `--force-with-lease`, you get the flexibility of history‑rewriting **without** the catastrophic risk of unintentionally deleting a teammate’s work. This is the standard recommendation across the Git community, and most modern Git hosting services (GitHub, GitLab, Bitbucket, Azure Repos) treat it as the “safe force‑push” flag.",
+              "refusal": null,
+              "reasoning": "Need to answer about safe usage of git push --force, alternatives like --force-with-lease. Explain scenarios, when safe (private branches, after rewrites, CI etc) and recommend force-with-lease.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer about safe usage of git push --force, alternatives like --force-with-lease. Explain scenarios, when safe (private branches, after rewrites, CI etc) and recommend force-with-lease.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 84,
+          "completion_tokens": 2305,
+          "total_tokens": 2389,
+          "cost": 0.0013956,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 62,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0013956,
+            "upstream_inference_prompt_cost": 1.26e-05,
+            "upstream_inference_completions_cost": 0.001383
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 44,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:20:36.593Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 229,
+      "moderation_latency": null,
+      "generation_time": 24434,
+      "tokens_prompt": 19,
+      "tokens_completion": 2440,
+      "native_tokens_prompt": 84,
+      "native_tokens_completion": 2305,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 44,
+      "native_tokens_cached": 62,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0013956,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796322036-aLotxOhe0m0jfNFI7Lpg",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796322036-hH0ZD0OiEHRIr3WDAWfX",
+      "upstream_id": "c13a0aa5365e45f294938a6f4ff3ee6e-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "c13a0aa5365e45f294938a6f4ff3ee6e-aws_ue1",
+          "is_byok": false,
+          "latency": 172,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0013956,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

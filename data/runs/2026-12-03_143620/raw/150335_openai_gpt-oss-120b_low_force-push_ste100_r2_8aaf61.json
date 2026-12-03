@@ -1,0 +1,175 @@
+{
+  "call_id": "150335_openai_gpt-oss-120b_low_force-push_ste100_r2_8aaf61",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "force-push",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T18:03:35.021845+00:00",
+  "finished_at": "2026-12-03T18:04:15.660755+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:03:35.021857+00:00",
+      "latency_s": 10.24,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:03:37 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321014-VqAE4VCumjVZxgb4UXCl",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=w5xJImLcL0W9YBEeh9Fie9ifest8gEmFmh7XSsRCzDs-1796321014.737998-1.0.1.1-AsJyYWXuev3n_fIJI6Y1IgmJXaWrm1nrnlL7Rend1tm6OIb8K9mQA9NDMgmgPWQrhqIsaqbe3zaokMzCsjjMULEaZy1C2ncLPIITe7GV4cCBwQIRjLHw.Nf2TltPTYbj; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:33:37 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6447d261f4fb368-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321014-VqAE4VCumjVZxgb4UXCl",
+        "object": "chat.completion",
+        "created": 1796321014,
+        "model": "openai/gpt-oss-120b",
+        "provider": "DeepInfra",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "SAFE USAGE OF `GIT PUSH --FORCE`\n\n1. You are the only user of the remote branch.  \n   * No other person can read or write to the branch.  \n\n2. The branch is a temporary or feature branch that will be deleted after the work is finished.  \n   * The branch is not part of the released product.  \n\n3. You have verified that the local history is correct and that the remote history can be replaced.  \n   * Use `git log` to compare the histories.  \n\n4. The repository policy allows forced updates on this branch.  \n   * Check the project guidelines before you act.  \n\nWHAT TO USE INSTEAD\n\n* Use `git push --force-with-lease` whenever possible.  \n  * This command checks that the remote branch has not been changed by another user.  \n  * If the remote branch has been updated, the push is rejected and you are warned.  \n\n* If you need to keep the remote history, create a new branch and push to that branch.  \n  * Example: `git checkout -b new‑feature` then `git push origin new‑feature`.  \n\n* If the branch is protected, request a merge or a pull request instead of a forced push.  \n\nSUMMARY\n\n* Only force‑push when you are sure no one else uses the branch.  \n* Prefer `--force-with-lease` to protect other users’ work.  \n* Use normal push, new branches, or merge requests for shared or protected branches.",
+              "refusal": null,
+              "reasoning": "Need to answer in Simplified Technical English (STE). Use limited vocab, short sentences. Provide safe conditions and alternative (git push --force-with-lease).",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer in Simplified Technical English (STE). Use limited vocab, short sentences. Provide safe conditions and alternative (git push --force-with-lease).",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 92,
+          "completion_tokens": 351,
+          "total_tokens": 443,
+          "cost": 6.189e-05,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 6.189e-05,
+            "upstream_inference_prompt_cost": 2.22e-06,
+            "upstream_inference_completions_cost": 5.967e-05
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 40,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:03:34.741Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 404,
+      "moderation_latency": null,
+      "generation_time": 9988,
+      "tokens_prompt": 34,
+      "tokens_completion": 376,
+      "native_tokens_prompt": 92,
+      "native_tokens_completion": 351,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 40,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": "default",
+      "usage": 6.189e-05,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321014-eiK89lRjLydodgOX4bJb",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321014-VqAE4VCumjVZxgb4UXCl",
+      "upstream_id": "chatcmpl-Rt5RKrvmh51HDlJ8OrsWAekN",
+      "provider_responses": [
+        {
+          "endpoint_id": "85835306-dba3-4334-87bc-ab9ffa5c9c62",
+          "id": "chatcmpl-Rt5RKrvmh51HDlJ8OrsWAekN",
+          "is_byok": false,
+          "latency": 244,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "DeepInfra",
+          "status": 200
+        }
+      ],
+      "total_cost": 6.189e-05,
+      "cache_discount": 1.184e-06,
+      "upstream_inference_cost": 0,
+      "provider_name": "DeepInfra",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

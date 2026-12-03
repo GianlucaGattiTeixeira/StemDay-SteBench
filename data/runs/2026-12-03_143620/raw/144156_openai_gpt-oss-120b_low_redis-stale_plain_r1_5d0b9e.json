@@ -1,0 +1,171 @@
+{
+  "call_id": "144156_openai_gpt-oss-120b_low_redis-stale_plain_r1_5d0b9e",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:41:56.657814+00:00",
+  "finished_at": "2026-12-03T17:43:05.425006+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:41:56.657850+00:00",
+      "latency_s": 62.02,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:42:02 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=8,cfOrigin;dur=0,cfWorker;dur=3022",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319719-4V32Jcm9HpiYDTE5q45B",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=RvbZeWRXz2HDYmMBYXGFU4z.MvkmOBPlQgMKrfcMP54-1796319719.4295006-1.0.1.1-YENwTIUm6drlAwd0oTweTrR2ZlNOqGlWYl6Dirus0s.78Wq.9XXrxYHZaftkKREbaTMi.951p2uoC7zw8jPKJ8dNAi0zZaW.NlawxtcTeeNz__.BqjZeR4x8xEKfP6np; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:12:02 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6445d86685cf635-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319719-4V32Jcm9HpiYDTE5q45B",
+        "object": "chat.completion",
+        "created": 1796319719,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "## TL;DR  \n\n| Problem | Typical cause | Quick fix (minutes) | Full‑featured solution (days) |\n|---------|---------------|----------------------|------------------------------|\n| **Stale data in Redis after a DB write** | The cache entry isn’t cleared/updated when the underlying row/table changes. | 1️⃣ Add a `DELETE/EXPIRE` on the key right after the DB write.<br>2️⃣ Or write‑through / read‑through logic that populates the cache with the fresh value. | 1️⃣ Use **Cache‑Aside + Event‑Driven Invalidation** (e.g., Postgres `LISTEN/NOTIFY` → a background worker that invalidates Redis).<br>2️⃣ Adopt **Write‑Through / Write‑Behind** patterns with a library (Spring Cache, .NET MemoryCache, Node‑cache‑manager, etc.).<br>3️⃣ Introduce **Versioned keys** or **Cache‑Stampede protection** (Redis `SETNX` lock, `DOUBLE_DELETE`, etc.).<br>4️⃣ Add **monitoring & alerts** for cache‑hit‑ratio & stale‑data detection. |\n\nBelow is a step‑by‑step guide that starts with the simplest “add a DELETE after every write” and then scales up to robust, production‑grade patterns. Pick the level that matches your team’s size, latency requirements, and risk tolerance.\n\n---\n\n## 1️⃣ Understand the Cache Pattern You’re Using\n\n| Pattern | How it works | Typical stale‑data scenarios |\n|---------|--------------|------------------------------|\n| **Cache‑Aside (aka Lazy Loading)** | Application reads → miss → DB → store in Redis. Writes go straight to DB; **application must manually invalidate** the related key(s). | Forgetting to delete or update the key after a write. |\n| **Read‑Through / Write‑Through (via a library)** | The library automatically checks Redis, falls back to DB, and writes‑through on updates. | Mis‑configuration (e.g., `writeThrough` disabled) or library bug. |\n| **Write‑Behind (a.k.a. Write‑Back)** | Writes are queued and flushed to DB later. Cache is always the source of truth until persistence succeeds. | Cache crash before flush → data loss, but stale data isn’t the issue. |\n| **Distributed Cache with Eventual Consistency** | DB emits change events (Kafka, CDC, NOTIFY) that downstream services consume to invalidate/refresh cache. | Event loss, lag, or out‑of‑order processing. |\n\n*If you’re not sure which pattern you have, check the code that touches Redis:*  \n- Do you see a `GET` followed by a `SET` on miss? → Cache‑Aside.  \n- Do you use a higher‑level abstraction (`@Cacheable` in Spring, `Cache` attribute in .NET, `cache-manager` in Node)? → Likely read‑through/write‑through.  \n\n---\n\n## 2️⃣ Immediate “Fix‑It‑Now” Steps\n\n### 2.1 Add Explicit Invalidation in Every Write Path\n\n```python\n# Python example (psycopg2 + redis-py)\ndef update_user_profile(user_id, new_profile):\n    # 1️⃣ Update DB inside a transaction\n    with pg_conn() as conn:\n        with conn.cursor() as cur:\n            cur.execute(\n                \"UPDATE users SET profile = %s, updated_at = now() WHERE id = %s\",\n                (json.dumps(new_profile), user_id)\n            )\n    # 2️⃣ Invalidate cache (best effort)\n    redis_client.delete(f\"user:profile:{user_id}\")\n```\n\n**Best practices**\n\n| ✅ | Recommendation |\n|---|----------------|\n| **Atomicity** | If you can, wrap DB + cache delete in a *single* transaction using a *two‑phase commit* (e.g., `SELECT pg_advisory_xact_lock` + `DELETE` + DB update). |\n| **Idempotence** | `DELETE` a key that may not exist is safe. |\n| **Error handling** | Log failures but **don’t abort** the DB transaction if cache delete fails—otherwise you risk data loss. |\n| **TTL fallback** | Keep a short TTL (e.g., 5‑60 s) on the key as a safety net for edge‑case failures. |\n\nIf you have many tables/queries, generate the cache‑key formula in a single place (e.g., a `CacheKeyBuilder` class) so you won’t forget a prefix later.\n\n### 2.2 Verify With a Quick Test\n\n1. **Populate** cache: `GET user:profile:123` → miss → DB → store.\n2. **Update** DB via your service → ensure `DELETE` runs (check Redis `EXISTS` command).\n3. **Read** again → should be a miss → fresh DB value stored.\n\nIf you see the new value instantly, the immediate fix works.\n\n---\n\n## 3️⃣ Robust Production‑Ready Architectures\n\n### 3.1 Cache‑Aside + Event‑Driven Invalidation (Recommended for >1 service)\n\n**Why?**  \n- Guarantees *all* services see the same invalidation.  \n- Decouples DB write latency from cache consistency (writes can be fast, events are asynchronous).  \n\n**Components**\n\n| Component | Role |\n|-----------|------|\n| **DB Change Capture** | Emits a message whenever a row/table that is cached changes. Options: |\n| | • PostgreSQL `LISTEN/NOTIFY` (lightweight). |\n| | • Debezium CDC → Kafka topics (if you already have an event bus). |\n| | • Application‑level “domain events” (e.g., `UserUpdated` event published after DB commit). |\n| **Message Broker** | Guarantees delivery. Kafka, RabbitMQ, Google Pub/Sub, AWS SNS/SQS, etc. |\n| **Cache Invalidation Worker** | Subscribes to the topic, builds the Redis key(s) from the payload, and runs `DEL`. Can be a tiny Go/Node/Python process or a Lambda. |\n| **Optional “Refresh‑Ahead”** | The worker can also *repopulate* the cache (`GET` from DB → `SET`) to avoid the next request miss. |\n\n**Implementation Sketch (Postgres + Kafka + Go)**\n\n```go\n// 1️⃣ Producer (inside your service after DB commit)\nfunc publishUserUpdated(userID int64) {\n    msg, _ := json.Marshal(struct{ UserID int64 `json:\"user_id\"` }{userID})\n    kafkaProducer.Produce(&kafka.Message{\n        TopicPartition: kafka.TopicPartition{Topic: &\"user-updates\", Partition: kafka.PartitionAny},\n        Value:          msg,\n    })\n}\n\n// 2️⃣ Consumer (separate process)\nfunc consumeInvalidations() {\n    for ev := range kafkaConsumer.Events() {\n        m := ev.(*kafka.Message)\n        var payload struct{ UserID int64 `json:\"user_id\"` }\n        json.Unmarshal(m.Value, &payload)\n        key := fmt.Sprintf(\"user:profile:%d\", payload.UserID)\n        redisClient.Del(context.Background(), key)\n        // optional refresh:\n        // user, _ := db.GetUser(payload.UserID)\n        // redisClient.Set(ctx, key, marshal(user), 15*time.Minute)\n    }\n}\n```\n\n**Key Ops**\n\n- **Exactly‑once semantics**: Use Kafka’s `enable.idempotence` + transactional producer, or dedupe on the consumer side (`user-id` + event offset stored in a small Redis set).  \n- **Back‑pressure handling**: If invalidations outpace Redis, batch `DEL` commands (`pipeline`).  \n- **Graceful fallback**: Keep a short TTL (e.g., 30 s) so that an occasional missed invalidation only hurts for a few seconds.\n\n### 3.2 Write‑Through / Write‑Behind Libraries\n\nIf you’re on a framework that already supports caching:\n\n| Framework | Annotation / Call | How to ensure consistency |\n|-----------|------------------|----------------------------|\n| **Spring (Java)** | `@CachePut` on the *write* method, `@CacheEvict` on *delete* | `@Caching(evict = {@CacheEvict(...)} , put = {@CachePut(...)} )` |\n| **.NET Core** | `IMemoryCache` + `IDistributedCache` (Redis) | Call `cache.Remove(key)` right after `db.SaveChangesAsync()`. |\n| **Node.js (NestJS)** | `@CacheKey`, `@CacheTTL`, `CacheInterceptor` | Use `CacheManager.set(key, value)` after DB update. |\n| **Python (Django)** | `django‑redis` cache backend | Override `save()`/`delete()` to call `cache.delete(key)` or `cache.set(key, new_value)`. |\n\n**Gotchas**\n\n- Those abstractions often **default to read‑through only** (they populate on `GET` but don’t automatically evict on writes). You must still add `@CacheEvict` or equivalent.  \n- Be cautious about **transaction boundaries**: if the DB transaction rolls back *after* the cache was evicted, you’ll have a cache miss even though the DB row didn’t change. Use `TransactionSynchronizationManager` (Spring) or `after_commit` hooks (Django) to fire the eviction *only* on commit.\n\n### 3.3 Double‑Delete (Mitigating Race Conditions)\n\nWhen a write and a read can happen concurrently, a single `DEL` can be “lost”:\n\n```\nT0: Service A reads key → cache miss → DB read → SET (old value)\nT1: Service B updates DB\nT2: Service B DEL key (now missing)\nT3: Service A finishes its SET (old value) → stale data re‑appears\n```\n\n**Solution:** *Delete twice* (or delete + a short pause before re‑set).\n\n```go\nfunc updateAndInvalidate(id int) {\n    // 1️⃣ DB update in transaction\n    tx.Exec(\"UPDATE ... WHERE id = $1\", id)\n\n    // 2️⃣ First delete (immediate)\n    redisClient.Del(ctx, cacheKey(id))\n\n    // 3️⃣ Small sleep (10‑50 ms) to give any in‑flight read a chance to finish\n    time.Sleep(30 * time.Millisecond)\n\n    // 4️⃣ Second delete (ensures the stale SET from step T0 is gone)\n    redisClient.Del(ctx, cacheKey(id))\n}\n```\n\n**When to use:** High‑write, high‑read workloads where you can tolerate a tiny extra latency on writes.\n\n### 3.4 Versioned / Tagged Keys (Cache‑Stampede Safe)\n\nInstead of directly deleting, store a **version number** in a separate key.\n\n```\nprofile:42   = <JSON data>\nprofile:42:ver = 7\n```\n\n- Reads fetch `ver` first, then `GET profile:42`.  \n- Updates **increment** the version (`INCR profile:42:ver`) and **SET** new data under a fresh key (`profile:42:v8`).  \n- Old version remains until naturally expires.\n\n**Pros:** No race‑condition window; writes never overwrite a stale read‑in‑progress.  \n**Cons:** Requires your read path to look up the version (extra round‑trip unless you use a Lua script).  \n\n**Lua example** (atomic read of version + data in one call):\n\n```lua\nlocal ver = redis.call('GET', KEYS[1])          -- \"profile:42:ver\"\nif not ver then return nil end\nlocal data = redis.call('GET', KEYS[2] .. ':' .. ver) -- \"profile:42:\"..ver\nreturn {ver, data}\n```\n\n---\n\n## 4️⃣ Monitoring & Alerting (Never Be Surprised Again)\n\n| Metric | Why it matters | How to collect |\n|--------|----------------|----------------|\n| **Cache Hit Ratio** | Sudden drop may indicate widespread invalidations or missed writes. | Prometheus `redis_keyspace_hits / (hits+misses)` |\n| **Stale‑Data Ratio** | Compare a sample of DB vs. Redis values (via a background job). | Custom script → push to Grafana. |\n| **Key‑TTL Distribution** | If many keys have `TTL = -1` (no expiration), you may be relying solely on explicit deletes. | `redis-cli --stat` or `INFO keyspace` |\n| **Invalidation Lag** | Time between DB commit and cache delete (event‑driven). | Timestamp in event payload, subtract from Redis `lastsave`. |\n| **Error Rate on Delete** | Frequent Redis connection errors → deletes silently failing. | Count of `redis.exceptions` in logs. |\n\n**Alert example (Prometheus):**\n\n```yaml\n- alert: RedisCacheStaleData\n  expr: increase(app_cache_invalidations_failed_total[5m]) > 0\n  for: 2m\n  labels:\n    severity: critical\n  annotations:\n    summary: \"Cache invalidation errors (>0) in the last 5 min\"\n    description: \"Check the Redis connection and the background invalidation worker.\"\n```\n\n---\n\n## 5️⃣ Sample End‑to‑End Code (Python + FastAPI + SQLAlchemy + Redis)\n\nBelow is a compact but production‑grade snippet that includes:\n\n* Cache‑aside reads\n* Transactional write with **double‑delete**\n* Optional TTL fallback\n* Simple event‑bus via **Redis Pub/Sub** for multi‑service invalidation\n\n```python\n# app/cache.py\nimport json, asyncio\nimport aioredis\nfrom sqlalchemy.ext.asyncio import AsyncSession\nfrom models import User\n\nREDIS_URL = \"redis://localhost:6379/0\"\nCACHE_TTL = 300          # 5 minutes\nDOUBLE_DELETE_MS = 30    # 0.03 seconds\n\nredis = await aioredis.from_url(REDIS_URL, decode_responses=True)\n\ndef user_key(user_id: int) -> str:\n    return f\"user:profile:{user_id}\"\n\n# --------- READ (cache‑aside) ----------\nasync def get_user_profile(user_id: int, db: AsyncSession):\n    key = user_key(user_id)\n    cached = await redis.get(key)\n    if cached:\n        return json.loads(cached)\n\n    # cache miss → DB\n    result = await db.execute(\n        select(User).where(User.id == user_id)\n    )\n    user = result.scalar_one_or_none()\n    if user is None:\n        return None\n\n    payload = json.dumps(user.to_dict())\n    await redis.set(key, payload, ex=CACHE_TTL)\n    return user.to_dict()\n\n# --------- WRITE (transaction + double delete) ----------\nasync def update_user_profile(user_id: int, new_profile: dict, db: AsyncSession):\n    async with db.begin():\n        await db.execute(\n            update(User)\n            .where(User.id == user_id)\n            .values(profile=json.dumps(new_profile), updated_at=func.now())\n        )\n    # ---- invalidate -------\n    key = user_key(user_id)\n    await redis.delete(key)                     # first delete\n    # publish for other services\n    await redis.publish(\"user:invalidations\", json.dumps({\"id\": user_id}))\n    # short pause → second delete\n    await asyncio.sleep(DOUBLE_DELETE_MS / 1000)\n    await redis.delete(key)\n\n# --------- Background subscriber (run in separate process) ----------\nasync def listen_invalidations():\n    pubsub = redis.pubsub()\n    await pubsub.subscribe(\"user:invalidations\")\n    async for message in pubsub.listen():\n        if message[\"type\"] != \"message\":\n            continue\n        payload = json.loads(message[\"data\"])\n        await redis.delete(user_key(payload[\"id\"]))\n```\n\n**Deployment notes**\n\n| Step | What to do |\n|------|-------------|\n| 1️⃣ Add `update_user_profile` to your API endpoint (`PUT /users/{id}`) |\n| 2️⃣ Run `listen_invalidations` as a sidecar container or a separate worker pod |\n| 3️⃣ Set `CACHE_TTL` to a reasonable fallback (e.g., 5 min). This means even if a delete fails, the key disappears after 5 min. |\n| 4️⃣ Enable Redis **persistence** (`appendonly yes`) if you care about cache warm‑up after restarts. |\n| 5️⃣ Instrument `redis.incrby(\"metrics:invalidations:failed\")` on exception paths and expose via Prometheus. |\n\n---\n\n## 6️⃣ Frequently Asked Follow‑Ups\n\n| Question | Short answer |\n|----------|--------------|\n| **What if I have *many* related tables (joins) and a single cache entry depends on them?** | Invalidate the cache key **once** in a *transaction* that touches *any* of those tables. Use a DB trigger or an application‑level “unit‑of‑work” that knows all affected keys. |\n| **Can I avoid deleting and just overwrite the cached value?** | Yes—`SET` the fresh data after DB commit (`CachePut`). Be careful with race conditions: if a concurrent read fetched the old value before your `SET`, it may still store the stale value again. Double‑delete or versioned keys solve that. |\n| **What about read‑through caches that auto‑refresh (e.g., `Cacheable` with `@CachePut` on read)?** | Those are okay *if* the write path also does a `@CachePut`. Otherwise they’ll keep returning the old value. |\n| **My DB is sharded; how do I know which Redis key to delete?** | Keep the key‑generation logic independent of sharding (e.g., `user:{id}`). The invalidation event must contain the *global* identifier (user_id) so every node can compute the same key. |\n| **Is it safe to rely on TTL alone?** | TTL alone *won’t* guarantee freshness; you can get stale data for up to the TTL. Use TTL **as a safety net**, not as the primary invalidation method. |\n| **I’m using AWS ElastiCache (Redis) – any special steps?** | Use **Redis Cluster** mode for scalability, but remember that `KEYS` or `SCAN` across slots is not allowed. Keep all keys you may need to delete in the *same* hash slot (e.g., `user:{id}` pattern) so a single `DEL` works. Also enable **Redis LRU/Eviction** policy for memory pressure. |\n| **How to test that my invalidation works in CI?** | Write an integration test that: 1️⃣ Writes a record, 2️⃣ Reads (caches it), 3️⃣ Updates the record, 4️⃣ Reads again and asserts the value changed. Use a real Redis container (`docker run -p 6379:6379 redis:7`) in the pipeline. |\n\n---\n\n## 7️⃣ Checklist – Is Your Cache Consistency Solid?\n\n| ✅ | Item |\n|----|------|\n| **Cache‑Aside**: every *write* path ends with `DEL` (or `SET` with fresh data). |\n| **Transactional**: delete happens **after** DB commit (use `after_commit` hooks or publish events inside the same transaction). |\n| **Multi‑service**: you have an event bus (Kafka, Redis Pub/Sub, DB NOTIFY) that broadcasts invalidations. |\n| **Race‑safe**: you employ double‑delete, versioned keys, or write‑through to avoid the “old‑value‑re‑writes” race. |\n| **TTL fallback**: no key lives forever without a max‑age (prevents permanent stale data if a delete is lost). |\n| **Monitoring**: hit‑ratio, invalidation errors, and lag are visualized and alertable. |\n| **Tests**: CI includes at least one integration test covering read‑modify‑read flow. |\n| **Documentation**: cache‑key naming convention and invalidation rules are documented for every domain object. |\n\nIf any box is unchecked, that’s the next thing to fix.\n\n---\n\n## 8️⃣ TL;DR Action Plan (30‑Minute Sprint)\n\n1. **Locate every DB‑write** that touches data cached in Redis.  \n2. Add a **`redis.delete(key)`** right after the commit (or in an `after_commit` hook).  \n3. Deploy the change to a staging environment and run the **read‑modify‑read** test.  \n4. **Add a short TTL** (e.g., 60 s) to those keys if they don’t already have one.  \n5. Push a quick alert on `redis.exceptions` and `cache_miss` spikes.  \n\n**If you need a longer‑term, scalable solution** → implement the *event‑driven invalidation* worker (step 3 in the “Robust” section) and retire manual `DELETE`s from the codebase.\n\n---\n\n**Happy caching!** If you hit a specific language/framework roadblock, drop the details and I can give you idiomatic code snippets. 🚀",
+              "refusal": null,
+              "reasoning": "Need to explain cache invalidation, strategies, etc.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to explain cache invalidation, strategies, etc.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 84,
+          "completion_tokens": 4482,
+          "total_tokens": 4566,
+          "cost": 0.0027018,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 62,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0027018,
+            "upstream_inference_prompt_cost": 1.26e-05,
+            "upstream_inference_completions_cost": 0.0026892
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 12,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:41:59.438Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 238,
+      "moderation_latency": null,
+      "generation_time": 58658,
+      "tokens_prompt": 22,
+      "tokens_completion": 4621,
+      "native_tokens_prompt": 84,
+      "native_tokens_completion": 4482,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 12,
+      "native_tokens_cached": 62,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0027018,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319719-Nwaiy6IAR5FhVf4yNJGv",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319719-4V32Jcm9HpiYDTE5q45B",
+      "upstream_id": "acbdddef710e4ac7b391a12d837fa158-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "acbdddef710e4ac7b391a12d837fa158-aws_ue1",
+          "is_byok": false,
+          "latency": 185,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0027018,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "call_id": "172859_openai_gpt-6-luna_fastapi-timeout_ste80_r2_d547aa",
+  "session_id": "2026-12-01_155632",
+  "model": "openai/gpt-6-luna",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:28:59.193215+00:00",
+  "finished_at": "2026-12-01T20:29:17.492551+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-6-luna",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:28:59.193243+00:00",
+      "latency_s": 5.99,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:29:02 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796156939-BjWdwrv40u5qleKqVXU6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;105508ea-2287-4e8a-9f4f-6e2104548b7f",
+        "set-cookie": "__cf_bm=H7a132.yckajVOkkecFCT1oXN3Brl8u4ZqzxESIQEk0-1796156939.0476613-1.0.1.1-WyYYZbKK.UiLf7fqguWDoodV71doOaxtRBDlG6cy4lp2uRJnGjVIOCLjWU3tb.n7eCSsXQ0eEG2zDRTzkcHVpOB_BMLDSmSur.ymqXxPhQzZ8ch2y9eLctEYr74SdOMQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 20:59:02 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634d7650d764e64-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796156939-BjWdwrv40u5qleKqVXU6",
+        "object": "chat.completion",
+        "created": 1796156939,
+        "model": "openai/gpt-6-luna",
+        "provider": "OpenAI",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "completed",
+            "message": {
+              "role": "assistant",
+              "content": "Check these items in order:\n\n1. **Find which layer closes the request.** Check the client, nginx, and application logs at the same time. Look for `504` responses and nginx errors such as `upstream timed out (110: Connection timed out) while reading response header from upstream`. Check any load balancer or hosting proxy too; it may also have a 60-second limit.\n\n2. **Check nginx’s upstream timeouts.** Review the `location` block that handles the endpoint. `proxy_read_timeout` defaults to 60 seconds, and it measures the gap between reads from the upstream—not the total request time. If the endpoint can take longer, set an appropriate value, for example:\n\n   ```nginx\n   location / {\n       proxy_pass http://127.0.0.1:8000;\n       proxy_read_timeout 180s;\n       proxy_send_timeout 180s;\n   }\n   ```\n\n   Test and reload nginx with `nginx -t && systemctl reload nginx`. A longer timeout can tie up connections and hide a slow operation, so use it only if the longer request is expected.\n\n3. **Check whether the application is still working.** Add timestamps around the endpoint’s slow operations, and compare them with the nginx error time. Check database queries, external HTTP calls, locks, and other blocking work. In an `async def` endpoint, avoid blocking calls that stop the event loop.\n\n4. **Check the Uvicorn process and capacity.** Confirm that Uvicorn stays running and that it has enough workers for your workload. Check its logs for worker restarts, exceptions, and resource limits.\n\n5. **Compare local and deployed behavior.** Run the same request against Uvicorn directly on the server, then through nginx. If the direct request finishes but the proxied request times out, focus on nginx and any proxies in front of it.",
+              "refusal": null,
+              "reasoning": "**Troubleshooting nginx timeouts**\n\nI need to address some troubleshooting concerns regarding nginx timeout layers, app upstream, and sync blocking. I'll explain relevant timeout factors like `proxy_read_timeout`, `client_body_timeout`, and `proxy_send_timeout`. I want to keep my commands clear and direct, using one step per sentence, and including config snippets where relevant. It’s important to check for upstream app workers that may be blocking and to verify timeout settings, as long pauses often lead to issues. I'll conclude with some final thoughts on the implications of longer timeouts.**Explaining 504 logs**\n\nI need to explain what the 504 logs mean. I can check the error log using `tail -f /var/log/nginx/error.log` to see messages like \"upstream timed out (110: Connection timed out) while reading response header from upstream.\" The developer insists that error messages should be reported exactly as they appear. I should also consider that potential issues might not only come from nginx but could involve the cloud load balancer. I need to check app logs and understand that `proxy_read_timeout` is the interval between reads, not the overall response duration.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.summary",
+                  "summary": "**Troubleshooting nginx timeouts**\n\nI need to address some troubleshooting concerns regarding nginx timeout layers, app upstream, and sync blocking. I'll explain relevant timeout factors like `proxy_read_timeout`, `client_body_timeout`, and `proxy_send_timeout`. I want to keep my commands clear and direct, using one step per sentence, and including config snippets where relevant. It’s important to check for upstream app workers that may be blocking and to verify timeout settings, as long pauses often lead to issues. I'll conclude with some final thoughts on the implications of longer timeouts.**Explaining 504 logs**\n\nI need to explain what the 504 logs mean. I can check the error log using `tail -f /var/log/nginx/error.log` to see messages like \"upstream timed out (110: Connection timed out) while reading response header from upstream.\" The developer insists that error messages should be reported exactly as they appear. I should also consider that potential issues might not only come from nginx but could involve the cloud load balancer. I need to check app logs and understand that `proxy_read_timeout` is the interval between reads, not the overall response duration.",
+                  "format": "openai-responses-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "gAAAAABrDy4QJYCEP6HInQje0t8kmezR_9azWFQW6BaD2lJKc1j5qsf195DDDpBrw3aNyyfYlO4jBT6yuSwOzARHKITJ356So4mH_YbFYdN4jeBVCikkOARQ2yVo6kXzrIKFUu3uqj43j5mgWEDxhdoGgzXJptUsSnKKO5f4NTsY37jw6x2RFxiHjZmh_tPUbVbiR5YZkj1A7z0aYXlDTdE_QB5wwxtPbfQ2x0wxOkLzdbYe-omkuhOqViM2o2eQ3q-B7KGELPRc3fb0GOc-rbJ-uaCu9x4QQqKivLOUs800IScFh5kiR4kh3KLIFJqcmQEkaN3A8zeegTuK71vIvp1ds7rV-PwR2n4-fHfBuedDssYL5pTLMSW4n-5jGxHcyPYaxx1JB6Bd-JgtAWw2ODZR8M848jgufpxWPgYiUdG2NYoAFzzD5Sot1MPzanxfubSBLujVzfMmmeGOX4Pg9MQGPm3nI9-kbPon9hE9viPbRsQ9zLaX2eri56ea6RuuvJrSr5ExRAvIBJ7cHnwJnfospqaHgn2tcw_2Vc7IkFu_gBp7_6cFJDxInMOPx3oaYstibz6wAsJru0SOhQGHJUNqCY5eOvMkvPqqxjzg2YokDfe6jtc-m6_llPNMwOTqVGfowHNeXipCURpQT8Usm4yt5eb3LJzI6AzzQXo_9p0IPFg5zYRW7z5Gml8oPuEVRNu022vahPQTroSRD3gQfi7N5dbHZzT8WTiB-Q6PRZuDmx2qBkV9m2Jt7V8qq1N7YQEDoGNogjq5CdCb4H_yKQ6FDqGyUETJk375UsT-8wJEORDmJvt9CZzEejGBOKPLGUIsUZuRV4KEk9s7lJ7e9G5EjIPTEqMkMnRY1bwWx1fXFKnNMPNhcnacKxT6L8jyihm0VTgSRG6unpGqEuJPERH0cSll_bHy-Fj7UbXc-It0rkJ3L8CVQL3koS0IKQG_dOGqVLwcZhaPaN-3S2pWAT0HUrudrf5RhU4wmR3GH1ZeBcfhSutvNKQ63bE5tU-MbIZx-gbC4XrHybC69sBZMDwG8dastjifh0-wrUqmhnmUvjL7lQ_TYIIa-8U9TOogLhGuefAFa5qggd_FiIsm2nObSDiKsujvCN93-fe8Pux7jL8CHFMt2DyI1_cZ7h7AJScP0ZGxLO1m3nSKwdIYtcx2d7AWvRYb4JnilFXFVRurFPUXtZq_Qnoe5tNEtG5XUxcczfrLWs-5gJ-4DDWBgH01inoIwY-vS2LueCyTRGHKBOwvfRlFj0HMOAvN0873msCD9NGThkLO2Lul3zOB0nKgx4382Q9wPNZ1rMjRfUOzZ-_1jROwDvrmz9zAXNQGxblB2IYiLUy3kcUQAZuAvRQShjdbvqBZdTdzveRR786drbOt-cTuhZcSfPl9wRPnlga_lkHTI6UqXq1esKR7DFAtwRtjefXG4MY_niCtqRIe7V1D1ShPhz6X_7rgO4W2cy9zqraGaW958CS5M4YXYYWVtTl4iax7EsBLzHzU3SxzET6-Zo-IJjTEs948ZL4SdxfJVqvPEhx1b_QvkUqxEcSXriY9QTRxoxiT5sRgVo6sJbTIDi8vIV2AHVjzN-eOS8MWHwnrs98DlzzT_TqlJt7JxYwStufp-ivBKGY0cyZ0K8BhlTLxrf0mEN-uqLxA2fUgywc5oGvVG3fTqnk5JlnUHt4oYaEgJxcxzDDEwk3GN4yxnhgL1Nj8mZyTDvQGxa0VmnIrEKu_BvySHhXV0vCpxiId4YqiqV6nZn0pTDlc8EPZ-nixxP-H-GV71CqlRjvNhAIx-gG7DieLTSB47ElKjghLH_YsTHwmevPmKI1Y9Bx-Aans2fYJh1UrqVrnQq5ShTT19MeoCfPet0m4-ghFt3gdfk10_CWIco35LYeYNBKl9reSeB4KF9rTQBvo0VKKFiBwidMGnXk2_j8hGllfmvYIXlPonjCH8Sr6Jp-0Okg80dJ7L-VRX0AZdnVLxbuDdYfYhzz_pX7CEgYOchRxtIm1vy36ktIWSPueqZrY_EPvK-gwkPOaIotdk7QWyBZWr8D16a5d71bBbQNygBAoVj2BvkxnWfjVpgGp5nQedK4DmFcEBWdvkLI_0qHpb1VGGChxQkBTKoyjhdVNiThy2LI33MJ-Ao93yCKz_cXEg66buTMoqJuc1lNlnbTBzXEzXdYw7WaInr7SbSS9ie3QZmzWYz5piwGxsKSYt6E5nDUD3kEk4MnDsk2205cFal-DiRopKgjVszjgoPoDBv_4Uz6NnElGqzfKQIR_GFJIVeHGYRchq2APrEKWpoRLFHlm4sLoTMYRN5M_uqMaAEAp-mMZncbp7Kh3TQXgJe8xdW5AQV6xlOJuM4P2sps0QiqhU4FEYH9zWa6M-iz8yRd_Tx5JfcglkpJ66gU5jhFhoIVc6sNzsdGIQNsIHJ-izAhVXE-G7pXDzpYAuf5x3z5E6F_gKzbjnJlCRRlUGIP_ftRrzYAVl1YfYnEArs-03U0jKSMOMikW95YF0J34Ol0Nb1euq2D3ztmwn0_sP1WX_nr1q1MECMQW7_V3KAeYa3_Dm4LeSiSVBrr-1TfnRLKOBPQC-8OY3p2P9HIvm3c_xPM9yRIAKBEPCULG0BSkBm8a6OSgb9HlI6XBmydlN2IcuoaqrylcxqJwV3clL6kp48zoAXLeQfc5cFni7WtL7ko6niBYhZlxN89JK3gj6qzbNmTUKJj_t_BADHXm_FNH84xqKBSg--KJL5LxbydBe_gnZ-Xk_v_pjK03_wBy3WjLd3rdSqxjAgWgq1EE5_FF4ntqitR2J5RGPx0LEb2oWRxLgmgpP-RBdFzCDez0h6kQHY23Ig70XmfvVZu2_elPHqEm-1c_3er8ORb8P-UMe1qRWsFMguEEn2b8w8-lzqjfUy5XlE-FYNjUUL__FlJsynI44MLwAz9zEiX-BnWthQlnQ8C1y3_vEer8qHAOibvoOCOCqXXanxeRJQL_G8wMkUcOQjMKxHGjyFZKApKxcuzo7BDoHyc--_nsyWoJhQeXx2_Kui3_WAZzjsvz5r5yCwRGOG03T4Tbs4LlPlGZxaFFxloDvU_Xt4IVJeV5Bx3Rc_BP-rezk44Ky8Eyr8FiDrLnMqUFidTXUl01J0EbHhIeFsxlhQgQExKPfZz20iItsD0EKELOQGG43u-LLbuRslS_VTLcfsGGR9_8P6O72speLHwugzYIFVB1Fypc_8ycpe5i4Bvng1MV9a5SA4SKql8w1J0uqrW3OWeCH0riR4oMj92yvvZnSeFb_XBiHJSAQ4y0Ks82rCUoGUW9yZ0my-MED400Y9R1zH8ILvYNxVR0FDLnNwLvrBlLt2a8tnL_x_38FX9hXxbZ8y_J-1rrwccWu74Im7ps8mcq9xC3K7ulGSGTwjyIu8_vME_LF38j1S8Vp-A3-oY1gww6rlyqdyNkDm5hK2-tsBFrP79P37gwNpqPZwVy_UyPEs0Pud4Xu3q6fnqCbfZxgSMP7xldnOAfRklcyQNMh_oaFFCrFYgAjR3usBbebxOe8ljEfio7pdOBmrD6K8zPli2CGe5vf5X8-Iz0XO4Ni_cjNjfuIeyyylpN5l1gQ3IpOVySOsX3dOTXOa3RFlRgKmrWtmltpz5jTKF6AcIZIZkcFwnl8QF_E1YPNvv_0zv7Vq3QS7dBVvKCdvUuIJ4EEDAT4exrfXolES7DZV0tLMEw3fEQ_DEU1ZZ5Tv--sOV8LOb0yRgXwVWr_6vSqO7gRKxFPUeMBntXJXCNnoDlVKx2VjlhRg37ExuCS_GPl7Tl9Vl_KAqELuP2ZtW6VSVw7ytXx3g9hLQudAUz8ZkpPjtsA_Mokjl8HNN9ML0ZniqNoK9Xf4FEXFEc_UM5g2DYf0Sqq_gu-kNgk61J1enGTG4rKPBw4Hbq933GE7MucDFzGZGFoZq8MY5eso5rQuOQszI7JrwGnMOvlIj2z7PmM8D7-Y6-hU6Hs1fabBBAEc7rmFrs0KxJKq2q81_l4QdbPbVwNG419Pk57x4EhfLp4kKUdClvHYfZ2VSl9Xb0_BkX-RSCsUuCXhGy4kYrCX4gEFm2W21c08GO7h6OgLB1N1E2jnHgEDWZzZSd8vH0NDINND9uhCRrr62gcpqPgK95MWN-xV8T33htSk-IUmegt_HZvCEQRNGCYly7MN1FqIlMV_NixABHXZBvYPwdUwwTQFFiPrFc_dQNiX16-bjuM7OhwyRZTPDJTvCW5vnBDmW0T-fZKEM_jydD7U8PbSqAwpD63gm7h1f2I059ZnuT75xVkqoe6V5j17VzM4VlzTK44dj45pbK_9d7_wD6n-w-TYRB9wFJmGzynk5gpW9t8kttdIwdq0u0YbthjTzhM2KiU9sNIzxMf_VWrdNSIJlIDja4saOIyZi25Z6mvZqXzVHT7GHVqX828oP16YAO3rMDs6Z_24RzSkmydOhFQ8epzUpLn9kaJVCQ1hv8n-_as_C-XcABEesj5izxaCGngNmKfoYCM-32U-vP3QlQ4kmo4_PKOtsMqrA8WkJ-bWnPJloeswi3BqiPek-meeKxZX7eLQEoJRXQ6thLMy6mnyN89x_Y93p6Sp39ks0jQis79mb1tcHFjXd3G1yZ2aMjAvxtsuJd4DVX8TuhJyrenna1O7bGPowrtwP89lr7VwctCjpqytCOEIe3i9q-Qpk1-xQtePcQ3P4o2i-87nHZXluANMgZqCXdQ_d6MUwpxHR9Qig0WCLcgZqScY4tym9Id-n0NcM3FGFL9bB2hBjovDBkYEjoOScLnrPbj9Sk7Y2bq4_HIo6tDfOtojh1EklCE-_rIit5Xi8Iws9kTF158_eZCME5WsH4NkrvdzJpwvl9ytvLgCL6TETZHNpY6TC-V119kdNdzW0R168BcxMvG1PUY-CNqTS6RREEjzwekQIqEZbvCSHTJKk8DtIPXSkSMKPjLUgulm7sXUGDJXbvge1qBTQdQSfKQFXsJ9a2z6dBD-WcYPBpx-l7WZZePteqxY6uuc3OAHlNF4B7pOdEbMPp3um6Zf4WR4-GpTttvjDMAvfeVs5no_Aqg1iPvOvtk8-oZsPrpuvxy1-SSEXxA3Z7tsm8WiL1RCEOw7F-OgHMd5i84zZ_H2LXevGklSlbzq7A9GROz4_LYrLf57Swnpza-yZhhKVaVQlW-R4di9jVMTTjauGYaNYds1yjDWy5mDph8Qw-cwI7aaDOXOkWw0MPRYzjRQw0tfdaedMq_D2liOo3en8C5-txdl5-tl9KrSrNHiB9guB1TjDI4wOuvYVsuVViQYrcIq4-MLoJnBl3rlbRwPKUrz1xDS979JYMJJrA5G6TH__wA2msbg_nltgKGeI9d5f9d8qHK-JURyRIb6_9K12Lk1wWzuCUJfhSCqpTdaMYMIKx4O1-voNARjfYGcd7vEH36p0Z0Uy9PuC-K-fAus28qmdP4HJuEW1vnnNLkQi0jHhWu8aC4f3OooM8mMqYP2y6nu4nS_uXjHDZ4gl_qc1lTsKXaLBRVsqqKJmjw09KVwCzWYZ8Xq4egiirBi2o_4gs-hCa5zS_4zO56ogrS_f6otxVX1mQDyRVGQ6AeuxfuDcxChJJKUtWiNqUEOIaktxdLFgt7bu6zCjiFTCA8BZkW6XMUnNPBJfDOjGTLxj9OByAjImUc79190zofKuSmftSm7HAbP-J0xKYEW84qmFy4w7vrezUklfsFIlmzu8kHdxXlf9uk0Iay4VxN1G-UJ1Nb3MUWQdQ0YTJuA0gPsfludjjVOa33mYSM9iF4nW9V4AbfHk-ZW0izLQeKgf2whdtx181vVBHQFnUkY8EwFRcf_Yx4MWiW_LRInxB2UtD4vrYIPhgj5j4HYUfLzTaHMLEDvIbuRfQOhKiOIFIVk_NWJJ7zcwdlpPttFpEjk3IxAM0_jzGwyXV0nlymiJl1qHXUyi4KDqFaUuoSRVNVwy2hj4d6mCn95VzxumU4c5Gbg9bq2G1cgGEHzWh9jf4s2cqdJKALmnbheGHFJ0GVmIdc-BDbB2nerCKLWTxWhYFT5cjfwQGQfFrcP6BVV_eGtO4tQo5XPNgNhDKwI9D7E_Ldi9I8MiZbzxFZevhkblA26qszu7VTnroqwifHiUuTL0CG9N0FlZcLB1NuvsoxFlR46EE7ddodklhwwTx3Lu_fIDvcBLIES4_gqliY-KtjDl5UCpMyNo6Bezao054uST_FhqZ0qb9hBjK_NUkOYxeUWTumr1eOW0WP1Wij_mDDwo72QS7OGU2uMqT1Qj5u0S6usSQwiUe6NtTgI_l64ADYWplVAXTsh62jsvn9lIpiqfp0VbFWHkqQYGibXOgKMoJJHToOODUj4gSUH-49wQDS0OZmoPZmLN8JDeTZgbtaE3TRqUK_unQZ9WtQLnMTEVTj5IJ_qw_Q46Ue-r7BcSy8XrEK__q99MNjJ8LkkYey_zLRRv1JMYFBQVfnEGpfQMqOYY7hSs4sz3kWBxOGs7LM5XFQoK1zh2rRqH35NlE0S_w7UnX35UC67eqdqvlMlFYpNWC4GCowFRwDI0_xNE5m3zM0qZnZiNao0qAxWSd4LKScwHWxMElnD9SinyDDCoWij9lUFUJE9uDK_v9-xUfv1YnTIz26LELZ08SAf_drQ915OFI4FNl6IqhIM2iRL5BpqjlU11m3YuPlgmFiazWzkCYVouYnEcb_DbwcGLzgIJy0MZGbYw-fHa3RZrt7_F0qatSPc-uiSWEEok0VLh0dE838M49mfn3Mt7vWw4KgJI7gqfnvWCZJ4Crg1YBD1kCPktju1cJ6v3FFNZblu4wexALF90rOkx_ctQybU2XzveUQUkkcCR31huQ3ihveNDCfEuLSaAHpAdo86Z-Vc20zn4U35QDWIjmEB5g0r2N2T06TbHFGu6h5z95yQyNEo4c8wC6L0j9cFeO6m0ErfCFzQWYr6filT0oO6BdNcjSIa8ExwoWqHCFhYhfLYN7vorrTJ1Mf1cOWvNYsWiJc0yHLJ3hf3_AALUxZjkj-q9hhpnq05-hUIvrowgq0BHi3J0HaLF11o1Jcmw3LDGd7DLOyWYkVb5GovWi7M0Hk62CoLSYLW6lxTdlcdIRYP_uFsZ154JwFzXr8aIByiZBa65stVD_90pC20Q17tVMiW2z1WJuopI9jTciR5kOiqlFCyq4hK1dL6u2E6VWP4uosymhN-qyUDAQUZNEymShPyFb09ot0rLPDMbjyGo_jbbx_i_sUiCfaPgAjvTaaOve1Fnj1MbKIso9_2jpsqt8HuT9RRRbddqIL0jfyc02bcyQot_oDLGl1CSHHn2_KySoZjXC62Op27eZanSg-h5V9VYISoIPaP17FgLPdEufMCuPv72nJ5QSp9VEJwa0Z--mbXbYZwXnibHcUSW1oUxiFZ9L1PUbMPizkPPx0ybagZ_HdzFOo8ROaA3K9kQHXmOgTFw6XqZ5UWuBfnb8yHCvXejblYIEHDF1kESSx2_ZRUWDFQzkETs29NTpPC_2MQ09OXPINHv_6dIPKZ6M3rfagM-ScCmY2MnPKVEDEI9y2DPA_TKW1mnoxvz9bnDkbhy0-DfGj5a6ztHYF2JxyJ45dReXeq3h1lLrLF1WtTY8ZYpwGP4b689NtWy_IgD1BME3uQS7hOTEiT6WqYaRNnYFJfWfWGG0Dvuzyij9hlQHQqDugqBXH6ZTEs-NlWdFl4i4xvkNNBzgzzNZz4qiAmyfB0DYEwFToBcQO3j78bGNgL3OZL5f-a9VP91PLk4dKERf_3-_n0k-aUrcEB3_a5uDPq7_UF_j3RL3kRUmzfEEsypqdovIBKLosUfWnkAvL6g3w_VMmd_PEq46uGWUBWfR5ErnThnjDjduVzQ35p0=.eyJlbmRwb2ludF9zbHVnIjoib3BlbmFpL2dwdC02LWx1bmEtMjAyNjA5MjJ8b3BlbmFpIn0",
+                  "format": "openai-responses-v1",
+                  "id": "rs_0165b763c3d021fe016b0f2e0bab6487d1893470ccefe01833",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 125,
+          "completion_tokens": 791,
+          "total_tokens": 916,
+          "cost": 0.000408,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000408,
+            "upstream_inference_prompt_cost": 1.25e-05,
+            "upstream_inference_completions_cost": 0.0003955
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 396,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:28:59.05Z",
+      "model": "openai/gpt-6-luna-20260922",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 3286,
+      "moderation_latency": null,
+      "generation_time": 5689,
+      "tokens_prompt": 131,
+      "tokens_completion": 740,
+      "native_tokens_prompt": 125,
+      "native_tokens_completion": 791,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 396,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "completed",
+      "service_tier": "default",
+      "usage": 0.000408,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796156939-9eQzYRcy0qkvJbBXMP61",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796156939-BjWdwrv40u5qleKqVXU6",
+      "upstream_id": "resp_0165b763c3d021fe016b0f2e0b6c3887d1b66e6bfef78deece",
+      "provider_responses": [
+        {
+          "endpoint_id": "05e94e02-b9c2-4bbb-ba55-4082ee9ad687",
+          "id": "resp_0165b763c3d021fe016b0f2e0b6c3887d1b66e6bfef78deece",
+          "is_byok": false,
+          "latency": 386,
+          "model_permaslug": "openai/gpt-6-luna-20260922",
+          "provider_name": "OpenAI",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000408,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "OpenAI",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

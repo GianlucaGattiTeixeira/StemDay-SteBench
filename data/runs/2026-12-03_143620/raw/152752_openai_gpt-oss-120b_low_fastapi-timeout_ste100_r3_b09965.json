@@ -1,0 +1,125 @@
+{
+  "call_id": "152752_openai_gpt-oss-120b_low_fastapi-timeout_ste100_r3_b09965",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "fastapi-timeout",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:27:52.536071+00:00",
+  "finished_at": "2026-12-03T18:28:21.067688+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:27:52.536098+00:00",
+      "latency_s": 5.43,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:27:56 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=8,cfOrigin;dur=0,cfWorker;dur=3054",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322473-FjwnZAqNL5lXOdIyWJsA",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;082718f5-307f-4b6e-bcbf-7a47fa4d6752",
+        "set-cookie": "__cf_bm=TDRULN_gU80fFwPWs_7yUfoK_G8_GakUQFKfcx6NGUk-1796322473.2401757-1.0.1.1-cw2zQeJEaX1EIMB2FlFhY52N9MBEjvj_PLT8SfiQjbIMTPOoJFlZa8VZHq7EOylBBQSz0wk4Rotn9IGpzjNj.piti0PHvEeNmCn_qBsF8XU005jn5iY9SjpStEbC7zZQ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:57:56 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a644a0c1be79a795-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322473-FjwnZAqNL5lXOdIyWJsA",
+        "object": "chat.completion",
+        "created": 1796322473,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Crusoe",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "CHECK LIST\n\n1. LISTEN PORT  \n   • Verify that the FastAPI application listens on the port defined in the nginx *proxy_pass* directive.  \n   • Use the same host address (127.0.0.1 or a Unix socket) as nginx expects.\n\n2. TIMEOUT SETTINGS  \n   • Check the **proxy_read_timeout** and **proxy_connect_timeout** values in the nginx configuration.  \n   • Increase the values if the request needs more than 60 seconds.  \n\n3. WORKER PROCESSES  \n   • Confirm the number of uvicorn workers matches the expected load.  \n   • Use the **--workers** option or a process manager (e.g., gunicorn) to run multiple workers.\n\n4. LOG FILES  \n   • Review the nginx error log for messages such as *504 Gateway Timeout* or *connection refused*.  \n   • Review the uvicorn log for start‑up errors or request failures.\n\n5. FIREWALL / SELINUX / APPARMOR  \n   • Ensure the host firewall does not block traffic from nginx to the FastAPI port.  \n   • Check SELinux or AppArmor policies for denied connections.\n\n6. NETWORK LOOPBACK VS EXTERNAL IP  \n   • If nginx uses a Unix socket, confirm the socket file exists and has correct permissions.  \n   • If nginx uses 127.0.0.1, verify the FastAPI server binds to the same address.\n\n7. REQUEST BODY SIZE  \n   • Verify the **client_max_body_size** directive in nginx is large enough for the request.\n\n8. SSL TERMINATION  \n   • If nginx terminates TLS, ensure the proxied request is HTTP and the FastAPI server expects HTTP.\n\n9. HEALTH CHECK  \n   • Use *curl* from the nginx host to call the FastAPI endpoint directly (e.g., `curl http://127.0.0.1:8000/your-path`).  \n   • Observe the response time and any error codes.\n\n10. RESTART SERVICES  \n    • After any change, restart nginx (`systemctl restart nginx`) and reload or restart uvicorn.\n\nFOLLOW THESE STEPS ONE BY ONE. EACH STEP SHOULD HELP IDENTIFY THE CAUSE OF THE TIMEOUT.",
+              "refusal": null,
+              "reasoning": "Need to answer in Simplified Technical English (STE100). Use limited vocab, short sentences, avoid complex structures. Provide checklist.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer in Simplified Technical English (STE100). Use limited vocab, short sentences, avoid complex structures. Provide checklist.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 110,
+          "completion_tokens": 488,
+          "total_tokens": 598,
+          "cost": 0.0001275,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 48,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001275,
+            "upstream_inference_prompt_cost": 5.5e-06,
+            "upstream_inference_completions_cost": 0.000122
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 26,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796322473-FjwnZAqNL5lXOdIyWJsA not found",
+        "code": 404
+      }
+    }
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "call_id": "144439_openai_gpt-oss-120b_low_fastapi-timeout_ste80_r1_62aa9f",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:44:39.036713+00:00",
+  "finished_at": "2026-12-03T17:45:10.642790+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:44:39.036730+00:00",
+      "latency_s": 5.62,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:44:44 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=2515",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319881-AKuN2QCDcIj5WFh3qKL0",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=.ttPdiIHZTiJcy4Z90jlnty.UXAjTa9xPamJWSLnwGQ-1796319881.803176-1.0.1.1-6s6L9nmE_VXqlhS9grLGHcBry6uHlEPb_PUJnEDoXRkQPPNDxJbiq1PoQGYlZpr1dtOAOrSW6O..hZnS1aeF1Bc6jyvfXlhjxTfsbZA3uTRBtq3_c7u0QTFLNsxs.C_A; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:14:44 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a644617d48dc342e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319881-AKuN2QCDcIj5WFh3qKL0",
+        "object": "chat.completion",
+        "created": 1796319881,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "Check the Nginx proxy timeout settings.  \nLook for the **proxy_read_timeout** directive in the Nginx configuration.  \nIf it is less than the time your FastAPI endpoint needs, increase it (for example, **proxy_read_timeout 120s**).  \nCheck the **proxy_connect_timeout** and **proxy_send_timeout** directives; raise them if they are low.  \nVerify that the **uwsgi_pass** or **http://127.0.0.1:8000** upstream is reachable from Nginx.  \nConfirm that the FastAPI server is listening on the address and port that Nginx forwards to.  \nEnsure the firewall allows traffic between Nginx and the FastAPI process.  \nReview the FastAPI code for long‑running synchronous calls; consider making them asynchronous or moving them to background tasks.  \nIf you use **uvicorn --workers N**, verify that the worker count matches the CPU cores and that each worker can handle the request load.  \nCheck the Nginx error log for messages such as *gateway timed out* or *upstream sent no data*.  \nCheck the FastAPI/Uvicorn logs for *request cancelled* or *timeout* errors.  \nIf you see *502 Bad Gateway*, the upstream may be crashing; examine the traceback.  \nConfirm that any database or external service calls complete within the timeout period.  \nIf the endpoint requires large request bodies, verify the **client_max_body_size** setting in Nginx.  \nAfter each change, reload Nginx (**nginx -s reload**) and restart the FastAPI service.  ",
+              "refusal": null,
+              "reasoning": " to give concise steps.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to give concise steps.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 193,
+          "completion_tokens": 339,
+          "total_tokens": 532,
+          "cost": 0.0001888,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001888,
+            "upstream_inference_prompt_cost": 1.93e-05,
+            "upstream_inference_completions_cost": 0.0001695
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:44:41.806Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 395,
+      "moderation_latency": null,
+      "generation_time": 2202,
+      "tokens_prompt": 131,
+      "tokens_completion": 365,
+      "native_tokens_prompt": 193,
+      "native_tokens_completion": 339,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0001888,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319881-dn26xVOEpmxczRj8YG6l",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319881-AKuN2QCDcIj5WFh3qKL0",
+      "upstream_id": "chatcmpl-a24d69de7dc34de38613ff6f3e6d5f04",
+      "provider_responses": [
+        {
+          "endpoint_id": "000e507a-4d52-4dee-927a-8ece3a7b0c28",
+          "id": "chatcmpl-a24d69de7dc34de38613ff6f3e6d5f04",
+          "is_byok": false,
+          "latency": 395,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0001888,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

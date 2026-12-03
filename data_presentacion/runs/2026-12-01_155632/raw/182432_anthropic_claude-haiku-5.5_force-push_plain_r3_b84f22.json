@@ -1,0 +1,168 @@
+{
+  "call_id": "182432_anthropic_claude-haiku-5.5_force-push_plain_r3_b84f22",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-01T21:24:32.710396+00:00",
+  "finished_at": "2026-12-01T21:25:15.725200+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:24:32.710422+00:00",
+      "latency_s": 13.76,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:24:42 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3248",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796160279-wAM4nFk6c8MVnj2OLuZK",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;4c8a49a2-f017-4893-9ccf-d509b5d3cb70",
+        "set-cookie": "__cf_bm=4jYiWJZ4.lo8uzBWcUNlRdxoHbRsyeDSMg1dXMM0hac-1796160279.6004808-1.0.1.1-IE6Zzvu5mLY4Hkhyjw3FG4YKhJ8wGHYN.rVFns4oaq9oFlwxSTX5GdhbXCj1CUxRE7aq80SuzZXsg7ZE3WSglYXWrX3XB8ZurWfp9NdJkczQwzIkLbNo0m937kk9u7HL; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:54:42 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63528f37dd0c191-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796160279-wAM4nFk6c8MVnj2OLuZK",
+        "object": "chat.completion",
+        "created": 1796160279,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "`git push --force` overwrites the remote branch with your local history, discarding any commits on the remote that you don't have locally. It's safe only when you're sure nobody else has based work on those remote commits.\n\n## When it's generally safe\n\n- **Your own feature branch that no one else uses.** For example, you rebased or amended commits and want to update your open pull request.\n- **Before anyone else has pulled or fetched the branch.** A private branch you haven't shared yet is the clearest case.\n- **You've confirmed nobody else has pushed to it.** Check the remote's log or the PR's commit list first.\n\n## When it's dangerous\n\n- **Shared branches** like `main`, `develop`, or release branches. Force-pushing here rewrites history for everyone.\n- **Protected branches.** Most hosts block force pushes to these, and they should stay blocked.\n- **When a teammate may have pushed commits you don't have.** Their work will be silently deleted from the remote, and it may be hard to recover.\n\n## What to use instead\n\n**`--force-with-lease`** is the safer default. It force-pushes only if the remote branch is where you expect it to be, meaning no one has pushed since your last fetch:\n\n```bash\ngit push --force-with-lease origin my-branch\n```\n\nIf someone else pushed in the meantime, the push fails instead of overwriting their work.\n\n**`--force-with-lease` with an explicit expected value** is stricter:\n\n```bash\ngit push --force-with-lease=my-branch:<sha-you-expect> origin my-branch\n```\n\n**`--force-if-includes`** (Git 2.30+) adds a check that the remote's commits are present in your local history. Use it with `--force-with-lease`, which is the more robust option when you have fetched from a remote-tracking ref that might be stale:\n\n```bash\ngit push --force-with-lease --force-if-includes origin my-branch\n```\n\nSome alternatives avoid rewriting history entirely:\n\n- **Add a new commit** instead of amending, if the branch is shared.\n- **`git revert`** to undo a commit on a shared branch rather than removing it.\n- **`git push origin +` refspec** is just force-push in different syntax, so it has the same risks.\n\n## Practical habits\n\n1. Run `git fetch` before force-pushing so `--force-with-lease` has accurate information.\n2. Set `git config --global alias.pushf \"push --force-with-lease\"` if you force-push often.\n3. Consider `git config --global push.default simple` and branch protection rules on your host to prevent accidents on main.\n4. If you overwrote something by mistake, the old commits are usually still in the reflog on the machine that made the push. Check `git reflog` and recover with `git branch recovery <sha>`. Other people's clones may also still have them.\n\n**Short version:** Use `--force-with-lease` on your own unshared branches, and avoid force-pushing shared or protected branches.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "CAQStAYKEAgUGAI4AUIIdGhpbmtpbmcSDLKjcB4ZhfC5qE7G+xoMiSxn5KJ9Ri5p6+0AIjDshhYt4mCc1wuMDqPBjIMPtbMPcPkBuxQDPrS4Ivkyzh5YOkUT18HMII0gjPyvQ64q0QXWPLZ+bQ6yGxfYk9pLgQC1KnD9qOgwdiC6//U0HK4CS2cnWIn+F5Ut/t2HyB3i4a68Lq9gPUNRMp2WuI5XBGc87Q4eb3TQqXeckbEAzD8BlahoJlrCqMNF1JG8Fo/nZ4UyGKPUH7iTm9KAw0znT3PIPOPTjZa3RHYW4j0LskNs7rffJPpY7gKdfuxRrFzmA+IO1Cz7twnq8rWHhWXbA5Jx7u7NOld5zgpg+EC6IFR0XLWgur7eXJ/rsYKwprJwpbfzQ2e/31jS/6IWq4Q/0WbnD8JgimpMnEo5vRyUIqkMsWY8e73BfEn5rNJeL0z0akWtSdzz1VXLH3cdet3ztHI21VXTaE6F7e8CNV3q4vDxARRilOf8t9rlvoLbhHmXOUBto9PeR4w3jK/v9yH2cuxE4TF0K0QH0XyJkzpku+QRjrLblwajbmCf1YXoQEH/smsIv/lOty7CeynSc9jbQ5a+fxvmYqLNMu4t7+bE1AeLhG1cqe82VmY7o5o5ewZXcxXUWXbyD59TXR10WIlfiZoq4p5M077Rbnw0ssm+6phb9zRl0tPNiJKxIz4YRaZRLzoPHyqiNCAwAeNWaLz/0S2spYUTaRD0Ib5rprVNJAaizUGYq9+XL7soaNvtCw67hxNy197ta/S3d2ZxHDU9o9xHk5hdnkf/p4A07CVdDnEXQ5/Sh8BrlCn/lNgCKvUmcPX+QR9NyVbQxbbEdl+tRQShsfjLJaR3cZV9wNbaXZhqZrJnRLPcnkYwKWDHddxOCXzFuSdiYE3QOZYsIeVrwX4xgcdEhE+BXk3qH3A8d9e0qY4kOIn+e7EbMmJyzx+eFhiIp1FER7lGpvNosXwhIAGtXNNzjG20aXeRn82vfrrfhY5NW/KmDnCn0RQZ3T/mv7rqY8ihg8uuhZWNm3Bgt94FFsjIB6ljnUiWKGH4u2A8SROgk+rZAh2oHxjS7v35Q4+WGAE=.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 30,
+          "completion_tokens": 1006,
+          "total_tokens": 1036,
+          "cost": 0.000506,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000506,
+            "upstream_inference_prompt_cost": 3e-06,
+            "upstream_inference_completions_cost": 0.000503
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 67,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:24:39.847Z",
+      "model": "anthropic/claude-haiku-5.5-20261007",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1060,
+      "moderation_latency": null,
+      "generation_time": 6157,
+      "tokens_prompt": 19,
+      "tokens_completion": 720,
+      "native_tokens_prompt": 30,
+      "native_tokens_completion": 1006,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 67,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "end_turn",
+      "service_tier": "default",
+      "usage": 0.000506,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796160279-V9qLSbH5LcIVyxmguwTD",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796160279-wAM4nFk6c8MVnj2OLuZK",
+      "upstream_id": "msg_011ChbiBuAnuwRNeKxbmafWx",
+      "provider_responses": [
+        {
+          "endpoint_id": "b6cdf493-3a61-441f-a134-e7944fddb980",
+          "id": "msg_011ChbiBuAnuwRNeKxbmafWx",
+          "is_byok": false,
+          "latency": 335,
+          "model_permaslug": "anthropic/claude-haiku-5.5-20261007",
+          "provider_name": "Claude Platform on AWS",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000506,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Claude Platform on AWS",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

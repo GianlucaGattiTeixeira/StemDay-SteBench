@@ -12,6 +12,7 @@ Usage (PowerShell):
   $env:OPENROUTER_API_KEY = "sk-or-..."
   python ask_openrouter.py --list-free                         # show free model ids
   python ask_openrouter.py --models a/model b/model:free       # run the benchmark
+  python ask_openrouter.py --models a/model@low b/model@high   # set the reasoning effort per model
   python report.py                                             # score + summarize
 
 Storage (nothing is ever overwritten; every run gets its own dated folder):
@@ -58,6 +59,19 @@ STE100_PROMPT = "Write in strict ASD-STE100 Simplified Technical English."
 VARIANTS = {"plain": None, "ste80": STE80_PROMPT, "ste100": STE100_PROMPT}
 # old variant names in saved data -> current name (the first runs called STE 80 just "ste")
 VARIANT_ALIASES = {"ste": "ste80"}
+
+
+# allowed values for the "@effort" suffix of a --models id (OpenRouter's reasoning.effort)
+REASONING_EFFORTS = ("none", "minimal", "low", "medium", "high", "xhigh")
+
+
+def split_model(label):
+    """'some/model@low' -> ('some/model', 'low'); 'some/model' -> ('some/model', None).
+
+    The full label (suffix included) is what gets saved as "model", so runs of the same
+    model at different efforts stay separate in results, resume and reports."""
+    api_id, sep, effort = label.rpartition("@")
+    return (api_id, effort) if sep else (label, None)
 
 
 def variant_name(name):
@@ -266,6 +280,9 @@ def main():
     if routers:
         ap.error(f"{', '.join(routers)}: auto-router ids pick a different model on each call, "
                  "which breaks the comparison. Name a specific model instead.")
+    bad = [m for m in args.models if split_model(m)[1] not in (None, *REASONING_EFFORTS)]
+    if bad:
+        ap.error(f"{', '.join(bad)}: unknown reasoning effort. Use @{', @'.join(REASONING_EFFORTS)}.")
 
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
@@ -322,8 +339,11 @@ def main():
             system = VARIANTS[variant]
             messages = [{"role": "system", "content": system}] if system else []
             messages.append({"role": "user", "content": q["question"]})
-            payload = {"model": model, "messages": messages, "max_tokens": args.max_tokens,
+            api_model, effort = split_model(model)
+            payload = {"model": api_model, "messages": messages, "max_tokens": args.max_tokens,
                        "usage": {"include": True}}  # ask OpenRouter to put the cost in the response
+            if effort:
+                payload["reasoning"] = {"effort": effort}
 
             call_id = f"{datetime.now().strftime('%H%M%S')}_{safe_name(model)}_{q['id']}_{variant}_r{run}_{uuid.uuid4().hex[:6]}"
             raw_rel = f"raw/{call_id}.json"
@@ -375,6 +395,7 @@ def main():
                 **context,
                 "raw_file": raw_rel,
                 "served_model": data.get("model"),    # what actually answered
+                "reasoning_effort": effort,           # None = the model's default
                 "provider": data.get("provider") or gen.get("provider_name"),
                 "question": q["question"],
                 "question_hash": short_hash(q["question"]),

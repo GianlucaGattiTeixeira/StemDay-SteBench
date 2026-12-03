@@ -1,0 +1,123 @@
+{
+  "call_id": "161253_anthropic_claude-haiku-5.5_fastapi-timeout_ste80_r1_422a09",
+  "session_id": "2026-12-01_155632",
+  "model": "anthropic/claude-haiku-5.5",
+  "question_id": "fastapi-timeout",
+  "variant": "ste80",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-01T19:12:53.057699+00:00",
+  "finished_at": "2026-12-01T19:13:26.139832+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "anthropic/claude-haiku-5.5",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance."
+        },
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T19:12:53.057732+00:00",
+      "latency_s": 7.85,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 19:12:55 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3008",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796152372-kT4Mu2ahmOvyNo8LGnu2",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b8449ec-341b-4af5-9a71-03632bd1a116",
+        "set-cookie": "__cf_bm=RF0R9he9wqgLARB3dn3_QHNn8t_oaJ5NmbzaXVPpztc-1796152372.922252-1.0.1.1-C8S9IbWPzw5tcBIDqq3EbwBSYe4X_X2P.6i97uTjlT0fb.8MksJ900g83qdE4Ngtoor1jE4WGw1w4SDNPVJJdmdmfQlMcDf6YqSFyo3pEfTV8iHYqjWQdF72wzu.YH8K; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 19:42:55 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63467eace59203f-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796152372-kT4Mu2ahmOvyNo8LGnu2",
+        "object": "chat.completion",
+        "created": 1796152372,
+        "model": "anthropic/claude-haiku-5.5",
+        "provider": "Claude Platform on AWS",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "end_turn",
+            "message": {
+              "role": "assistant",
+              "content": "The 60-second limit is probably the nginx default for `proxy_read_timeout`. Check these items in order.\n\n**1. Check the nginx error log.**\n\nRun:\n\n```\nsudo tail -n 50 /var/log/nginx/error.log\n```\n\nLook for this message:\n\n```\nupstream timed out (110: Connection timed out) while reading response header from upstream\n```\n\nThis message confirms that nginx stopped waiting for uvicorn.\n\n**2. Check the nginx timeout settings.**\n\nOpen the nginx site configuration. Find the `location` block that uses `proxy_pass`. Check these directives:\n\n- `proxy_read_timeout` (default: `60s`)\n- `proxy_send_timeout` (default: `60s`)\n- `proxy_connect_timeout` (default: `60s`)\n\nIf your endpoint needs more time, increase `proxy_read_timeout`. For example:\n\n```\nproxy_read_timeout 120s;\n```\n\nThen test and reload:\n\n```\nsudo nginx -t\nsudo systemctl reload nginx\n```\n\n**3. Test uvicorn without nginx.**\n\nSend the same request directly to uvicorn. For example:\n\n```\ncurl -v http://127.0.0.1:8000/your/endpoint\n```\n\nIf this request also takes more than 60 seconds, the problem is in your code, not in nginx.\n\n**4. Find the slow code.**\n\nCheck whether the endpoint blocks the event loop. Look for:\n\n- Blocking calls (such as `requests`, `time.sleep`, or synchronous database drivers) inside an `async def` function. Use an async client or move the work to a thread with `run_in_threadpool` or use a plain `def` function.\n- Long CPU work that runs in the main process. Move it to a background worker or a task queue.\n\nLocally, a single request may finish fast. Behind nginx, many requests can queue behind one blocked worker.\n\n**5. Check the worker count.**\n\nIf you use gunicorn with uvicorn workers, check the `--timeout` value. Its default is `30` seconds. Gunicorn kills a worker that does not respond within that time. Increase the value only if the endpoint needs it:\n\n```\ngunicorn -k uvicorn.workers.UvicornWorker --timeout 120 app:app\n```\n\nPlain uvicorn does not set a request timeout by default. Its `--timeout-keep-alive` option affects idle connections only, not slow requests.\n\n**6. Check other proxies and load balancers.**\n\nIf you use a cloud load balancer, a CDN, or another proxy in front of nginx, check its idle or response timeout too. These often default to 60 seconds or less.\n\n**7. Check buffering for streamed responses.**\n\nIf the endpoint streams data, nginx may buffer it. Add this line to the `location` block:\n\n```\nproxy_buffering off;\n```\n\nUse this only when you need streaming. Buffering often improves performance for normal responses.\n\n**Tradeoff:** A longer timeout lets slow requests finish, but it also ties up nginx connections and workers for longer. If the endpoint takes more than a few seconds, move the work to a background job and return a job ID to the client.",
+              "refusal": null,
+              "reasoning": null,
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "signature": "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.eyJlbmRwb2ludF9zbHVnIjoiYW50aHJvcGljL2NsYXVkZS1oYWlrdS01LjUtMjAyNjEwMDd8Y2xhdWRlLW9uLWF3cyJ9",
+                  "format": "anthropic-claude-v1",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 185,
+          "completion_tokens": 1427,
+          "total_tokens": 1612,
+          "cost": 0.000732,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000732,
+            "upstream_inference_prompt_cost": 1.85e-05,
+            "upstream_inference_completions_cost": 0.0007135
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 406,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796152372-kT4Mu2ahmOvyNo8LGnu2 not found",
+        "code": 404
+      }
+    }
+  }
+}

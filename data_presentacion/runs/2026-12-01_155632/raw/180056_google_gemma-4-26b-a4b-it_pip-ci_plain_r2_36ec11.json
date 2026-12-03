@@ -1,0 +1,160 @@
+{
+  "call_id": "180056_google_gemma-4-26b-a4b-it_pip-ci_plain_r2_36ec11",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:00:56.474246+00:00",
+  "finished_at": "2026-12-01T21:01:24.620004+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:00:56.474271+00:00",
+      "latency_s": 4.95,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:01:00 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=13,cfOrigin;dur=0,cfWorker;dur=3014",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796158857-nc0veQuofir85UsOBC1x",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=Jbkrn2zFQqIk4.dIDcrej6wx5t3f2O6X4_StlyERh.8-1796158857.314032-1.0.1.1-avQZvv5cE7IA5yXK4_tEBt2h3OvAtKmy7zl731CDJQT347MQckwlVGhXiOghVVV0B7NLENm4sGuHyV.w1Ckf1tHBEIi.fRnfcxIiayuXYkYzZ0suwKH1tp7P8Tb1mKPb; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:31:00 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635063a3a3c57e9-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796158857-nc0veQuofir85UsOBC1x",
+        "object": "chat.completion",
+        "created": 1796158857,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "NextBit",
+        "system_fingerprint": "vllm-0.34.0-d957f7d6",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "When `pip install -r requirements.txt` produces different results in different environments, it is almost always because your `requirements.txt` file is **under-specified**.\n\nIn the world of Python dependency management, there is a massive difference between a **logical requirement** (what you want) and a **pinned requirement** (what you actually installed).\n\nHere are the four main reasons why this is happening:\n\n### 1. You haven't \"Pinned\" your versions\nThis is the most common culprit. If your `requirements.txt` looks like this:\n```text\nrequests\npandas\nflask\n```\nYou are telling pip: *\"Install the latest version of these libraries that is compatible with my system.\"*\n\n*   **On your laptop:** You ran `pip install requests` two months ago. You have version `2.25.1`.\n*   **On CI:** The CI runs today. It sees `requests`, sees that version `2.31.0` is available, and installs that instead.\n\n**The Fix:** Use `pip freeze > requirements.txt` to create a file that includes specific versions:\n```text\nrequests==2.31.0\npandas==2.1.0\nflask==3.0.0\n```\n\n### 2. Transitive Dependencies (The \"Dependency Hell\")\nEven if you pin your main packages (e.g., `requests==2.31.0`), you might not be pinning their dependencies. \n\n`requests` depends on a library called `urllib3`. If your `requirements.txt` only contains `requests`, pip will look at the latest version of `urllib3` that is compatible with `requests`. If `urllib3` releases a breaking change (or even just a minor update) between your local install and your CI run, your environments will diverge.\n\n**The Fix:** Use a tool like **`pip-compile`** (from `pip-tools`) or **Poetry**. These tools generate a \"lock file\" that pins every single sub-dependency in the entire tree.\n\n### 3. Python Version Mismatches\nPip resolves dependencies based on the Python interpreter currently running. \n\nIf your laptop is running **Python 3.10** and your CI is running **Python 3.12**, the dependency solver might choose different versions of libraries because some older versions of packages don't support Python 3.12 yet.\n\n**The Fix:** Always specify the Python version in your CI configuration (e.g., in your `.github/workflows/ci.yml` or `.gitlab-ci.yml`) to match your local environment.\n\n### 4. Platform-Specific Dependencies\nSome packages (like `numpy`, `pandas`, or `tensorflow`) are \"compiled\" binaries. \n*   Your laptop might be a **macOS (ARM64)** machine.\n*   Your CI might be a **Linux (x86_64)** machine.\n\nSome libraries have different dependency trees depending on the Operating System. A package might require `pywin32` on Windows but not on Linux. If your `requirements.txt` was generated on Windows, it might fail or behave differently on a Linux-based CI.\n\n---\n\n### Summary Checklist for Success\n\n| Problem | How to identify | The Solution |\n| :--- | :--- | :--- |\n| **Loose Versions** | `requirements.txt` has no `==` | Use `pip freeze > requirements.txt` |\n| **Transitive Drift** | Main packages are pinned, but sub-dependencies change | Use **Poetry** or **pip-tools** |\n| **Python Mismatch** | CI uses a newer/older Python than local | Specify `python-version` in CI config |\n| **OS Mismatch** | CI fails on \"ModuleNotFoundError\" | Use a Docker container to mimic your local OS |\n\n**Pro-Tip:** If you want a \"gold standard\" for professional projects, move away from `requirements.txt` and use **Poetry**. It creates a `poetry.lock` file which guarantees that every single byte of every dependency is identical across every machine.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 36,
+          "completion_tokens": 886,
+          "total_tokens": 922,
+          "cost": 0.000228684,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000228684,
+            "upstream_inference_prompt_cost": 2.754e-06,
+            "upstream_inference_completions_cost": 0.00022593
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:00:57.325Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 404,
+      "moderation_latency": null,
+      "generation_time": 3645,
+      "tokens_prompt": 24,
+      "tokens_completion": 888,
+      "native_tokens_prompt": 36,
+      "native_tokens_completion": 886,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.000228684,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796158857-0DeRRUNJhmdhOHobxOEd",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796158857-nc0veQuofir85UsOBC1x",
+      "upstream_id": "chatcmpl-97c90af7f3d06451",
+      "provider_responses": [
+        {
+          "endpoint_id": "e22ce918-7adb-4e4f-b2e2-c6c5b3066b69",
+          "id": "chatcmpl-97c90af7f3d06451",
+          "is_byok": false,
+          "latency": 403,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "NextBit",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000228684,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "NextBit",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

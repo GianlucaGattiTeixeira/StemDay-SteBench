@@ -1,0 +1,174 @@
+{
+  "call_id": "175446_google_gemini-3.7-flash_redis-stale_plain_r2_df7958",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemini-3.7-flash",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T20:54:46.389503+00:00",
+  "finished_at": "2026-12-01T20:55:53.367545+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.7-flash",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T20:54:46.389528+00:00",
+      "latency_s": 56.69,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 20:55:31 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=13,cfOrigin;dur=0,cfWorker;dur=3005",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796158528-Ury9Kw5DopVFP8wLXC9y",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=R3Zr87Uj9iamrCzjZPMLtHoFnYDoBRkTENlSypj7NAw-1796158528.3209925-1.0.1.1-lsm4JMVR_scic9FLYHt4OUAkXi9TphmRHOzqFg.zgEzWa0I9qWduN1EseQmR4XLF.9Nf92akSaz9YK.b6rsXBLf.xaSQNB4i2jEbF8yTzBR_OPNUUZxfcYOg7qN5mPCO; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:25:31 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a634fe31f8861e8e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796158528-Ury9Kw5DopVFP8wLXC9y",
+        "object": "chat.completion",
+        "created": 1796158528,
+        "model": "google/gemini-3.7-flash",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "Serving stale data happens because the cache and database are out of sync. To fix this, you need a proper **Cache Invalidation** strategy.\n\nHere are the most effective ways to fix this, ordered from the standard best practice to advanced techniques:\n\n---\n\n### 1. The Standard Fix: \"Cache-Aside\" (Delete on Write)\nThe most common mistake is trying to *update* the cache when data changes. Instead, **delete the cache key** when the database is updated, and let the next read repopulate it.\n\n#### The Correct Order of Operations:\n1. Write/Update data in the **Database**.\n2. **Commit** the database transaction.\n3. **Delete (Evict)** the key from Redis (`DEL my_key`).\n\n```python\n# Example: Python / Pseudo-code\ndef update_user_profile(user_id, new_data):\n    # 1. Update Database\n    db.update(user_id, new_data)\n    db.commit()  # Ensure the DB actually finishes saving\n\n    # 2. Invalidate Cache (DO NOT do this before db.commit)\n    redis_client.delete(f\"user:{user_id}\")\n```\n\n> **Why delete instead of update?**\n> If two requests update the database at the same time, updating the cache directly can cause a race condition where the older write overwrites the newer write in Redis. Deleting avoids this.\n\n---\n\n### 2. Add TTL (Time-To-Live) as a Safety Net\nNever store keys without an expiration date. If your application crashes or a network error occurs right before the `DEL` command runs, the stale data will stay forever unless you have a TTL.\n\n```python\n# When caching data on a Read request:\nredis_client.setex(\n    f\"user:{user_id}\", 3600, data\n)  # 3600 seconds = 1 hour TTL\n```\n*Even if your invalidation logic fails, the data will self-correct after the TTL expires.*\n\n---\n\n### 3. Avoid the \"Pre-Commit Delete\" Trap (Race Condition)\nA common bug is deleting the cache *before* the database write finishes.\n\n**The Bug:**\n1. Thread A deletes the cache key.\n2. Thread B reads data -> Cache miss -> Reads **old data** from DB -> Writes old data to Redis.\n3. Thread A finishes updating the DB.\n4. **Result:** Cache now holds stale data permanently.\n\n**The Fix:** Always ensure the cache invalidation happens **after** the database transaction has successfully committed.\n\n---\n\n### 4. Advanced: The \"Delayed Double Delete\" Pattern\nIf you have high read concurrency or database replication lag (read-replicas), a read request might fetch old data from a replica before replication finishes and put it back into Redis.\n\n**How to solve it:**\n1. Delete the cache key.\n2. Update the DB.\n3. Wait a few hundred milliseconds (e.g., 500ms).\n4. Delete the cache key **again**.\n\n---\n\n### 5. Distributed Systems: Change Data Capture (CDC)\nIf your application is large and updates happen across multiple microservices:\n* Use a tool like **Debezium** or database triggers/streams (e.g., PostgreSQL WAL, MySQL Binlog).\n* Whenever the database changes, a background worker listens to the change stream and automatically evicts the corresponding Redis key.\n* This decouples the cache invalidation completely from your application logic.\n\n---\n\n### Troubleshooting Checklist\n- [ ] Are you **deleting** the key rather than **overwriting** it on DB updates?\n- [ ] Is the cache deletion happening **after** the database transaction is fully committed?\n- [ ] Do all cached keys have a reasonable **TTL**?\n- [ ] Are there **read replicas** that might be lagging behind the primary database?",
+              "refusal": null,
+              "reasoning": "**Addressing Cache Stale Data**\n\nI'm currently exploring strategies to ensure my Redis cache accurately reflects database updates. My focus is on implementing robust invalidation mechanisms.\n\n**Refining Invalidation Logic**\n\nI'm now prioritizing the Cache-Aside pattern with explicit invalidation. My current focus is on ensuring the deletion of cache keys happens reliably after a database commit, avoiding the race condition of updating the cache directly.\n\n**Implementing Cache Deletion**\n\nI'm now actively implementing the Cache-Aside pattern, focusing on deleting stale entries from Redis post-database commit rather than attempting direct updates. This approach aims to mitigate race conditions and ensure data integrity.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Addressing Cache Stale Data**\n\nI'm currently exploring strategies to ensure my Redis cache accurately reflects database updates. My focus is on implementing robust invalidation mechanisms.\n\n**Refining Invalidation Logic**\n\nI'm now prioritizing the Cache-Aside pattern with explicit invalidation. My current focus is on ensuring the deletion of cache keys happens reliably after a database commit, avoiding the race condition of updating the cache directly.\n\n**Implementing Cache Deletion**\n\nI'm now actively implementing the Cache-Aside pattern, focusing on deleting stale entries from Redis post-database commit rather than attempting direct updates. This approach aims to mitigate race conditions and ensure data integrity.\n\n",
+                  "format": "google-gemini-v1",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjctZmxhc2gtMjAyNjA4MTN8Z29vZ2xlLXZlcnRleC9nbG9iYWwifQ",
+                  "format": "google-gemini-v1",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 19,
+          "completion_tokens": 1667,
+          "total_tokens": 1686,
+          "cost": 0.0062655,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0062655,
+            "upstream_inference_prompt_cost": 1.425e-05,
+            "upstream_inference_completions_cost": 0.00625125
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 817,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T20:55:28.332Z",
+      "model": "google/gemini-3.7-flash-20260813",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1809,
+      "moderation_latency": null,
+      "generation_time": 14305,
+      "tokens_prompt": 22,
+      "tokens_completion": 1050,
+      "native_tokens_prompt": 19,
+      "native_tokens_completion": 1667,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 817,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0062655,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796158528-LvKYR7iiskHXoYbYU2CP",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796158528-Ury9Kw5DopVFP8wLXC9y",
+      "upstream_id": "QDQPa4mUI8SBlOAPuKf_8Ak",
+      "provider_responses": [
+        {
+          "endpoint_id": "e28074f6-26f6-4ba2-adf9-0bb807bc970e",
+          "id": "QDQPa4mUI8SBlOAPuKf_8Ak",
+          "is_byok": false,
+          "latency": 1809,
+          "model_permaslug": "google/gemini-3.7-flash-20260813",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0062655,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

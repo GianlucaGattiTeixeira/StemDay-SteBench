@@ -1,0 +1,12 @@
+{
+  "generated_at": "2026-12-03T16:04:10.645680",
+  "runs_read": [
+    "2026-12-01_154058",
+    "2026-12-01_155632",
+    "2026-12-03_143620"
+  ],
+  "answers_used": 270,
+  "answers_excluded": 0,
+  "excluded_counts": {},
+  "excluded": []
+}

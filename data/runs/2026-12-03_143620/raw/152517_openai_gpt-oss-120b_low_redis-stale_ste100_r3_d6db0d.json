@@ -1,0 +1,125 @@
+{
+  "call_id": "152517_openai_gpt-oss-120b_low_redis-stale_ste100_r3_d6db0d",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "redis-stale",
+  "variant": "ste100",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:25:17.768070+00:00",
+  "finished_at": "2026-12-03T18:25:37.913720+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:25:17.768096+00:00",
+      "latency_s": 2.84,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:25:20 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=8,cfOrigin;dur=0,cfWorker;dur=1760",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322318-APnGbIwSSGpewWYW3rtE",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=x6CLBFX9u34qmGC.mIzwyRNTqdtomyaf5QXxYHHU4yQ-1796322318.4734006-1.0.1.1-jXII5QRNPM5SCcb1RCrrptnXGCqDmNVM9C2LHR7NVdYw_.HQRunvDgIYatOochYrSUOARgf9R8KW225GMJTQ5NgB.AXyGYqCmYS3vHGMGGyb1..05peLQLXa6pFssxlr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:55:20 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6449cfa7ad749a5-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322318-APnGbIwSSGpewWYW3rtE",
+        "object": "chat.completion",
+        "created": 1796322318,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Parasail",
+        "system_fingerprint": null,
+        "service_tier": "priority",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "**Problem** – The cache returns old data after the database is changed.  \n\n**Solution** – Clear or update the cache when the database changes.\n\n1. Identify the data that is cached.  \n2. In the code that writes to the database, add a call to delete the related cache key.  \n   - Example: `redis_client.delete(\"user:123\")`.  \n3. If you prefer to keep the key, write the new value to the cache after the database write.  \n   - Example: `redis_client.set(\"user:123\", new_value)`.  \n4. Use a short expiration time for the key if you cannot delete it immediately.  \n   - Example: `redis_client.setex(\"user:123\", 60, new_value)` sets the key to expire after 60 seconds.  \n5. Test the change:  \n   - Update a record in the database.  \n   - Query the same record through the application.  \n   - Verify that the returned data matches the database.  \n\n**Important** – Always perform the cache delete or update after the database commit has succeeded. This prevents the cache from holding data that does not exist in the database.  \n\n**Additional tip** – Use a library or framework that provides built‑in cache invalidation to reduce manual coding.",
+              "refusal": null,
+              "reasoning": "User asks about Redis cache stale data. Need to answer in Simplified Technical English (STE), strict ASD-STE100. Use limited vocabulary, short sentences, avoid complex structures. Provide steps.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "User asks about Redis cache stale data. Need to answer in Simplified Technical English (STE), strict ASD-STE100. Use limited vocabulary, short sentences, avoid complex structures. Provide steps.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 105,
+          "completion_tokens": 313,
+          "total_tokens": 418,
+          "cost": 0.0002505,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0002505,
+            "upstream_inference_prompt_cost": 1.575e-05,
+            "upstream_inference_completions_cost": 0.00023475
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 39,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796322318-APnGbIwSSGpewWYW3rtE not found",
+        "code": 404
+      }
+    }
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "call_id": "180836_google_gemma-4-26b-a4b-it_fastapi-timeout_plain_r2_f5139f",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:08:36.009946+00:00",
+  "finished_at": "2026-12-01T21:08:50.169794+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:08:36.009970+00:00",
+      "latency_s": 4.79,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:08:38 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3049",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796159315-X18DkhmfZPyy6RtFCSlI",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=qs5FkkTRNSuxBDKWubviLGptGF9bGU3vl.1sd.ieFEk-1796159315.847926-1.0.1.1-nBSgrnYpYvgXBhhVBtUjm_gTHLoMSxSOfSi0Jpeac18dOnZbWHZXcq1O13AHJzAC4J7JgdOuIoUGfBROzWswBzAkcienAo9AjPcUGvWfYZzA3TK01b1SF.lNIwnAojEp; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:38:38 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a635116c0e2e200e-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796159315-X18DkhmfZPyy6RtFCSlI",
+        "object": "chat.completion",
+        "created": 1796159315,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "NextBit",
+        "system_fingerprint": "vllm-0.34.0-d957f7d6",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "When a FastAPI application works locally but times out behind Nginx, the issue is almost always a **proxy timeout configuration** or a **buffer limit** in Nginx. Nginx acts as a gatekeeper; if it doesn't receive a response from your FastAPI server (Uvicorn) within its default window, it closes the connection.\n\nHere is a step-by-step checklist to diagnose and fix the issue:\n\n### 1. Increase Nginx Proxy Timeouts\nBy default, Nginx has a very short timeout for proxy connections. If your FastAPI task takes longer than 60 seconds (e.g., heavy AI processing, large database queries, or file uploads), Nginx will drop the connection.\n\nAdd these directives to your `location` block in your Nginx configuration:\n\n```nginx\nlocation / {\n    proxy_pass http://127.0.0.1:8000;\n    \n    # Increase timeouts to 5 minutes (or whatever you need)\n    proxy_connect_timeout       300;\n    proxy_send_timeout          300;\n    proxy_read_timeout          300;\n    send_timeout                300;\n\n    # Standard proxy headers\n    proxy_set_header Host $host;\n    proxy_set_header X-Real-IP $remote_addr;\n    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n    proxy_set_header X-Forwarded-Proto $scheme;\n}\n```\n*After changing this, run `sudo nginx -t` and `sudo systemctl reload nginx`.*\n\n---\n\n### 2. Check for \"Buffering\" Issues\nIf your endpoint returns a very large response (like a large JSON payload or a file), Nginx might be trying to buffer the entire response into memory/disk before sending it to the client. If the transfer takes too long, it may time out.\n\nTry disabling buffering for that specific location:\n```nginx\nproxy_buffering off;\n```\n\n---\n\n### 3. Check the Nginx Error Logs\nThis is the most important step. Instead of guessing, look at the logs to see exactly *why* the connection is failing.\n\nRun this command and then trigger your timeout:\n```bash\nsudo tail -f /var/log/nginx/error.log\n```\n* **`upstream timed out (110: Connection timed out)`**: This confirms Nginx gave up waiting for Uvicorn. (Fix via Step 1).\n* **`upstream prematurely closed connection`**: This means Uvicorn/FastAPI crashed or killed the worker because the task took too long or hit an OOM (Out of Memory) error.\n* **`client intended to send too large body`**: This means your request (e.g., a file upload) exceeded `client_max_body_size`.\n\n---\n\n### 4. Check Uvicorn/Gunicorn Configuration\nIf you are using **Gunicorn** as a process manager for Uvicorn (which is standard for production), Gunicorn has its own worker timeout.\n\nIf your FastAPI task takes 90 seconds, but Gunicorn's `--timeout` is set to 30 seconds, Gunicorn will kill the worker before it finishes.\n\n**The Fix:**\nIf using Gunicorn, increase the timeout:\n```bash\ngunicorn -w 4 -k uvicorn.workers.UvicornWorker --timeout 300 main:app\n```\n\n---\n\n### 5. The \"Architectural\" Fix (The Best Practice)\nIf an endpoint takes more than 60 seconds, **it shouldn't be a standard HTTP request/response cycle.** \n\nLong-running HTTP requests are brittle. If the user's internet blips or a proxy settings change, the work is lost. The professional way to handle this is:\n\n1.  **Client** sends a POST request to `/start-task`.\n2.  **FastAPI** triggers a background task (using **Celery**, **RQ**, or FastAPI's `BackgroundTasks`).\n3.  **FastAPI** immediately returns `202 Accepted` with a `task_id`.\n4.  **Client** polls a different endpoint `/status/{task_id}` to see if the work is done.\n\n### Summary Checklist\n| Problem | Symptom | Fix |\n| :--- | :--- | :--- |\n| **Nginx Timeout** | `upstream timed out` | Increase `proxy_read_timeout` in Nginx |\n| **Gunicorn Timeout** | Worker killed/Log shows restart | Increase `--timeout` in Gunicorn |\n| **Large Payload** | `413 Request Entity Too Large` | Increase `client_max_body_size` in Nginx |\n| **Memory Crash** | `upstream prematurely closed` | Check RAM/OOM logs; optimize code |",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 38,
+          "completion_tokens": 1062,
+          "total_tokens": 1100,
+          "cost": 0.000273717,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.000273717,
+            "upstream_inference_prompt_cost": 2.907e-06,
+            "upstream_inference_completions_cost": 0.00027081
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:08:35.85Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 333,
+      "moderation_latency": null,
+      "generation_time": 4578,
+      "tokens_prompt": 28,
+      "tokens_completion": 988,
+      "native_tokens_prompt": 38,
+      "native_tokens_completion": 1062,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.000273717,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796159315-CCQNCflmnROJ8o3E4zQj",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796159315-X18DkhmfZPyy6RtFCSlI",
+      "upstream_id": "chatcmpl-814c99ddd212163e",
+      "provider_responses": [
+        {
+          "endpoint_id": "e22ce918-7adb-4e4f-b2e2-c6c5b3066b69",
+          "id": "chatcmpl-814c99ddd212163e",
+          "is_byok": false,
+          "latency": 333,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "NextBit",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000273717,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "NextBit",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

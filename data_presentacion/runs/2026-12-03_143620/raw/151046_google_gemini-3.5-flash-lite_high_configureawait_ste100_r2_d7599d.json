@@ -1,0 +1,180 @@
+{
+  "call_id": "151046_google_gemini-3.5-flash-lite_high_configureawait_ste100_r2_d7599d",
+  "session_id": "2026-12-03_143620",
+  "model": "google/gemini-3.5-flash-lite@high",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T18:10:46.172370+00:00",
+  "finished_at": "2026-12-03T18:10:58.778149+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemini-3.5-flash-lite",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "high"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:10:46.172396+00:00",
+      "latency_s": 7.73,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:10:48 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3002",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321445-jWOp0AUgVAd1qi3tpek5",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=xx8eYrQTMbum79LZDcj6F0DP0VTRfSOTDOxO7cNwpmQ-1796321445.8682926-1.0.1.1-HqbtWEiXJanRxGZA1sX.uAHr1ISUVTQRLOFOC5smwpsEj7LeoL8Nlq7HNoW6Zu.EuLMHMtXRuXnqA18R4BqoKrc.E7aKwXXaHDbIOpPF0wen72RtWFRVTn0MKKjhj1BK; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:40:48 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64487aca97f3f3a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321445-jWOp0AUgVAd1qi3tpek5",
+        "object": "chat.completion",
+        "created": 1796321445,
+        "model": "google/gemini-3.5-flash-lite",
+        "provider": "Google",
+        "system_fingerprint": null,
+        "service_tier": "default",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "STOP",
+            "message": {
+              "role": "assistant",
+              "content": "**When to use `ConfigureAwait(false)`**\n\nUse `ConfigureAwait(false)` in shared libraries and general code. \nDo not keep the synchronization context when you do not need to return to it. \nThis action prevents deadlocks in applications that use a synchronization context, such as desktop software.\n\n**Relevance in ASP.NET Core on .NET 8**\n\nIt does not matter in ASP.NET Core on .NET 8. \nASP.NET Core does not use a synchronization context for requests. \nAll threads come from the thread pool. \nTherefore, `ConfigureAwait(false)` does not change performance in ASP.NET Core applications. \n\nHowever, you must still use `ConfigureAwait(false)` in libraries that can run on older frameworks or user interface applications.",
+              "refusal": null,
+              "reasoning": "**Clarifying ConfigureAwait Usage**\n\nI'm delving into the nuances of `ConfigureAwait(false)`. My focus is on understanding its implications, particularly within the context of ASP.NET Core on .NET 8. I'm prioritizing scenarios where its absence might introduce deadlocks or performance issues, ensuring a robust grasp of its application.\n\n**Assessing ConfigureAwait Impact**\n\nI'm examining `ConfigureAwait(false)`'s relevance in modern ASP.NET Core, specifically .NET 8. My current focus is confirming its general lack of necessity due to ASP.NET Core's context-free nature, differentiating it from older frameworks.\n\n**Considering Library Contexts**\n\nI'm reflecting on `ConfigureAwait(false)`'s utility beyond ASP.NET Core. I now recognize its importance in shared libraries, particularly when those libraries might interact with environments possessing synchronization contexts, such as older frameworks or UI applications.\n\n**Refining Library Guidance**\n\nI'm clarifying my stance on `ConfigureAwait(false)`. While its absence is generally benign in ASP.NET Core .NET 8 due to the lack of a synchronization context, I recognize its continued importance in shared libraries. This is to prevent potential deadlocks when those libraries interact with environments that *do* have synchronization contexts, like older frameworks or UI applications.\n\n**Organizing ConfigurationAwait Guidance**\n\nI'm organizing the advice on `ConfigureAwait(false)`. My focus is on clearly distinguishing its necessity for shared libraries, which must retain it to avoid deadlocks, from its irrelevance in ASP.NET Core on .NET 8, where synchronization contexts aren't a concern.\n\n**Applying ConfigureAwait Principles**\n\nI'm now consolidating the core advice: use `ConfigureAwait(false)` in shared libraries to prevent deadlocks by avoiding synchronization context captures. This action is crucial for maintaining compatibility with various application types, ensuring my guidance is both practical and robust.\n\n**Summarizing ConfigureAwait Advice**\n\nI'm distilling the core recommendation: always use `ConfigureAwait(false)` in shared libraries to prevent deadlocks by not capturing the synchronization context. This ensures compatibility with diverse environments, from desktop to mobile software, and is crucial for robust asynchronous programming.\n\n**Leveraging ConfigureAwait Correctly**\n\nI'm reinforcing the principle: use `ConfigureAwait(false)` in shared libraries and general code to avoid deadlocks by not capturing the synchronization context. This is essential for compatibility across different application types.\n\n",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "**Clarifying ConfigureAwait Usage**\n\nI'm delving into the nuances of `ConfigureAwait(false)`. My focus is on understanding its implications, particularly within the context of ASP.NET Core on .NET 8. I'm prioritizing scenarios where its absence might introduce deadlocks or performance issues, ensuring a robust grasp of its application.\n\n**Assessing ConfigureAwait Impact**\n\nI'm examining `ConfigureAwait(false)`'s relevance in modern ASP.NET Core, specifically .NET 8. My current focus is confirming its general lack of necessity due to ASP.NET Core's context-free nature, differentiating it from older frameworks.\n\n**Considering Library Contexts**\n\nI'm reflecting on `ConfigureAwait(false)`'s utility beyond ASP.NET Core. I now recognize its importance in shared libraries, particularly when those libraries might interact with environments possessing synchronization contexts, such as older frameworks or UI applications.\n\n**Refining Library Guidance**\n\nI'm clarifying my stance on `ConfigureAwait(false)`. While its absence is generally benign in ASP.NET Core .NET 8 due to the lack of a synchronization context, I recognize its continued importance in shared libraries. This is to prevent potential deadlocks when those libraries interact with environments that *do* have synchronization contexts, like older frameworks or UI applications.\n\n**Organizing ConfigurationAwait Guidance**\n\nI'm organizing the advice on `ConfigureAwait(false)`. My focus is on clearly distinguishing its necessity for shared libraries, which must retain it to avoid deadlocks, from its irrelevance in ASP.NET Core on .NET 8, where synchronization contexts aren't a concern.\n\n**Applying ConfigureAwait Principles**\n\nI'm now consolidating the core advice: use `ConfigureAwait(false)` in shared libraries to prevent deadlocks by avoiding synchronization context captures. This action is crucial for maintaining compatibility with various application types, ensuring my guidance is both practical and robust.\n\n**Summarizing ConfigureAwait Advice**\n\nI'm distilling the core recommendation: always use `ConfigureAwait(false)` in shared libraries to prevent deadlocks by not capturing the synchronization context. This ensures compatibility with diverse environments, from desktop to mobile software, and is crucial for robust asynchronous programming.\n\n**Leveraging ConfigureAwait Correctly**\n\nI'm reinforcing the principle: use `ConfigureAwait(false)` in shared libraries and general code to avoid deadlocks by not capturing the synchronization context. This is essential for compatibility across different application types.\n\n",
+                  "index": 0
+                },
+                {
+                  "type": "reasoning.encrypted",
+                  "data": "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.eyJlbmRwb2ludF9zbHVnIjoiZ29vZ2xlL2dlbWluaS0zLjUtZmxhc2gtbGl0ZS0yMDI2MDcyMXxnb29nbGUtdmVydGV4L2dsb2JhbCJ9",
+                  "index": 1
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 43,
+          "completion_tokens": 2290,
+          "total_tokens": 2333,
+          "cost": 0.0057379,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0057379,
+            "upstream_inference_prompt_cost": 1.29e-05,
+            "upstream_inference_completions_cost": 0.005725
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 2126,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:10:45.871Z",
+      "model": "google/gemini-3.5-flash-lite-20260721",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1492,
+      "moderation_latency": null,
+      "generation_time": 7486,
+      "tokens_prompt": 42,
+      "tokens_completion": 843,
+      "native_tokens_prompt": 43,
+      "native_tokens_completion": 2290,
+      "native_tokens_completion_images": 0,
+      "native_tokens_reasoning": 2126,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "STOP",
+      "service_tier": "default",
+      "usage": 0.0057379,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321445-TpF3KPTfo3hXIsLYY33R",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321445-jWOp0AUgVAd1qi3tpek5",
+      "upstream_id": "prARa6LvBZCHn_AP_-njcQ",
+      "provider_responses": [
+        {
+          "endpoint_id": "fe0e0167-572a-482b-8145-f262c1797e79",
+          "id": "prARa6LvBZCHn_AP_-njcQ",
+          "is_byok": false,
+          "latency": 1492,
+          "model_permaslug": "google/gemini-3.5-flash-lite-20260721",
+          "provider_name": "Google",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0057379,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Google",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

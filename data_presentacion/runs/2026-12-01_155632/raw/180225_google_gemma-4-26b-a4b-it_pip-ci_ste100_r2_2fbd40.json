@@ -1,0 +1,164 @@
+{
+  "call_id": "180225_google_gemma-4-26b-a4b-it_pip-ci_ste100_r2_2fbd40",
+  "session_id": "2026-12-01_155632",
+  "model": "google/gemma-4-26b-a4b-it",
+  "question_id": "pip-ci",
+  "variant": "ste100",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-01T21:02:25.688764+00:00",
+  "finished_at": "2026-12-01T21:03:13.097883+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "google/gemma-4-26b-a4b-it",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-01T21:02:25.688789+00:00",
+      "latency_s": 6.14,
+      "http_status": 200,
+      "headers": {
+        "Date": "Tue, 01 Dec 2026 21:02:31 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=4,cfOrigin;dur=0,cfWorker;dur=3015",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796158948-l8Wt7K6wGTvYCORVov7A",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1287e6c0-381c-4616-8c34-eee934eb4642",
+        "set-cookie": "__cf_bm=mNrB28LoSgOB7gjPsPftomiwxMKfqgfO3NaPJMtvq_w-1796158948.5438957-1.0.1.1-3s2okk9SH_4.Ujiy76Tb7kYLIeuHEUxvMUU8hNC43121a26n4u9b1ZjucUsBnxXkEUTeomRTvp2YW_Ujw1B0vjS8Qc36.7ieIZO.fWwhesF69mZVoM3J0snQSQfs29qs; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Tue, 01 Dec 2026 21:32:31 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a63508746d9aa776-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796158948-l8Wt7K6wGTvYCORVov7A",
+        "object": "chat.completion",
+        "created": 1796158948,
+        "model": "google/gemma-4-26b-a4b-it",
+        "provider": "NextBit",
+        "system_fingerprint": "vllm-0.34.0-d957f7d6",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "The installation of packages from a `requirements.txt` file can produce different results on different systems. This occurs for several reasons.\n\n### 1. Unspecified Package Versions\nIf your `requirements.txt` file does not specify exact versions, `pip` installs the latest compatible versions.\n* **Example:** If the file contains `requests`, `pip` installs the newest version available at that time.\n* **Result:** Your laptop may have version 2.25.0, but your CI environment may install version 2.31.0. This causes errors if the new version has different functions.\n\n**Action:** Use exact versions in your file. \n**Correct format:** `requests==2.31.0`\n\n### 2. Dependency Resolution\nPackages often have \"dependencies\" (other packages they need to work). \n* Even if you specify a version for one package, its dependencies might not have fixed versions.\n* `pip` resolves these dependencies at the time of installation. If a dependency releases a new version between your laptop installation and your CI run, the environments will differ.\n\n**Action:** Use a \"lock file\" to fix all dependency versions. You can use tools like `pip-compile` (from `pip-tools`) or `poetry` to create a file with all exact versions.\n\n### 3. Operating System and Architecture\n`pip` installs different files depending on the Operating System (OS) and CPU architecture.\n* **Example:** A package may use a \"binary wheel\" for Windows and a different \"binary wheel\" for Linux.\n* **Result:** Some packages compile C code during installation. The version of the C compiler or system libraries on your laptop may differ from the version on the CI server. This can change how the package behaves.\n\n### 4. Python Version Differences\nThe version of Python itself affects which package versions are compatible.\n* **Example:** If your laptop uses Python 3.10 and your CI uses Python 3.8, `pip` will select different versions of the same package to ensure compatibility.\n\n**Action:** Ensure the Python version is the same on both systems. Use a `.python-version` file or a `pyenv` configuration.\n\n### Summary of Best Practices\nTo ensure identical environments, follow these steps:\n1. **Specify exact versions** using `==` for all packages.\n2. **Use a lock file** to fix the versions of all sub-dependencies.\n3. **Use Containers:** Use Docker to ensure the OS, Python version, and system libraries are identical on your laptop and the CI.",
+              "refusal": null,
+              "reasoning": null
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 55,
+          "completion_tokens": 548,
+          "total_tokens": 603,
+          "cost": 0.0001439475,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0001439475,
+            "upstream_inference_prompt_cost": 4.2075e-06,
+            "upstream_inference_completions_cost": 0.00013974
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-01T21:02:28.546Z",
+      "model": "google/gemma-4-26b-a4b-it-20260403",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 366,
+      "moderation_latency": null,
+      "generation_time": 2823,
+      "tokens_prompt": 39,
+      "tokens_completion": 608,
+      "native_tokens_prompt": 55,
+      "native_tokens_completion": 548,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 0,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.000143947,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796158948-EEoKKlW2t2JAD2bPv8gY",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796158948-l8Wt7K6wGTvYCORVov7A",
+      "upstream_id": "chatcmpl-a791168fb41713e9",
+      "provider_responses": [
+        {
+          "endpoint_id": "e22ce918-7adb-4e4f-b2e2-c6c5b3066b69",
+          "id": "chatcmpl-a791168fb41713e9",
+          "is_byok": false,
+          "latency": 366,
+          "model_permaslug": "google/gemma-4-26b-a4b-it-20260403",
+          "provider_name": "NextBit",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.000143947,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "NextBit",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828"
+    }
+  }
+}

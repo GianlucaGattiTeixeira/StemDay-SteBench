@@ -1,0 +1,175 @@
+{
+  "call_id": "143917_openai_gpt-oss-120b_low_configureawait_ste100_r1_75e2c0",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "configureawait",
+  "variant": "ste100",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:39:17.567730+00:00",
+  "finished_at": "2026-12-03T17:39:47.722212+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "system",
+          "content": "Write in strict ASD-STE100 Simplified Technical English."
+        },
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:39:17.567765+00:00",
+      "latency_s": 10.03,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:39:23 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3010",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319560-tORdC8LaE72kUC4rmy4X",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b56c6f5-e231-4d3b-ad7e-0b3a6c698f6d",
+        "set-cookie": "__cf_bm=0tB7F6Jansp_yg7vRSW8rk5cniS71SUu18lyz_VGzv8-1796319560.3338099-1.0.1.1-x_ibI7siFCMoGXEMZUXru16r6Xgw5EHqrAQXEo07Wb4IeeoNlkB7n99w1D4_DjXb0jnDQMtoNaOXsPU8CUJwYf7Uts_pR8aPYyYMNQBRdgao9GclQ7A3PWLXguSV6iOi; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:09:23 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64459a41fdb1fd2-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319560-tORdC8LaE72kUC4rmy4X",
+        "object": "chat.completion",
+        "created": 1796319560,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "**Purpose**  \n\n`ConfigureAwait(false)` tells the compiler not to capture the current synchronization context when an `await` operation completes.  \n\n**When to use**  \n\n1. **Library code** – If the method is part of a reusable library and does not need to resume on a specific context, add `ConfigureAwait(false)`.  \n2. **Background work** – If the code runs after a request has been handed off to a thread‑pool thread, and there is no UI or request‑context work after the await, use `ConfigureAwait(false)`.  \n3. **Performance concern** – When you want to avoid the small overhead of context capture, use `ConfigureAwait(false)`.  \n\n**When not to use**  \n\n1. **UI code** – In a Windows Forms, WPF, or MAUI application, you usually need to resume on the UI thread. Do not use `ConfigureAwait(false)` unless you deliberately want to continue on a thread‑pool thread.  \n2. **ASP.NET Core request code that needs the request context** – If you access `HttpContext`, `IHttpContextAccessor`, or any scoped service after the await, keep the default (`ConfigureAwait(true)`).  \n\n**ASP.NET Core on .NET 8**  \n\n* ASP.NET Core does not use a synchronization‑context that forces continuation on the original request thread.  \n* The default behaviour (`ConfigureAwait(true)`) effectively behaves the same as `ConfigureAwait(false)` for request handling.  \n* Therefore, adding `ConfigureAwait(false)` in a typical controller or page handler does not change the execution flow, but it also does not hurt.  \n* The main value remains in **library code**, where you control whether the continuation should capture the caller’s context.  \n\n**Recommendation**  \n\n| Situation | Use `ConfigureAwait(false)`? |\n|-----------|------------------------------|\n| Library method, no need for original context | Yes |\n| Background service, hosted worker, or timer callback | Yes |\n| UI code (WinUI, WPF, MAUI) | No |\n| ASP.NET Core controller / Razor page that does not use request‑specific objects after await | Optional (no effect) |\n| ASP.NET Core code that uses `HttpContext`, scoped services, or request‑specific data after await | No |\n\n**Summary**  \n\n* Use `ConfigureAwait(false)` in reusable libraries and in background work.  \n* In ASP.NET Core on .NET 8, the call is optional for request‑handling code because the framework already runs without a restrictive synchronization context.  ",
+              "refusal": null,
+              "reasoning": "Need to answer in strict ASD-STE100 Simplified Technical English. Use limited vocabulary, clear sentences. Provide guidance.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to answer in strict ASD-STE100 Simplified Technical English. Use limited vocabulary, clear sentences. Provide guidance.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 113,
+          "completion_tokens": 557,
+          "total_tokens": 670,
+          "cost": 0.00035115,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 65,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00035115,
+            "upstream_inference_prompt_cost": 1.695e-05,
+            "upstream_inference_completions_cost": 0.0003342
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 25,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:39:20.336Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 300,
+      "moderation_latency": null,
+      "generation_time": 6755,
+      "tokens_prompt": 42,
+      "tokens_completion": 643,
+      "native_tokens_prompt": 113,
+      "native_tokens_completion": 557,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 25,
+      "native_tokens_cached": 65,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00035115,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319560-mkm1OVyWUzy4f2Ynysj4",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319560-tORdC8LaE72kUC4rmy4X",
+      "upstream_id": "99f3156e4c6644faa090604254a67861-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "99f3156e4c6644faa090604254a67861-aws_ue1",
+          "is_byok": false,
+          "latency": 246,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00035115,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

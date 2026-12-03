@@ -1,0 +1,121 @@
+{
+  "call_id": "145635_openai_gpt-oss-120b_low_pip-ci_plain_r2_cd93b0",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T17:56:35.077875+00:00",
+  "finished_at": "2026-12-03T17:57:04.902275+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:56:35.077898+00:00",
+      "latency_s": 13.37,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:56:37 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3020",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796320594-AaOH0VhtnF01ksT7aJ2D",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=ciVVKOBxqqzBaX2aVuX9RzTpDRHK7oapZqN._Lrx7Xo-1796320594.7947242-1.0.1.1-YDYjv5jHwU4qbV2lJGyvt2c8nE5ASpCReJHpvh8qxJio9lE7cCwenXMR1if7tIcgNVh6WfkofF9fnuePJnPcEld8OuZgGASEQp.Sp8QiQKd3TV0LtomJ64HMoHIhlsAr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:26:37 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64472e57af5ee13-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796320594-AaOH0VhtnF01ksT7aJ2D",
+        "object": "chat.completion",
+        "created": 1796320594,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Parasail",
+        "system_fingerprint": null,
+        "service_tier": "priority",
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "## TL;DR  \n\n| What you see on CI | What you see on your laptop | Typical cause |\n|--------------------|----------------------------|--------------|\n| **Different set of installed packages / different versions** | **Expected set** | *Different pip, Python, or OS* → wheels vs. source builds, platform‑specific wheels, different default index, caching, environment variables (e.g., `PIP_EXTRA_INDEX_URL`, `PIP_NO_BINARY`, `PIP_ONLY_BINARY`). |\n| **Installation fails (or succeeds) on CI but not locally** | **Works locally** | *Missing system‑level build tools* on CI, *different resolver* (pip < 20.3 vs ≥ 20.3), *different `requirements.txt`* (e.g., a generated file or a `requirements-dev.txt` that got overwritten). |\n| **Same packages but with slightly different hashes** | **Exact same hashes** | *Hash‑checking mode* (`--require-hashes`) and a different set of pre‑built wheels (different `pip` version may generate a different hash). |\n\nBelow is a systematic checklist that will usually pinpoint the root cause and give you a reproducible way to make CI behave like your laptop (or vice‑versa).\n\n---\n\n## 1. Verify the **exact** command and environment\n\n| Item | On CI | On Laptop |\n|------|-------|-----------|\n| `python --version` | ? | ? |\n| `pip --version` | ? | ? |\n| OS & architecture (`uname -a`, `cat /etc/os-release`) | ? | ? |\n| Virtual‑env location (`which python`, `which pip`) | ? | ? |\n| Environment variables that affect pip (`env | grep ^PIP`) | ? | ? |\n| `pip config list --verbose` (shows global, user, and site config) | ? | ? |\n\n**Why it matters**  \n- **Python version**: many wheels are tagged with the Python ABI (`cp38`, `cp39` …). A package that has a wheel for 3.10 may fall back to a source build on 3.9, pulling in a compiler toolchain.\n- **pip version**: pip 20.3 introduced the new *dependency resolver* (strict) which can change which version satisfies a set of constraints. Older versions may silently pick the *first* matching version.\n- **OS**: Linux vs. macOS vs. Windows selects different wheels (`manylinux`, `macosx`, `win_amd64`).\n- **Environment variables**: `PIP_NO_BINARY`, `PIP_ONLY_BINARY`, `PIP_EXTRA_INDEX_URL`, `PIP_INDEX_URL`, `PIP_TRUSTED_HOST`, `PIP_CONFIG_FILE`, etc., can make pip ignore pre‑built wheels or hit a private index.\n\n**Quick test**  \nRun on both machines:\n\n```bash\npython - <<'PY'\nimport sys, platform, os, subprocess, json, pathlib\nprint(\"Python:\", sys.version)\nprint(\"Platform:\", platform.platform())\nprint(\"Executable:\", sys.executable)\nPY\npip --version\npython -m pip debug --verbose   # shows index URLs, caches, ssl, etc.\n```\n\nIf any line differs, that is the first suspect.\n\n---\n\n## 2. Check **pip’s cache** and “wheel building” behaviour\n\n### 2.1. Is CI using a clean cache?\n\nCI runners often start from a clean slate (no `~/.cache/pip`). If your laptop already has a wheel cached for a heavy dependency (e.g., `numpy`, `pandas`, `cryptography`), pip will simply unpack it. On CI, pip may need to:\n\n1. **Download the wheel** (maybe a different one if the index has changed).\n2. **Build from source** (if a wheel isn’t available for that Python/OS combo).  \n   This can bring in extra build‑time dependencies (e.g., `gcc`, `make`, `libssl-dev`) that cause failures or produce a different version.\n\n**How to reproduce locally**:\n\n```bash\n# Simulate a clean environment\nrm -rf ~/.cache/pip\npip install -r requirements.txt\n```\n\nIf you see a different result, you’ve identified the cache effect.\n\n### 2.2. Force pip to *always* use wheels (or *never* use them)\n\n```bash\n# Only wheels – fails if a wheel is unavailable\npip install --only-binary=:all: -r requirements.txt\n\n# Only source – forces a build, useful for debugging\npip install --no-binary=:all: -r requirements.txt\n```\n\nAdd the same flags to your CI job to see whether the discrepancy disappears.\n\n---\n\n## 3. Look for **platform‑specific or optional dependencies**\n\nMany libraries declare “extras” or have *environment markers* in `setup.cfg`/`pyproject.toml` that only apply on certain OSes or Python versions. Example:\n\n```text\n# in a wheel's METADATA\ncryptography; sys_platform == \"win32\" and python_version < \"3.11\"\n```\n\nIf `requirements.txt` contains a line like:\n\n```text\nsome-package[extra]==1.2.3\n```\n\nthe extra may resolve to different sub‑packages on Linux vs. macOS.\n\n**What to do**:\n\n1. Run `pip install -vvv -r requirements.txt` (the very verbose flag) and search the log for lines like `Skipping link: ... platform ... does not match`. This tells you which wheels were considered but rejected.\n2. Compare the *final* set of installed packages:\n\n```bash\npip freeze | sort > /tmp/freeze-ci.txt   # in CI\npip freeze | sort > /tmp/freeze-laptop.txt   # locally\ndiff /tmp/freeze-ci.txt /tmp/freeze-laptop.txt\n```\n\nIf you see extra packages on CI (e.g., `pywin32` only on Windows) that explains the difference.\n\n---\n\n## 4. Verify **hash‑checking mode** (`--require-hashes`)\n\nIf your `requirements.txt` was generated with `pip freeze --require-hash` (or `pip-compile --generate-hashes`), each line looks like:\n\n```text\nrequests==2.28.2 \\\n    --hash=sha256:abcd... \\\n    --hash=sha256:1234...\n```\n\nPip validates the hash **after** it has downloaded the file. A different wheel (different filename, different compiled binary) will have a **different hash**, so the install will fail unless the hash list contains that exact wheel.\n\n*Why it can differ*:  \n- Pip 22.x started to include **manylinux2014** wheels where older pip versions used **manylinux1** wheels. The binary content changes → hash changes.\n- CI may use a different index mirror that serves a newer wheel not present when you generated the hashes.\n\n**Fixes**:  \n\n- Regenerate the hashes on the same pip version you run in CI and commit the new `requirements.txt`.\n- Or, **don’t use `--require-hashes` in CI** (remove `--require-hashes` flag from the command or from the file) if you don’t need strict reproducibility.\n\n---\n\n## 5. Pin the **pip version** in CI\n\nBecause pip’s resolver and wheel‑selection logic change over time, the most reliable way to get identical results is to *pin* the pip version that produced the “good” outcome.\n\n```yaml\n# Example for a GitHub Actions workflow\n- name: Set up Python\n  uses: actions/setup-python@v5\n  with:\n    python-version: '3.11'\n\n- name: Upgrade pip to the exact version we use locally\n  run: python -m pip install pip==23.2.1\n\n- name: Install dependencies\n  run: pip install -r requirements.txt\n```\n\nDo the same on your laptop (`pip install -U pip==23.2.1`) and verify that the results now match.\n\n---\n\n## 6. Check for **private indexes / mirrors**\n\nCI pipelines frequently use a custom index URL (e.g., an internal Artifactory, Nexus, or `--find-links` directory) to speed up builds or to host proprietary packages.\n\n```bash\n# In CI\npip install -r requirements.txt --extra-index-url https://my-company.repo/simple\n```\n\nIf your laptop points only at PyPI, it will pick the *public* version of a package, which may be newer or older than the internal copy, leading to version mismatches.\n\n**How to detect**:\n\n```bash\npip config list\n# or\ncat ~/.pip/pip.conf\n# or in CI, echo $PIP_EXTRA_INDEX_URL\n```\n\nMake sure both environments use the same set of indexes, or explicitly set `--no-index` on CI to force PyPI only, then compare.\n\n---\n\n## 7. Re‑create the exact environment with **pip’s `--no-deps` + `pip freeze`**\n\nSometimes projects rely on *transitive* dependencies that differ across runs. To make sure you’re installing *exactly* what you think:\n\n1. On the laptop, create a clean virtualenv and run:\n\n   ```bash\n   python -m venv /tmp/env\n   source /tmp/env/bin/activate\n   pip install -r requirements.txt\n   pip freeze > frozen.txt\n   ```\n\n2. Commit `frozen.txt` (or better, `requirements.lock.txt`) to source control.\n3. In CI, install from the lock file instead:\n\n   ```bash\n   pip install -r frozen.txt   # no resolver runs, exact versions used\n   ```\n\nIf the CI still diverges, the problem is not pip’s resolver but something else (e.g., OS‑specific wheels).\n\n---\n\n## 8. Common “gotchas” that bite in CI\n\n| Symptom | Typical CI cause | Quick check |\n|---------|------------------|-------------|\n| **`ImportError: DLL load failed`** (Windows) / **`OSError: libssl.so.1.1 not found`** (Linux) | Binary wheels built against a different OpenSSL/CTypes version. CI image may have an older system library. | `ldd $(python -c \"import ssl; print(ssl.__file__)\")` on Linux; compare system packages (`apt list --installed | grep libssl`). |\n| **`Failed building wheel for xyz`** (timeout) | CI has limited CPU / memory, causing compilation to exceed default timeout. | Add `--no-build-isolation` or increase `--global-option=\"--build-option=--jobs=2\"`; or pre‑install the wheel from a binary cache. |\n| **Package version pinned but a newer version installed** | `requirements.txt` contains a range (`pkg>=1.0,<2.0`) and a newer version satisfies it. Locally you have an older wheel cached; CI pulls the newest. | Pin exact versions (`pkg==1.5.3`) or use `pip-tools` to generate a fully‑pinned `requirements.txt`. |\n| **Different `pip install -r` output order** | Pip prints packages in the order they are *installed*, which may differ because of resolver changes. The actual set may be identical. | Compare `pip freeze` instead of the install log. |\n\n---\n\n## 9. A practical “debug‑first” script you can run both locally and in CI\n\nCreate a file `debug-pip.sh`:\n\n```bash\n#!/usr/bin/env bash\nset -euxo pipefail\n\necho \"=== Python ===\"\npython -VV\npython -c \"import sys, platform; print('platform:', platform.platform()); print('executable:', sys.executable)\"\n\necho \"=== pip ===\"\npip --version\npip config list --verbose\npip debug --verbose | grep -E 'index|cache|ssl|wheel'\n\necho \"=== Environment ===\"\nenv | grep ^PIP || true\n\necho \"=== Installing ===\"\npip install -vvv -r requirements.txt \"$@\"\n\necho \"=== Freeze ===\"\npip freeze | sort > /tmp/freeze-$(hostname).txt\ncat /tmp/freeze-$(hostname).txt\n```\n\nRun it on both machines (add any extra flags you need, e.g., `--no-binary=:all:`). Then diff the two `freeze-*.txt` files. The verbose log will also tell you which wheels were rejected and why.\n\n---\n\n## 10. Checklist to make CI deterministic\n\n1. **Pin the Python version** (use `actions/setup-python@v5` or a Docker image with a fixed tag).  \n2. **Pin the pip version** (`pip install pip==X.Y.Z`).  \n3. **Pin every package** (no version ranges). Consider generating a lock file with `pip-tools` (`pip-compile`).  \n4. **Avoid relying on wheels that may disappear**: either host them yourself (e.g., in an internal wheelhouse) or use `--no-binary=:all:` and ensure build tools are installed.  \n5. **Make the index list explicit**: `--index-url https://pypi.org/simple --extra-index-url …`.  \n6. **Set the same environment variables** (`PIP_NO_BINARY`, `PIP_ONLY_BINARY`, `PIP_TRUSTED_HOST`).  \n7. **Run the same command** (`pip install -r requirements.txt` **without** extra arguments that differ between environments).  \n\nIf you follow those steps, the installation outcome on CI should be *identical* to the one on your laptop.\n\n---\n\n## TL;DR Action Plan for Your Situation\n\n1. **Print environment details** on CI and laptop (Python, pip, OS, env vars).  \n2. **Compare the verbose install logs** (`pip install -vvv …`). Look for “Skipping link” messages that indicate a wheel was unavailable on CI.  \n3. **Force wheel usage** on CI (`--only-binary=:all:`). If that works, the problem is that CI lacks the appropriate wheel (maybe the OS version is older).  \n4. **Upgrade/downgrade pip** in CI to the exact version you run locally.  \n5. **If you’re using hashes**, regenerate them with the same pip version you’ll use in CI.  \n6. **If the problem persists**, generate a lock file (`pip-compile` or `pip freeze > requirements.lock.txt`) and install from that lock file in CI.\n\nOnce you’ve aligned the above items, `pip install -r requirements.txt` should give you the *same* set of packages (same versions, same binaries) on both machines. Happy debugging!",
+              "refusal": null,
+              "reasoning": "We need to explain differences: environment, OS, Python version, pip version, caching, hashes, constraints, platform-specific dependencies, extras, pip's deterministic resolution changes, pip version differences, CIP lock, etc. Provide troubleshooting steps.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to explain differences: environment, OS, Python version, pip version, caching, hashes, constraints, platform-specific dependencies, extras, pip's deterministic resolution changes, pip version differences, CIP lock, etc. Provide troubleshooting steps.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 89,
+          "completion_tokens": 3147,
+          "total_tokens": 3236,
+          "cost": 0.0023736,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0023736,
+            "upstream_inference_prompt_cost": 1.335e-05,
+            "upstream_inference_completions_cost": 0.00236025
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 47,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796320594-AaOH0VhtnF01ksT7aJ2D not found",
+        "code": 404
+      }
+    }
+  }
+}

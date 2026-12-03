@@ -1,0 +1,171 @@
+{
+  "call_id": "143620_openai_gpt-oss-120b_low_pip-ci_plain_r1_9ab7e2",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "pip-ci",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:36:20.856932+00:00",
+  "finished_at": "2026-12-03T17:37:15.906353+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:36:20.856955+00:00",
+      "latency_s": 15.92,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:36:23 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=6,cfOrigin;dur=0,cfWorker;dur=3029",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319380-DqTxqkOprYwDbsKQmC5E",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b56c6f5-e231-4d3b-ad7e-0b3a6c698f6d",
+        "set-cookie": "__cf_bm=pqu9BiK36YYfdmTYJ6hiW1JkklDdm.bmZ7zwiKiUVjU-1796319380.6968324-1.0.1.1-qH4Xum0cFLsAT3Sz4NF7FqalCVnLsR67LRUVp_STu7zJtBRGTXpuWo.SDEFS.anmRSA1GZKVhy4AONAVxdswsBq1Z0dUh1YeOfiF3PzQNXJKT2hBJHdocLyhz340iBsf; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:06:23 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64455415fe49803-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319380-DqTxqkOprYwDbsKQmC5E",
+        "object": "chat.completion",
+        "created": 1796319380,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "**Short answer**\n\n`pip install -r requirements.txt` can produce different sets of packages (or different versions of the same packages) when you run it on two different machines because the *resolution* step depends on a handful of factors that are easy to vary unintentionally:\n\n| Factor | What it is | How it can differ between CI and your laptop |\n|--------|-------------|----------------------------------------------|\n| **Python interpreter version** | `python3.8`, `python3.11`, etc. | CI may be using a different interpreter (or virtual‑env) than you are locally. |\n| **`pip` version** | The resolver and dependency‑metadata handling change between pip releases. | CI often runs the system‑provided pip (e.g., 20.2), while you may have upgraded to 23.x. |\n| **Operating system / architecture** | Windows, macOS, Linux, many‑linux2014 vs many‑linux2024, arm64 vs x86_64. | Wheels built for one platform may not exist for the other, forcing a source build or a different version. |\n| **Availability of binary wheels** | Whether a pre‑compiled wheel is found on PyPI or a local index. | CI may have stricter networking/firewall rules, or may use a mirror that lacks the latest wheel. |\n| **Cache / local index** | `~/.cache/pip`, `--find-links`, `--extra-index-url`. | CI containers often start with an empty cache; your laptop may have already cached a newer version. |\n| **`requirements.txt` syntax** | Pinning (`==`), range (`>=`, `~=`, `==` with extras), hashes (`--hash`). | If you rely on *range* specifiers, the resolver may pick a newer version that only exists in your local cache. |\n| **Environment markers** | `platform_system == \"Windows\"`, `python_version < \"3.9\"` etc. | These evaluate differently on CI vs. your laptop, causing some lines to be included or excluded. |\n| **Dependency conflicts / resolver differences** | The new pip resolver (since 20.3) can backtrack; older versions stopped early. | An older pip on CI may abort with a “Could not find a version that satisfies the requirement” error, while a newer pip resolves to a different set. |\n\nAny one (or a combination) of the above can make the final set of installed packages differ between the two environments. Below is a systematic checklist you can follow to pinpoint the cause and make the installation reproducible.\n\n---\n\n## 1️⃣ Verify the *exact* environments you are comparing\n\n### a. Python version\n```bash\npython --version   # or `python -V`\n```\nMake sure the `python` that runs `pip` is the same major/minor version on both sides.\n\n### b. pip version\n```bash\npip --version\n```\nIf you see something like `pip 20.2.3` on CI and `pip 23.2.1` locally, the resolver algorithm can differ substantially.\n\n### c. OS / architecture\n```bash\nuname -a          # Linux/macOS\nver               # Windows PowerShell\n```\nCheck for differences like `manylinux2010` vs `manylinux2014` wheels.\n\n### d. Virtual environment\nAre you using a virtualenv/venv/conda env locally? Is CI creating one (e.g., `python -m venv .venv`)? Different envs can have different *site‑packages* already installed, which influences dependency resolution.\n\n---\n\n## 2️⃣ Look at what *exactly* pip is doing\n\nRun pip with the highest verbosity and capture the log:\n\n```bash\npip install -r requirements.txt -vvv > pip-log.txt 2>&1\n```\n\nKey things to look for in the log:\n\n| Log fragment | What it tells you |\n|--------------|-------------------|\n| `Using cached` | The version came from your local cache, not freshly fetched. |\n| `Found existing installation: X==Y` | An older version already present (maybe from the base image in CI). |\n| `Skipping link: ...does not match platform` | Platform‑specific wheels are being ignored. |\n| `Resolving dependencies...` | Shows which packages the resolver considered and why it chose one version over another. |\n| `Successfully installed` | Final list of installed packages (and versions). |\n\nCompare the two logs side‑by‑side. The first point where they diverge is usually the clue.\n\n---\n\n## 3️⃣ Common culprits and how to fix them\n\n### A. **Python version mismatch**\n*Problem*: A package publishes wheels only for Python 3.9+, so on Python 3.8 pip falls back to a source tarball (which may fail) or picks an older version.\n\n*Fix*: Pin the Python version used by CI (`actions/setup-python@v5`, `python-version: \"3.11\"` in GitHub Actions, or define it in your Dockerfile). Or add explicit version constraints in your `requirements.txt` that are known to work with your CI’s interpreter.\n\n### B. **Different pip versions**\n*Problem*: Older pip stops at the first conflict, newer pip backtracks and may pick a different version of a transitive dependency.\n\n*Fix*: Upgrade pip at the start of the CI job:\n\n```yaml\n- name: Upgrade pip\n  run: python -m pip install --upgrade pip\n```\n\nOr lock the pip version you want to use:\n\n```bash\npython -m pip install pip==23.2.1\n```\n\n### C. **Missing binary wheels on CI**\n*Problem*: On your laptop you have a cached wheel (`numpy‑1.26.0‑cp311‑cp311‑manylinux2014_x86_64.whl`). CI has no wheel for the exact platform, so it builds from source, which might require system libraries (e.g., `gcc`, `libopenblas-dev`). The source build can succeed with a different version or fail altogether.\n\n*Fix*:  \n1. Use a base image that already contains many‑linux wheels (e.g., `python:3.11-slim` includes a good set).  \n2. Install system build‑essentials (`apt-get install -y build-essential libffi-dev python3-dev`).  \n3. Or pin the package to a version you know has a wheel for the CI platform: `numpy==1.26.0`.\n\n### D. **Environment markers (platform‑specific lines)**\nYour `requirements.txt` may contain lines like:\n\n```\npywin32 ; sys_platform == \"win32\"\n```\n\nIf CI runs on Linux, that line is ignored; on Windows it is installed. Conversely, some packages have markers that *exclude* them on certain platforms. Make sure the markers line up with what you expect.\n\n*Fix*: Keep platform‑specific dependencies in separate files (`requirements-linux.txt`, `requirements-windows.txt`) and include the appropriate one in the CI config.\n\n### E. **Dependency conflicts caused by ranges**\nIf you write:\n\n```\nrequests>=2.20\nurllib3<2\n```\n\nand another package pins `urllib3==1.26.5`, the resolver may pick `urllib3==1.26.5` locally (because it’s already cached) but on CI it might need to downgrade `requests` to a version that works with `urllib3==1.26.5`. This can cascade.\n\n*Fix*: Pin exact versions (`requests==2.28.2`) for all top‑level packages you control. For pure‑Python libraries that you don’t directly use, let the resolver decide.\n\n### F. **Hash‑checking mode**\nIf your `requirements.txt` includes `--hash` lines (generated by `pip freeze --require-hash`), pip will refuse to install a package whose hash doesn’t match. A newer version on PyPI will have a different hash, so pip will error out unless the hash is updated.\n\n*Fix*: Regenerate the hash file after you upgrade any dependency, and commit the updated `requirements.txt` (or a separate `requirements-hashed.txt`).\n\n### G. **Custom indexes or mirrors**\nCI may be using a private PyPI mirror (`--index-url https://mycompany.pypi.org/simple`) that lags behind the public index. Consequently, newer versions that your laptop sees do not exist on the mirror, so an older version is installed.\n\n*Fix*: Ensure both environments use the same `--index-url` (or none). In GitHub Actions you can set:\n\n```yaml\n- name: Install dependencies\n  run: pip install -r requirements.txt --index-url https://pypi.org/simple\n```\n\nor point both to the same internal mirror.\n\n---\n\n## 4️⃣ Making the installation *deterministic*\n\n1. **Pin everything** (or at least everything you directly depend on).  \n   Example `requirements.txt`:\n\n   ```txt\n   # Direct dependencies – exact versions\n   Flask==3.0.2\n   requests==2.31.0\n   numpy==1.26.2\n\n   # Optional dependencies – can be left as ranges if you trust the resolver\n   # pandas>=2.1,<2.2   # (or pin it too)\n   ```\n\n2. **Commit a lock file** (using a tool that writes an explicit lock file).  \n   - **pip-tools** → `pip-compile` generates `requirements.txt` from `requirements.in`.  \n   - **Poetry** → `poetry.lock`.  \n   - **uv** → `uv pip compile` produces a lock file.  \n\n   The lock file contains exact versions plus hashes, guaranteeing identical installs.\n\n3. **Upgrade pip in all environments** to a version that supports lock files (`pip>=23.1` can read `--require-hashes` and can install from a `requirements.txt` generated by `pip-tools`).\n\n4. **Use the same virtual‑environment creation method**.  \n   In CI:\n\n   ```yaml\n   - name: Set up Python\n     uses: actions/setup-python@v5\n     with:\n       python-version: '3.11'\n       cache: 'pip'\n   - name: Create venv\n     run: python -m venv .venv && source .venv/bin/activate\n   ```\n\n   And locally do the same (`python -m venv .venv && source .venv/bin/activate`).\n\n5. **Enable pip’s deterministic mode** (optional but helpful):\n\n   ```bash\n   pip install --upgrade pip\n   pip install --require-hashes -r requirements.txt\n   ```\n\n   The `--require-hashes` flag forces pip to verify every file against an explicit SHA‑256 hash, preventing it from silently picking a newer version.\n\n---\n\n## 5️⃣ Quick debugging checklist you can run in CI and locally\n\n```bash\n# 1. Show interpreter and pip version\npython -V && pip -V\n\n# 2. Show OS/arch\npython -c \"import platform, sys; print(platform.platform()); print(sys.maxsize > 2**32 and '64-bit' or '32-bit')\"\n\n# 3. Show installed packages before the install (should be empty in a clean venv)\npip list --format=columns\n\n# 4. Install with high verbosity and capture the log\npip install -r requirements.txt -vvv | tee /tmp/pip-log.txt\n\n# 5. After install, dump the final environment\npip freeze > /tmp/final-requirements.txt\n```\n\nCopy the resulting `final-requirements.txt` from CI and from your laptop and diff them:\n\n```bash\ndiff /tmp/final-requirements-ci.txt /tmp/final-requirements-local.txt\n```\n\nIf the diff shows different versions, track back to the first line of the `pip-log.txt` where the resolver chose a version and examine why (cache hit, missing wheel, environment marker, etc.).\n\n---\n\n## 6️⃣ TL;DR (one‑sentence)\n\n`pip install -r requirements.txt` can differ between CI and your laptop because the resolver’s outcome depends on Python version, pip version, platform, caching, and any range specifications; pin exact versions (or use a lock file), make sure both environments run the same Python & pip releases on the same OS/architecture, and compare verbose logs to see where they diverge.",
+              "refusal": null,
+              "reasoning": " to explain pip deterministic issues: versions, caches, environment, Python version, pip version, platform, dependencies, hashes, etc.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to explain pip deterministic issues: versions, caches, environment, Python version, pip version, platform, dependencies, hashes, etc.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 100,
+          "completion_tokens": 2641,
+          "total_tokens": 2741,
+          "cost": 0.0013305,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0013305,
+            "upstream_inference_prompt_cost": 1e-05,
+            "upstream_inference_completions_cost": 0.0013205
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:36:20.702Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 1234,
+      "moderation_latency": null,
+      "generation_time": 14915,
+      "tokens_prompt": 24,
+      "tokens_completion": 2756,
+      "native_tokens_prompt": 100,
+      "native_tokens_completion": 2641,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0013305,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319380-QG8GExouFhvfu7OuDDwa",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319380-DqTxqkOprYwDbsKQmC5E",
+      "upstream_id": "chatcmpl-cfab6f3623104f4baf8193104673b2bc",
+      "provider_responses": [
+        {
+          "endpoint_id": "8727923e-c4b6-4dac-b5d5-6f2238b35a25",
+          "id": "chatcmpl-cfab6f3623104f4baf8193104673b2bc",
+          "is_byok": false,
+          "latency": 1234,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0013305,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

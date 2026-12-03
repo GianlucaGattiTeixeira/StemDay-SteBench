@@ -1,0 +1,171 @@
+{
+  "call_id": "143951_openai_gpt-oss-120b_low_force-push_plain_r1_aad5bd",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "force-push",
+  "variant": "plain",
+  "run": 1,
+  "status": "ok",
+  "started_at": "2026-12-03T17:39:51.729582+00:00",
+  "finished_at": "2026-12-03T17:40:53.600075+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When is it safe to use `git push --force`, and what should I use instead?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T17:39:51.729618+00:00",
+      "latency_s": 31.81,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 17:40:16 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3042",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796319613-zjdi7oU8XWaHJ742ojh6",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;3b56c6f5-e231-4d3b-ad7e-0b3a6c698f6d",
+        "set-cookie": "__cf_bm=cMeltTOHDCZQnG214Bz8ZjhSkJSGr.gcQNf.BUSi8RI-1796319613.5220506-1.0.1.1-pgng2JITzMRHFEi1Tp6j8TWkgyLP2LqLoEZ4WBxf8OVeoYJTYQMTLCliBmcAkBrnpi2j1sDmLK98QabiheQYexy4C3hYvnUpy8RTekh30wjHG9HBl0Ftg3TbDhX1DX8m; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:10:16 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6445af08864203c-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796319613-zjdi7oU8XWaHJ742ojh6",
+        "object": "chat.completion",
+        "created": 1796319613,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "### TL;DR  \n* **Safe** to force‑push **only** when you **own the branch** (or have explicit permission) and **no one else is basing work on it**.  \n* In almost every other situation use **`git push --force-with-lease`** (or a workflow that avoids rewriting public history altogether).\n\n---\n\n## 1. What does `git push --force` actually do?\n\n`git push --force` tells Git:\n\n> *“Replace the remote ref (e.g., `origin/main`) with whatever commit I’m pushing, even if that means discarding commits that are already on the remote.”*\n\nTechnically it performs a non‑fast‑forward update of the ref. Any commits that were reachable only from the old tip become **orphaned** on the remote (they’re still in the repo’s object database, but they’re no longer reachable from any branch name).\n\nBecause it **throws away history**, it can:\n\n| Consequence | Who’s affected? |\n|------------|-----------------|\n| Lose other people’s work | Anyone who has pushed to that branch after the commit you’re overwriting |\n| Break CI/CD pipelines | Build systems that triggered on the lost commits may report “missing” builds |\n| Confuse reviewers/code‑owners | Pull‑requests that were based on the old tip now point to non‑existent commits |\n| Cause merge conflicts later | When others later try to merge the rewritten branch, Git can’t resolve the divergence automatically |\n\n---\n\n## 2. When is it *actually safe* to force‑push?\n\n| Situation | Why it’s safe | Typical workflow |\n|-----------|---------------|-------------------|\n| **Personal feature branch** that lives only in your fork (e.g., `origin/feature‑alice`) | No one else has a reference to those commits. Even if you lose them, you still have them locally. | Re‑base, squash, edit commits; `git push --force`. |\n| **Short‑lived “topic” branch** on a **shared repo** that is **protected against merges** and is **explicitly meant to be rewritten** (e.g., a `dev‑stack‑rebase` branch that the team agrees to re‑base daily) | The team has a convention: the branch is never used as a base for other work, and everyone knows it may be rewritten. | Everyone pulls with `--rebase` or `git fetch && git rebase origin/dev‑stack‑rebase`. |\n| **CI‑generated documentation branch** that is **automatically rebuilt** (e.g., `gh-pages` updates from a script) | The branch is a throw‑away artifact; its history isn’t meant to be preserved. | CI bot does `git push --force`. |\n| **You are the only maintainer** of a **private repository** (or a private branch in a public repo) | No collaborators → no risk of losing others’ work. | Normal workflow, but you could still prefer `--force-with-lease` for safety. |\n\n**Key rule:** *If the branch is visible to anyone else and could be used as a base for their work, never use plain `--force`.*\n\n---\n\n## 3. The safer alternative: `--force-with-lease`\n\n### How it works\n`git push --force-with-lease` says:\n\n> *“Replace the remote ref **only if** the remote ref still points to the commit I think it does.”*\n\nGit checks the *remote‑side* ref’s current SHA‑1 against the **expected** SHA‑1 (the one you last saw when you fetched or pulled). If they differ, the push aborts with an error:\n\n```\n! [rejected]        main -> main (remote contains work that you do not have)\nerror: failed to push some refs to 'origin'\n```\n\n### What you gain\n\n| Benefit | Why it matters |\n|--------|----------------|\n| **Accidental overwrites are prevented** | If someone pushed new commits after your last fetch, you won’t blow them away. |\n| **No extra coordination required** | You don’t need to ask a teammate “Can I force‑push now?”. |\n| **Works for any branch** | Even for shared branches where you sometimes need to rewrite your own commits (e.g., after a rebase). |\n| **Transparent** | The error message tells you exactly why it failed, prompting you to fetch/merge/rebase first. |\n\n### When to still avoid it\n\n*If the branch is truly *public* (e.g., `main`, `stable`, `release`), even `--force-with-lease` is usually the wrong tool.* The safer habit is **never to rewrite** those branches; instead create a new commit that undoes or amends the mistake (e.g., a revert, a new “fixup” commit, or a new release tag).\n\n---\n\n## 4. Practical guidelines & checklist\n\n### Before you push (any force)\n\n1. **Ask yourself**  \n   *Is this branch shared?*  \n   *Do other people have commits based on its current tip?*  \n   *Is the branch protected (e.g., GitHub “Require linear history” or “Do not allow force pushes”)?*\n\n2. **Fetch latest remote state**  \n   ```bash\n   git fetch origin\n   ```\n\n3. **Verify you’re not discarding others’ work**  \n   ```bash\n   git log --oneline origin/your-branch..your-branch   # commits you’re adding\n   git log --oneline your-branch..origin/your-branch   # commits you’d lose\n   ```\n\n   If the second command shows anything you don’t recognize, **don’t force**.\n\n4. **Prefer `--force-with-lease`**  \n   ```bash\n   git push --force-with-lease origin your-branch\n   ```\n\n5. **If the push aborts**  \n   * Pull the new commits (`git pull --rebase`) or discuss with the author.  \n   * If you truly need to rewrite, **coordinate**: tell the team “I’m going to force‑push after rebasing; please re‑base your work on top of the new tip.”\n\n### If you *must* use plain `--force`\n\n| Situation | How to mitigate risk |\n|-----------|----------------------|\n| You’re about to push a **critical hot‑fix** that required a **history rewrite** on a protected branch (rare) | *First* create a **backup branch** on the remote: `git push origin main:main‑backup‑YYYYMMDD`. Then push with `--force`. |\n| Automated script (CI) updates a **deployment branch** (`gh-pages`, `docker‑deploy`) | Keep the script’s push **atomic** and make the branch **protected against direct commits**; only the CI bot may update it. |\n\n---\n\n## 5. Alternative workflows that avoid force‑pushing altogether\n\n| Workflow | What it solves | Typical commands |\n|----------|----------------|-------------------|\n| **Merge‑only model** (no rebase on shared branches) | Guarantees linear, non‑rewritable history on `main`/`develop`. | `git merge --no-ff feature` |\n| **Squash‑merge via PR** | Keeps a clean history *without* rewriting the target branch. | In GitHub/GitLab: enable “Squash and merge”. |\n| **GitHub “protected branches”** with “Require pull request reviews” and “Do not allow force pushes” | Enforces policy at the server level. | Settings → Branch protection rules. |\n| **Rebase locally, then fast‑forward merge** | You rebase *your* feature branch, but you never push the rebased branch directly to the shared repo; you open a PR and let the maintainer merge (fast‑forward). | `git rebase main`; open PR; maintainer merges. |\n| **Use a “draft” or “work‑in‑progress” branch** for experiments | Even if you force‑push, it’s an isolated branch that never gets merged directly. | `git checkout -b wip/experiment`; push with `--force`. |\n\n---\n\n## 6. Quick cheat‑sheet\n\n| Command | When to use | What it does |\n|---------|-------------|--------------|\n| `git push` | Normal case, fast‑forward only | Fails if remote needs non‑ff update |\n| `git push --force-with-lease` | You need to rewrite **your own** work on a **shared** branch, but you want safety | Pushes only if remote tip is exactly what you think it is |\n| `git push --force` | Private/forked branch, or a branch that the team has explicitly agreed can be rewritten | Overwrites remote tip unconditionally |\n| `git push origin HEAD:refs/heads/main-backup-$(date +%F)` | Before a risky force‑push on an important branch | Creates a backup reference you can recover from |\n| `git fetch && git rebase origin/branch` | Regular way to keep a feature branch up‑to‑date without merging | Rewrites your local commits onto the latest remote tip (no remote force needed) |\n\n---\n\n## 7. Bottom line\n\n- **Never use plain `--force` on a branch that anyone else might be using.**  \n- **Use `--force-with-lease`** whenever you need to rewrite *your own* commits on a shared branch.  \n- **Prefer workflows that avoid rewriting public history** (protected branches, squash merges, merge‑only policies).  \n- **If you must force‑push**, make a backup, communicate, and be absolutely sure you’re not discarding someone else’s work.\n\nFollow these practices, and you’ll keep your teammates’ histories intact while still enjoying the flexibility of rebasing and cleaning up commits when appropriate. Happy Gitting!",
+              "refusal": null,
+              "reasoning": " to answer about safe use of force push and alternatives like --force-with-lease.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to answer about safe use of force push and alternatives like --force-with-lease.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 97,
+          "completion_tokens": 2102,
+          "total_tokens": 2199,
+          "cost": 0.0010607,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0010607,
+            "upstream_inference_prompt_cost": 9.7e-06,
+            "upstream_inference_completions_cost": 0.001051
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T17:40:13.525Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 413,
+      "moderation_latency": null,
+      "generation_time": 9525,
+      "tokens_prompt": 19,
+      "tokens_completion": 2230,
+      "native_tokens_prompt": 97,
+      "native_tokens_completion": 2102,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0010607,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796319613-vZefGVi2yuDGrcTrcjMA",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796319613-zjdi7oU8XWaHJ742ojh6",
+      "upstream_id": "chatcmpl-261823ae28a74a2494ff5daa13c0cf37",
+      "provider_responses": [
+        {
+          "endpoint_id": "8727923e-c4b6-4dac-b5d5-6f2238b35a25",
+          "id": "chatcmpl-261823ae28a74a2494ff5daa13c0cf37",
+          "is_byok": false,
+          "latency": 411,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0010607,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

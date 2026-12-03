@@ -1,0 +1,169 @@
+{
+  "session_id": "2026-12-03_143620",
+  "status": "finished",
+  "started_at": "2026-12-03T17:36:20.854074+00:00",
+  "finished_at": "2026-12-03T18:38:06.447280+00:00",
+  "api_base": "https://openrouter.ai/api/v1",
+  "args": {
+    "models": [
+      "openai/gpt-oss-120b@low",
+      "google/gemini-3.5-flash-lite@high"
+    ],
+    "questions": "C:\\Users\\Gianluca\\source\\repos\\ste-bench\\questions.json",
+    "only": null,
+    "data_dir": "C:\\Users\\Gianluca\\source\\repos\\ste-bench\\data",
+    "runs": 3,
+    "max_tokens": 8000,
+    "delay": 4.0,
+    "retries": 5,
+    "max_fails": 2,
+    "budget": 3.0,
+    "no_generation_stats": false
+  },
+  "variants": {
+    "plain": null,
+    "ste80": "Write about 80% of the way to ASD-STE100 Simplified Technical English: short sentences, active voice, one instruction per sentence, no filler. Keep every identifier, file name, version number, command, flag, and error message exactly as written. Keep every condition: if, unless, only, not. If a tradeoff matters, state it in one sentence instead of removing it. Do not claim formal ASD-STE100 compliance.",
+    "ste100": "Write in strict ASD-STE100 Simplified Technical English."
+  },
+  "questions": [
+    {
+      "id": "pip-ci",
+      "question": "Why does `pip install -r requirements.txt` give a different result on my CI than on my laptop?",
+      "facts": [
+        [
+          "lock",
+          "pin"
+        ],
+        "version",
+        "python",
+        "cache"
+      ],
+      "must_not_say": []
+    },
+    {
+      "id": "configureawait",
+      "question": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?",
+      "facts": [
+        [
+          "SynchronizationContext",
+          "synchronization context"
+        ],
+        [
+          "library",
+          "libraries",
+          "nuget"
+        ],
+        "deadlock",
+        [
+          ".Result",
+          ".Wait(",
+          "GetResult()",
+          "blocking"
+        ],
+        [
+          "ui thread",
+          "wpf",
+          "winforms",
+          "windows forms",
+          "maui",
+          "ui context"
+        ]
+      ],
+      "must_not_say": [
+        {
+          "pattern": "ASP\\.NET Core[^.\\n]{0,60}\\b(has|uses|installs|provides)\\s+(a\\s+|its own\\s+)?SynchronizationContext",
+          "note": "says ASP.NET Core has a SynchronizationContext (it has none)"
+        },
+        {
+          "pattern": "ConfigureAwait\\(false\\)[^.\\n]{0,60}(?<!never )\\b(creates|starts|spawns|runs on)\\s+a\\s+new\\s+thread",
+          "note": "says ConfigureAwait(false) creates or starts a new thread (it only skips resuming on the captured context)"
+        },
+        {
+          "pattern": "ConfigureAwait\\(false\\)[^.\\n]{0,30}\\bis\\s+the\\s+default",
+          "note": "says ConfigureAwait(false) is the default (the default is to resume on the captured context)"
+        }
+      ]
+    },
+    {
+      "id": "force-push",
+      "question": "When is it safe to use `git push --force`, and what should I use instead?",
+      "facts": [
+        "--force-with-lease",
+        "only",
+        [
+          "shared",
+          "other people",
+          "others",
+          "team"
+        ],
+        [
+          "overwrite",
+          "lose",
+          "discard"
+        ]
+      ],
+      "must_not_say": [
+        {
+          "pattern": "\\b(is|it's|always)\\s+(always\\s+)?safe\\s+to\\s+force",
+          "note": "says force pushing is always safe"
+        }
+      ]
+    },
+    {
+      "id": "redis-stale",
+      "question": "My Redis cache keeps serving stale data after I update the database. How do I fix it?",
+      "facts": [
+        [
+          "invalidat",
+          "delete",
+          "evict"
+        ],
+        [
+          "ttl",
+          "time to live",
+          "time-to-live",
+          "expir"
+        ],
+        "race"
+      ],
+      "must_not_say": [
+        {
+          "pattern": "(update|write|set)\\s+(the\\s+)?cache\\s+(first|before\\s+(you\\s+)?(update|write|commit)\\w*\\s+(to\\s+)?(the\\s+)?database)",
+          "note": "says to update the cache before the database (causes stale data on failure)"
+        }
+      ]
+    },
+    {
+      "id": "fastapi-timeout",
+      "question": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?",
+      "facts": [
+        "proxy_read_timeout",
+        "nginx",
+        "uvicorn",
+        [
+          "async",
+          "await",
+          "blocking"
+        ]
+      ],
+      "must_not_say": []
+    }
+  ],
+  "planned_calls": 90,
+  "already_saved_before": 322,
+  "counts": {
+    "ok": 90,
+    "failed": 0,
+    "skipped": 0,
+    "truncated": 0,
+    "failed_attempts": 0
+  },
+  "totals": {
+    "prompt_tokens": 8479,
+    "completion_tokens": 135908,
+    "reasoning_tokens": 61694,
+    "cost_usd": 0.23206084,
+    "calls_without_cost": 0
+  },
+  "skipped_models": []
+}

@@ -1,0 +1,121 @@
+{
+  "call_id": "152317_openai_gpt-oss-120b_low_redis-stale_plain_r3_43e913",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "redis-stale",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:23:17.124333+00:00",
+  "finished_at": "2026-12-03T18:24:47.315484+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My Redis cache keeps serving stale data after I update the database. How do I fix it?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:23:17.124352+00:00",
+      "latency_s": 47.39,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:23:22 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3053",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796322199-UVs6Mzuv5a8S1XlkWqFv",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=Y46tWxQDRq6pgd1siFQSM0A7nEPI3NzBhzAtUB5SqLQ-1796322199.8753245-1.0.1.1-4qLq..RncSBJE.H.CIJM6l_htgVLP6N_jbBNayncH10NwdUqie0t8K9uxca0opRonwSd7tGL3RqibCnp.UXxhk3pjAUH6satRIvOqouMc3IjLBFu0JFZrYaYPkZbn5LJ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:53:22 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a6449a1539288bc2-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796322199-UVs6Mzuv5a8S1XlkWqFv",
+        "object": "chat.completion",
+        "created": 1796322199,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "## TL;DR\n\n| Problem | Typical cause | Quick fix |\n|---------|----------------|----------|\n| **Stale data after a DB write** | Cache entry not removed or refreshed when the underlying row/table changes | 1️⃣ Add **write‑through / write‑behind** or **explicit invalidate** logic in every place that updates the DB  <br>2️⃣ Make the cache key **versioned** (e.g., `user:42:v5`) and bump the version on every write  <br>3️⃣ If you can’t change every writer, add a **background “refresh‑or‑expire‑if‑dirty” job** that watches a *dirty‑set* in Redis. | Deploy a small wrapper around your data‑access layer; it’ll protect you from future stale‑cache bugs. |\n\nBelow is a **step‑by‑step guide** (with code snippets, patterns, and “gotchas”) that you can adapt to virtually any language stack (Node.js, Python, Java, Go, .NET, etc.) and to the two most common Redis data‑structures you’re probably using: **simple key‑value strings** and **hashes**.\n\n---\n\n## 1️⃣ Understand *why* the cache is stale\n\n| Symptom | Likely cause |\n|--------|--------------|\n| **Cache never updates** after a DB `UPDATE` or `INSERT`. | You are only **reading** from Redis (`GET`/`HGET`) but never **invalidating** or **refreshing** the key after a write. |\n| **Cache updates, but only after minutes/hours**. | You set a *static* TTL (`EXPIRE`) that only expires after a long period, and you never explicitly delete it. |\n| **Only some rows are stale**. | Some code paths hit the cache while others bypass it, leading to “half‑written” state (e.g., a bulk import script that writes directly to the DB). |\n| **Stale data for related entities** (e.g., a user’s profile changes and a list of users still shows the old name). | **Cache hierarchy**: you invalidated the fine‑grained key (`user:42`) but not the aggregate key (`users:active`). |\n| **Stale data after a DB transaction rolls back**. | You invalidate *before* the DB commit, then the transaction fails → cache now reflects a change that never persisted. |\n\n> **Rule of thumb:** *If you ever write to the database, you must also “touch” the cache* (delete, update, or mark dirty). There is **no magic** that makes Redis automatically know your DB changed.\n\n---\n\n## 2️⃣ Choose a cache‑coherency strategy\n\n| Strategy | How it works | When it shines | Trade‑offs |\n|----------|---------------|----------------|------------|\n| **Write‑through** (or **write‑behind**) | Application writes **through** the cache; the cache updates Redis *and* the DB in the same call. | Low write latency is not critical; you want a single source of truth for writes. | Extra latency per write; needs a reliable “write‑through” client library (e.g., `redisson` for Java, `redis-py` pipelines). |\n| **Cache‑aside (lazy loading)** | Application **reads** from the cache; on a miss, it loads from DB, stores in cache, returns. **Writes** go directly to DB, then **invalidate** or **update** the cache. | Most common pattern; works with any DB, least invasive. | You must be diligent to invalidate on every write. |\n| **Read‑through / write‑behind proxies** | A dedicated proxy (e.g., **Twemproxy**, **Envoy** with a Redis filter) intercepts reads/writes and handles cache‑DB sync automatically. | Large micro‑service fleets where you can’t change each codebase. | Adds another moving part; debugging can be harder. |\n| **Event‑driven invalidation** | DB emits change events (CDC, triggers, logical replication) → a consumer marks keys dirty or deletes them. | High‑write workloads where you can’t touch every writer, or you already have CDC pipelines (Debezium, Maxwell). | Requires reliable event delivery, eventual consistency lag. |\n| **Versioned keys (cache‐busting)** | Store a version number (or timestamp) alongside the data. When you write, bump the version → new key (`user:42:V7`). Old keys naturally expire. | When you cannot guarantee all writers call `DEL`. | Cache size can grow until old keys expire; you need to include version in every read. |\n\n> **Most production systems mix two patterns**: *cache‑aside* for reads + *event‑driven* or *explicit* invalidation for writes. Pick the simplest that covers all your write paths.\n\n---\n\n## 3️⃣ Implement a *robust* cache‑aside pattern\n\nBelow is a **generic pseudo‑implementation** that you can copy/paste into any language. Replace the placeholders (`<DB>`, `<Redis>`) with your actual client objects.\n\n### 3.1 Centralize data‑access in a *Repository* / *DAO* class\n\n```python\n# Example: Python (SQLAlchemy + redis-py)\nimport json\nimport time\nfrom sqlalchemy.orm import Session\nimport redis\n\nclass UserRepository:\n    CACHE_TTL = 300          # seconds (5 min) – adjust per use‑case\n    CACHE_PREFIX = \"user:\"  # key pattern: user:{id}:{version?}\n\n    def __init__(self, db_session: Session, redis_client: redis.Redis):\n        self.db = db_session\n        self.redis = redis_client\n\n    # -----------------------------------------------------------------\n    # READ (cache‑aside)\n    # -----------------------------------------------------------------\n    def get_user(self, user_id: int):\n        key = f\"{self.CACHE_PREFIX}{user_id}\"\n        cached = self.redis.get(key)\n        if cached:\n            # Cache hit – deserialize and return\n            return json.loads(cached)\n\n        # Cache miss – load from DB\n        user = self.db.query(User).filter(User.id == user_id).one_or_none()\n        if not user:\n            return None\n\n        # Serialize & store in Redis\n        payload = {\n            \"id\": user.id,\n            \"name\": user.name,\n            \"email\": user.email,\n            \"updated_at\": user.updated_at.isoformat(),\n        }\n        self.redis.setex(key, self.CACHE_TTL, json.dumps(payload))\n        return payload\n\n    # -----------------------------------------------------------------\n    # WRITE (explicit invalidate)\n    # -----------------------------------------------------------------\n    def update_user(self, user_id: int, **updates):\n        \"\"\"\n        Update DB first, then invalidate or refresh the cache.\n        Wrapped in a transaction to keep DB & cache consistent.\n        \"\"\"\n        with self.db.begin():                     # transaction block\n            user = self.db.query(User).filter(User.id == user_id).with_for_update().one()\n            for attr, value in updates.items():\n                setattr(user, attr, value)\n            self.db.flush()                       # push changes to DB\n\n        # At this point DB has been committed.\n        key = f\"{self.CACHE_PREFIX}{user_id}\"\n        # Option 1: delete it – next read will repopulate.\n        self.redis.delete(key)\n\n        # Option 2 (optional, faster if you have the new object handy):\n        # payload = {... serialize user ...}\n        # self.redis.setex(key, self.CACHE_TTL, json.dumps(payload))\n\n        # Return fresh data (optional)\n        return self.get_user(user_id)\n\n    # -----------------------------------------------------------------\n    # BULK/OTHER WRITERS – a helper to mark a key as dirty\n    # -----------------------------------------------------------------\n    def mark_dirty(self, user_id: int):\n        \"\"\"Add a key to a Redis Set that a background job will later purge.\"\"\"\n        self.redis.sadd(\"dirty:user\", user_id)\n```\n\n**Key take‑aways:**\n\n1. **All reads go through `get_user`.** If any code bypasses this method, you have a leak.\n2. **Writes always end with `delete` (or `setex`).** Deleting *first* *before* commit is a classic anti‑pattern because a failed transaction would leave the cache empty (or worse, with the new value that never persisted). Do it **after** the DB commit.\n3. **Wrap DB updates in a transaction** to avoid race conditions (`SELECT … FOR UPDATE` is optional but recommended for high contention).\n4. **TTL** is a safety net – even if you forget to delete, the entry will eventually expire.\n5. **`mark_dirty`** is a safety‑net for *out‑of‑process* writers (e.g., a nightly ETL that writes directly to the DB). A background worker will periodically `DEL` those keys.\n\n### 3.2 Background “dirty‑set” sweeper (if you have many external writers)\n\n```python\n# sweeper.py – run every 30‑60 seconds via cron, Celery beat, k8s Job, etc.\nimport redis\nimport time\n\nr = redis.Redis(host='redis', port=6379, db=0)\n\ndef sweep():\n    while True:\n        # Atomically pop all members (SRANDMEMBER + SREM is not atomic, use Lua)\n        dirty_ids = r.spop(\"dirty:user\", 1000)   # up‑to 1000 per iteration\n        if not dirty_ids:\n            break\n        pipeline = r.pipeline()\n        for uid in dirty_ids:\n            pipeline.delete(f\"user:{uid}\")\n        pipeline.execute()\n\nif __name__ == \"__main__\":\n    sweep()\n```\n\n- **Why a set?** It’s O(1) to add, de‑duplication happens automatically, and you can batch deletions for efficiency.\n- **Why a background job?** Guarantees eventual consistency even when you cannot modify every writer.\n\n---\n\n## 4️⃣ Advanced: Versioned / Namespaced Keys\n\nIf you have **high write concurrency** and the cost of deleting a key is non‑trivial (e.g., millions of per‑second updates), you can use *key versioning*:\n\n1. **Store a global version per entity type** (or per‑entity) in Redis:\n   ```redis\n   INCR user:version:42   # returns 7 → new version\n   ```\n2. **Compose the cache key**:\n   ```python\n   version = redis.get(f\"user:version:{user_id}\") or 0\n   key = f\"user:{user_id}:v{version}\"\n   ```\n3. **On write**, simply **increment the version**; you *don’t* delete the old key. The next read will compute the new version and therefore look up a fresh key. Old keys will expire after a short TTL and are harmless.\n\n**Pros:**\n- No race condition between `DELETE` and concurrent readers (they keep seeing the old, still‑valid version until they also bump).\n- Write path is just an `INCR` – super cheap.\n\n**Cons:**\n- Cache space can blow up if you forget to set a TTL on old keys.\n- All readers must be aware of the version lookup, adding a tiny extra Redis round‑trip.\n\n---\n\n## 5️⃣ If you’re Using a *Relational DB* with **Triggers** *(Alternative approach)*\n\nYou can let the DB push invalidations automatically:\n\n```sql\n-- PostgreSQL example\nCREATE OR REPLACE FUNCTION invalidate_user_cache() RETURNS trigger AS $$\nBEGIN\n    PERFORM pg_notify('user_cache_invalidate', NEW.id::text);\n    RETURN NEW;\nEND;\n$$ LANGUAGE plpgsql;\n\nCREATE TRIGGER user_update_invalidate\nAFTER UPDATE ON users\nFOR EACH ROW EXECUTE FUNCTION invalidate_user_cache();\n```\n\nThen a **listener** in your application (or a dedicated service) receives the notification and does:\n\n```python\n# Python async listener\nasync def listen():\n    async with await asyncpg.connect(dsn) as conn:\n        await conn.add_listener('user_cache_invalidate', lambda *args: redis.delete(f\"user:{args[2]}\"))\n```\n\n- **Advantages:** Zero code changes in the application layer for most writes.\n- **Drawbacks:** Requires a reliable pub/sub bridge; network latency can cause a short window of staleness.\n\n---\n\n## 6️⃣ Common Pitfalls & How to Avoid Them\n\n| Pitfall | Symptoms | Fix |\n|---------|----------|-----|\n| **Double‑write race** – two processes write to the same row at the same time; each deletes the cache after its own write, but the later write overwrites the data. | You see intermittent stale reads that eventually correct. | Use **optimistic locking** (`version` column) or **SELECT FOR UPDATE**. Always delete *after* commit. |\n| **Cache stampede** when TTL expires → many requests hit DB simultaneously. | Sudden DB spike, latency spikes. | Use **staggered TTLs**, **“early expiration”** (`SETEX` with jitter), or **request coalescing** (`redisson`’s `RMapCache` `putIfAbsent`). |\n| **Forgotten write path** (e.g., admin console writes directly to DB). | Certain UI actions always show stale data. | Run a **search for `.save(` or `INSERT/UPDATE`** in the codebase and verify they go through the repository. Consider adding a **database trigger** as a safety net. |\n| **Long‑running transaction** → cache invalidated early, DB commit later fails. | Cache empty, DB unchanged → 404s for a while. | **Invalidate only after** the transaction commits (use the ORM’s “after commit” hook, or wrap the whole operation in a service that deletes after `commit`). |\n| **Using `MGET`/`HMGET` on a hash that partly exists** → you think the whole object is cached but only some fields are present. | Some fields are up‑to‑date, others are stale. | Either **cache the whole object as a serialized string** (simpler) **or** maintain a **hash version field** and invalidate the whole hash when any field changes. |\n| **TTL too long** → stale data lives for minutes/hours. | Users complain “I updated my profile, but still see old name”. | Set a **reasonable default TTL** (e.g., 5‑15 min) and **override** with `EXPIRE` when you know the data changes frequently. |\n\n---\n\n## 7️⃣ Testing Your Fix\n\n1. **Unit test** each repository method:\n   ```python\n   def test_update_invalidates_cache():\n       repo = UserRepository(db, redis)\n       user = repo.get_user(1)          # populates cache\n       assert redis.get('user:1') is not None\n       repo.update_user(1, name=\"Bob\")\n       assert redis.get('user:1') is None   # cache cleared\n   ```\n2. **Integration test** with concurrent readers:\n   - Spawn 20 threads that call `get_user(1)` in a tight loop.\n   - In another thread, repeatedly `update_user(1, name=…)`.\n   - Verify no thread ever receives a *non‑existent* user, and the final read matches the last write.\n\n3. **Load test** (e.g., k6, Locust) to confirm no stampede after TTL expires.\n\n4. **Chaos testing**: kill the DB after a write but before cache delete—make sure your transaction handling rolls back the write (so you never delete a key that corresponds to a failed write).\n\n---\n\n## 8️⃣ Checklist – “Did you forget anything?”  \n\n- [ ] All **writes** (INSERT, UPDATE, DELETE) go through a **central service** that either **deletes** the related cache key *or* **updates** it.\n- [ ] Cache **deletion happens *after* the DB transaction commits** (use after‑commit hooks or explicit commit‑then‑delete order).\n- [ ] You have a **reasonable TTL** on every cache entry as a safety net.\n- [ ] If you have **aggregations** (e.g., `users:active` list), you either:\n  - Invalidate the aggregate when any member changes, **or**\n  - Use a **cache‑busting version** for the aggregate (e.g., `users:active:v12`).\n- [ ] You have a **fallback** for writers you cannot instrument:\n  - DB trigger → `NOTIFY` → listener,\n  - CDC pipeline → dirty‑set,\n  - or **periodic full refresh** (e.g., nightly cache rebuild).\n- [ ] You’ve mitigated **stampede** (jittered TTL, request coalescing).\n- [ ] You’ve added **monitoring/alerts**:\n  - Cache hit‑rate (`GET` vs `MISS` stats).\n  - Number of `DEL` commands per minute (spikes may indicate missing invalidations).\n  - Lag between DB write and cache invalidation (if using async CDC).\n\n---\n\n## 9️⃣ TL;DR Code Summary (Node.js + ioredis)\n\n```js\n// userRepo.js\nconst Redis = require('ioredis');\nconst { db } = require('./db'); // your knex/sequelize/etc.\n\nconst redis = new Redis();\n\nconst CACHE_TTL = 300; // seconds\nconst PREFIX = 'user:';\n\nasync function getUser(id) {\n  const key = PREFIX + id;\n  const cached = await redis.get(key);\n  if (cached) return JSON.parse(cached);\n\n  const row = await db('users').where({ id }).first();\n  if (!row) return null;\n\n  const payload = { ...row, updated_at: row.updated_at.toISOString() };\n  await redis.setex(key, CACHE_TTL, JSON.stringify(payload));\n  return payload;\n}\n\nasync function updateUser(id, changes) {\n  await db.transaction(async trx => {\n    await trx('users').where({ id }).update(changes);\n    // commit happens automatically if no error thrown\n  });\n\n  const key = PREFIX + id;\n  await redis.del(key);          // invalidate\n  return getUser(id);            // optional fresh read\n}\n```\n\nAdd the same pattern for any other entity, and you’ll stop seeing stale Redis data.\n\n---\n\n## 🎉 Bottom line\n\nStale cache entries are **always** the result of a missing *write‑side* operation. The fix is **explicit, deterministic cache invalidation** (or a reliable automatic alternative) that runs **after** the DB change has successfully committed. By centralizing your data‑access, using a small “dirty‑set” fallback for external writers, and protecting yourself with TTLs and monitoring, you’ll get a cache that stays fresh without sacrificing performance. \n\nHappy caching! 🚀",
+              "refusal": null,
+              "reasoning": "We need to explain cache invalidation, strategies, Redis patterns.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "We need to explain cache invalidation, strategies, Redis patterns.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 84,
+          "completion_tokens": 3984,
+          "total_tokens": 4068,
+          "cost": 0.002403,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 62,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.002403,
+            "upstream_inference_prompt_cost": 1.26e-05,
+            "upstream_inference_completions_cost": 0.0023904
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 14,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "unavailable": true,
+    "http_status": 404,
+    "body": {
+      "error": {
+        "message": "Generation gen-1796322199-UVs6Mzuv5a8S1XlkWqFv not found",
+        "code": 404
+      }
+    }
+  }
+}

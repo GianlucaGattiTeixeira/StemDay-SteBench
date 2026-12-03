@@ -1,0 +1,171 @@
+{
+  "call_id": "150537_openai_gpt-oss-120b_low_fastapi-timeout_plain_r2_ee37a0",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "fastapi-timeout",
+  "variant": "plain",
+  "run": 2,
+  "status": "ok",
+  "started_at": "2026-12-03T18:05:37.713028+00:00",
+  "finished_at": "2026-12-03T18:06:28.137202+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "My FastAPI endpoint works locally with uvicorn but times out after 60 seconds behind nginx. What should I check?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:05:37.713053+00:00",
+      "latency_s": 39.24,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:05:41 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3009",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321138-DTRmkcweklsfSR8WcsQj",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=MpHW7nvyKDlZV3vneHBOrayez7Zfs2vzJOgtSMWtGzc-1796321138.4337838-1.0.1.1-gEQVPzr5JhtahCk49Qs511Yjv7Oi4abmECSWgged5ZCWoDL31PEVtFrrbUgmIQaYABg4IeCb_YKXgm2cUq_ByDzecPEHQyz4.Sm2CahLadtn8mNHnpOJWl7Fz5AC.dLj; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:35:41 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a644802b3d12379c-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321138-DTRmkcweklsfSR8WcsQj",
+        "object": "chat.completion",
+        "created": 1796321138,
+        "model": "openai/gpt-oss-120b",
+        "provider": "Together",
+        "system_fingerprint": "default",
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "### TL;DR  \nThe most common reason a FastAPI app that runs fine with `uvicorn` locally suddenly **times out after ~60 s** when it is behind Nginx is that **Nginx’s proxy timeout settings are lower than the time your endpoint needs** (or that the upstream server is not actually reachable).  \n\nBelow is a checklist you can follow step‑by‑step, plus the exact configuration snippets you’ll likely need to add or adjust in your Nginx site‑conf, systemd service, and FastAPI/Uvicorn launch command.\n\n---\n\n## 1. Verify the Symptom\n\n| Check | What to look for |\n|-------|------------------|\n| **Browser / curl** | `curl -v http://yourdomain/api/slow` → you see `504 Gateway Timeout` after ~60 s. |\n| **Nginx error log** | `/var/log/nginx/error.log` contains `upstream timed out (110: Connection timed out)`. |\n| **Uvicorn/Gunicorn logs** | No “finished request” line for that request, or the request never reaches the app (no log entry). |\n| **System monitor** | CPU / memory on the backend appear idle while the request is pending. |\n\nIf **the request never reaches your FastAPI app**, it’s definitely an Nginx timeout/proxy issue. If it *does* reach the app but never returns, the problem is in your code (e.g., deadlock, infinite loop). The checklist below assumes the former, which is the typical “works locally, times out behind Nginx” case.\n\n---\n\n## 2. The Nginx Proxy Timeout Settings\n\n### 2.1. Default values\n\n| Directive | Default (when not set) | Typical effect |\n|-----------|------------------------|----------------|\n| `proxy_connect_timeout` | 60 s | Time allowed to **establish** a TCP connection to upstream. |\n| `proxy_send_timeout` | 60 s | Time allowed to **send the request body** to upstream. |\n| `proxy_read_timeout` | 60 s | Time allowed to **read the response** from upstream. |\n| `send_timeout` | 60 s | Time allowed to **send the response** back to the client. |\n| `uwsgi_read_timeout` (if using uwsgi) | 60 s | Same as `proxy_read_timeout` for uwsgi. |\n\nIf any of those are 60 s (or lower) and your endpoint legitimately needs more time (e.g., long‑running DB query, external API call, heavy computation), Nginx will abort the connection and return a 504.\n\n### 2.2. Where to set them\n\nAdd (or edit) these directives **inside the `server` block** that handles your FastAPI reverse‑proxy, **or inside a dedicated `location /api/ { … }` block** if you want finer control.\n\n```nginx\n# /etc/nginx/sites-available/your_app.conf\nserver {\n    listen 80;\n    server_name yourdomain.com;\n\n    # ------------------------------\n    # Global proxy timeout overrides\n    # ------------------------------\n    # Increase all three to a safe upper bound\n    proxy_connect_timeout 300s;   # time to connect to upstream\n    proxy_send_timeout    300s;   # time to send request to upstream\n    proxy_read_timeout    300s;   # time to wait for response from upstream\n\n    # (Optional) increase client‑side timeout as well\n    send_timeout          300s;\n\n    # ------------------------------\n    # Reverse‑proxy to your FastAPI app\n    # ------------------------------\n    location / {\n        proxy_pass http://127.0.0.1:8000;   # or the Unix socket you use\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n\n        # If you use websockets or keep‑alive connections:\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"upgrade\";\n\n        # (Optional) limit buffering for large responses:\n        # proxy_buffering off;\n    }\n\n    # ------------------------------\n    # Health‑check endpoint (optional)\n    # ------------------------------\n    location /healthz {\n        access_log off;\n        return 200 'OK';\n    }\n}\n```\n\n*Why 300 s?*  \n- It’s comfortably larger than the 60 s default.  \n- It still protects you from truly hung connections (you can lower it later).  \n\n**Remember to reload Nginx after editing:**\n\n```bash\nsudo nginx -t               # test config syntax\nsudo systemctl reload nginx # apply changes\n```\n\n---\n\n## 3. Double‑Check the Upstream Address\n\n### 3.1. TCP vs. Unix socket\n\n- **TCP:** `proxy_pass http://127.0.0.1:8000;`  \n- **Unix socket:** `proxy_pass http://unix:/run/fastapi.sock;`\n\nIf you accidentally point to the wrong port/IP, Nginx will try to connect, fail, and hit `proxy_connect_timeout`. Verify that the socket/port is **listening**:\n\n```bash\n# TCP\nss -ltnp | grep 8000\n\n# Unix socket\nls -l /run/fastapi.sock\n```\n\n### 3.2. SELinux / AppArmor\n\nIf you use a Unix socket and SELinux/AppArmor is enabled, the worker process may be blocked. Check audit logs (`/var/log/audit/audit.log` or `journalctl -xe`) for `denied` messages. Adding the proper context (`chcon` or `aa-complain`) resolves it.\n\n---\n\n## 4. Make sure the Backend Server Is Not Timing Out First\n\nSometimes the **backend** (Uvicorn/Gunicorn) has its own timeout that is also set to 60 s.\n\n| Server | Relevant flag | Default | What you might need |\n|--------|--------------|---------|---------------------|\n| **Uvicorn** | `--timeout-keep-alive` | 5 s (keep‑alive) – does *not* affect request processing | Not needed for request timeout |\n| **Gunicorn** (when used with `uvicorn.workers.UvicornWorker`) | `--timeout` (or `timeout` in config) | 30 s | Increase to `--timeout 300` (or higher) |\n| **Gunicorn** (regular workers) | `worker_class` | sync → each worker blocks on the request; see `--graceful-timeout` | Often irrelevant for request length |\n\n**If you’re using Gunicorn** (common for production), you need to raise its timeout as well, otherwise the worker will be killed after 30 s and Nginx will see a closed connection.\n\n```bash\n# Example systemd service file excerpt\nExecStart=/usr/local/bin/gunicorn \\\n    --workers 4 \\\n    --worker-class uvicorn.workers.UvicornWorker \\\n    --bind unix:/run/fastapi.sock \\\n    --timeout 300 \\\n    myapp.main:app\n```\n\nAfter editing the service, reload systemd and restart:\n\n```bash\nsudo systemctl daemon-reload\nsudo systemctl restart myapp.service\n```\n\n---\n\n## 5. Inspect the FastAPI Endpoint Itself\n\nEven if the timeout is purely on the Nginx side, it’s good practice to:\n\n1. **Add logs** at the start and end of the long‑running endpoint to confirm it runs for the expected duration.  \n   ```python\n   import logging, time\n   logger = logging.getLogger(\"uvicorn.error\")\n\n   @app.get(\"/slow\")\n   async def slow():\n       logger.info(\"slow endpoint started\")\n       start = time.time()\n       # ... long work ...\n       logger.info(f\"slow endpoint finished after {time.time()-start:.2f}s\")\n       return {\"msg\": \"done\"}\n   ```\n\n2. **Consider background tasks** if the work can be “fire‑and‑forget”.  \n   ```python\n   from fastapi import BackgroundTasks\n\n   @app.post(\"/process\")\n   async def process(data: MyModel, background_tasks: BackgroundTasks):\n       background_tasks.add_task(long_running_job, data)\n       return {\"status\": \"queued\"}\n   ```\n\n3. **If it’s a blocking CPU‑bound operation**, move it to a thread or process pool (e.g., `run_in_threadpool`, `concurrent.futures`, Celery). Blocking workers can starve the entire ASGI server and cause timeouts indirectly.\n\n---\n\n## 6. Verify End‑to‑End with `curl -v` and `ngrep`\n\nYou can watch the exact traffic flow:\n\n```bash\n# In one terminal, watch the raw HTTP exchange\nsudo ngrep -d any -W byline '' 'tcp port 80'\n\n# Then issue the request\ncurl -v http://yourdomain/api/slow\n```\n\nLook for:\n\n- `> GET /api/slow HTTP/1.1` (client → Nginx)  \n- `> Host: yourdomain` ... (client → Nginx)  \n- `< HTTP/1.1 504 Gateway Timeout` (Nginx → client)  \n\nIf you see the request reaching Nginx but **no corresponding request** on the upstream (e.g., nothing on port 8000), you have a proxy‑connect problem. If the upstream receives the request but never responds, the issue may be deeper in the app.\n\n---\n\n## 7. Common Pitfalls & Quick Fixes\n\n| Symptom | Likely cause | Quick fix |\n|---------|--------------|-----------|\n| 504 after exactly 60 s, **no logs** in FastAPI | `proxy_read_timeout` too low | Add `proxy_read_timeout 300s;` |\n| 504 after 30 s, worker killed in Gunicorn logs | Gunicorn `timeout` 30 s | Increase `--timeout` to 300 |\n| 502 Bad Gateway, **connection refused** | Wrong upstream address/port or socket not created | Verify `ss -ltnp` or `ls -l` on socket |\n| 504 but `error.log` shows `connect() failed (111: Connection refused)` | Backend service not running / crashed | Start/restart backend, check its logs |\n| Random timeouts only under load | Worker saturation → no free workers | Raise `workers`, use async code or a queue (Celery/RQ) |\n| 504 only for POST with large JSON | `client_body_timeout` or `client_max_body_size` | `client_body_timeout 300s; client_max_body_size 100M;` |\n\n---\n\n## 8. Full Example: Minimal Production Setup\n\nBelow is a **complete** set of files you can copy‑paste into a fresh Ubuntu/Debian server to have a working FastAPI app with long requests behind Nginx.\n\n### 8.1. FastAPI app (`/opt/fastapi/app/main.py`)\n\n```python\nimport time\nfrom fastapi import FastAPI\nimport logging\n\nlog = logging.getLogger(\"uvicorn.error\")\napp = FastAPI()\n\n@app.get(\"/slow\")\ndef slow():\n    log.info(\"slow endpoint started\")\n    time.sleep(120)               # simulate 2‑minute blocking work\n    log.info(\"slow endpoint finished\")\n    return {\"msg\": \"finished after 2 minutes\"}\n```\n\n### 8.2. Systemd service (`/etc/systemd/system/fastapi.service`)\n\n```ini\n[Unit]\nDescription=FastAPI app with Gunicorn/Uvicorn\nAfter=network.target\n\n[Service]\nUser=www-data\nGroup=www-data\nWorkingDirectory=/opt/fastapi/app\nEnvironment=\"PATH=/opt/fastapi/venv/bin\"\nExecStart=/opt/fastapi/venv/bin/gunicorn \\\n    --workers 4 \\\n    --worker-class uvicorn.workers.UvicornWorker \\\n    --bind unix:/run/fastapi.sock \\\n    --timeout 300 \\\n    main:app\n\n# Ensure the socket is created with proper perms\nExecStartPost=/bin/chmod 660 /run/fastapi.sock\n\nRestart=always\nRestartSec=3\n\n[Install]\nWantedBy=multi-user.target\n```\n\nEnable & start:\n\n```bash\nsudo systemctl daemon-reload\nsudo systemctl enable fastapi.service\nsudo systemctl start fastapi.service\n```\n\n### 8.3. Nginx site config (`/etc/nginx/sites-available/fastapi.conf`)\n\n```nginx\nupstream fastapi_upstream {\n    server unix:/run/fastapi.sock fail_timeout=0;\n}\n\nserver {\n    listen 80;\n    server_name example.com;\n\n    # ---- Timeouts (increase as needed) ----\n    proxy_connect_timeout 300s;\n    proxy_send_timeout    300s;\n    proxy_read_timeout    300s;\n    send_timeout          300s;\n\n    # ---- Proxy rules ----\n    location / {\n        proxy_pass http://fastapi_upstream;\n        proxy_set_header Host $host;\n        proxy_set_header X-Real-IP $remote_addr;\n        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;\n        proxy_set_header X-Forwarded-Proto $scheme;\n\n        # WebSocket support (optional)\n        proxy_http_version 1.1;\n        proxy_set_header Upgrade $http_upgrade;\n        proxy_set_header Connection \"upgrade\";\n    }\n\n    # Optional health‑check endpoint\n    location /healthz {\n        access_log off;\n        return 200 'OK';\n    }\n}\n```\n\nEnable the site:\n\n```bash\nsudo ln -s /etc/nginx/sites-available/fastapi.conf /etc/nginx/sites-enabled/\nsudo nginx -t\nsudo systemctl reload nginx\n```\n\n**Test:**  \n\n```bash\ncurl -v http://example.com/slow\n# Should take ~2 minutes and finally return JSON.\n```\n\n---\n\n## 9. TL;DR Checklist (Copy‑Paste)\n\n```\n[ ] 1. Verify Nginx error log → 504 after 60s?\n[ ] 2. Add to Nginx server/location:\n        proxy_connect_timeout 300s;\n        proxy_send_timeout    300s;\n        proxy_read_timeout    300s;\n        send_timeout          300s;\n[ ] 3. Reload Nginx: sudo nginx -t && sudo systemctl reload nginx\n[ ] 4. If using Gunicorn, increase its timeout:\n        --timeout 300   (or timeout=300 in config)\n    Restart the service.\n[ ] 5. Confirm upstream alive:\n        ss -ltnp | grep 8000   OR   ls -l /run/fastapi.sock\n[ ] 6. Check SELinux/AppArmor if Unix socket is used.\n[ ] 7. Add start/end logs to the problematic endpoint.\n[ ] 8. Test with curl -v and watch Nginx error log again.\n```\n\n---\n\n### When Everything Looks Correct but It Still Times Out…\n\n1. **Load balancer / cloud firewall** in front of Nginx may impose its own 60 s limit (e.g., AWS ELB idle timeout, GCP Cloud Load Balancer). Adjust those settings if applicable.  \n2. **Reverse‑proxy chaining** – if you have another proxy (e.g., Cloudflare, Traefik, Apache) before Nginx, make sure its timeouts are also increased.  \n3. **Network issues** – packet loss or intermittent DNS failures can cause the upstream handshake to stall until `proxy_connect_timeout` expires.  \n\nAddress those as needed, but in the vast majority of “works locally, times out behind Nginx” cases, **the three `proxy_*_timeout` directives plus (if applicable) Gunicorn’s `timeout` are all you need**.  \n\nGood luck, and feel free to paste your exact Nginx snippets or service file if you run into a specific error after making these changes! 🚀",
+              "refusal": null,
+              "reasoning": "Need to suggest checking nginx timeout, proxy_read_timeout, client_body_timeout, keepalive, also check gunicorn workers, uvicorn workers, logs, etc.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": "Need to suggest checking nginx timeout, proxy_read_timeout, client_body_timeout, keepalive, also check gunicorn workers, uvicorn workers, logs, etc.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 89,
+          "completion_tokens": 3465,
+          "total_tokens": 3554,
+          "cost": 0.00209235,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 62,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.00209235,
+            "upstream_inference_prompt_cost": 1.335e-05,
+            "upstream_inference_completions_cost": 0.002079
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 33,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:05:38.436Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 221,
+      "moderation_latency": null,
+      "generation_time": 37971,
+      "tokens_prompt": 28,
+      "tokens_completion": 3441,
+      "native_tokens_prompt": 89,
+      "native_tokens_completion": 3465,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 33,
+      "native_tokens_cached": 62,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.00209235,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321138-H67AnHdXOxR7mlomuCHY",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321138-DTRmkcweklsfSR8WcsQj",
+      "upstream_id": "b2c8db3e53b647b7978a73c28643a2e1-aws_ue1",
+      "provider_responses": [
+        {
+          "endpoint_id": "c7cc0654-cfe3-4531-bd8a-68cd162ba020",
+          "id": "b2c8db3e53b647b7978a73c28643a2e1-aws_ue1",
+          "is_byok": false,
+          "latency": 170,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "Together",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.00209235,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "Together",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}

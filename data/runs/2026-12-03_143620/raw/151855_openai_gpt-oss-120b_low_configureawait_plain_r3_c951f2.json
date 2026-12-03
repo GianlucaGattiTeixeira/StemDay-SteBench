@@ -1,0 +1,171 @@
+{
+  "call_id": "151855_openai_gpt-oss-120b_low_configureawait_plain_r3_c951f2",
+  "session_id": "2026-12-03_143620",
+  "model": "openai/gpt-oss-120b@low",
+  "question_id": "configureawait",
+  "variant": "plain",
+  "run": 3,
+  "status": "ok",
+  "started_at": "2026-12-03T18:18:55.541902+00:00",
+  "finished_at": "2026-12-03T18:19:33.728161+00:00",
+  "request": {
+    "method": "POST",
+    "url": "https://openrouter.ai/api/v1/chat/completions",
+    "body": {
+      "model": "openai/gpt-oss-120b",
+      "messages": [
+        {
+          "role": "user",
+          "content": "When should I use `ConfigureAwait(false)` in C#, and does it still matter in an ASP.NET Core app on .NET 8?"
+        }
+      ],
+      "max_tokens": 8000,
+      "usage": {
+        "include": true
+      },
+      "reasoning": {
+        "effort": "low"
+      }
+    }
+  },
+  "attempts": [
+    {
+      "attempt": 1,
+      "started_at": "2026-12-03T18:18:55.541927+00:00",
+      "latency_s": 27.49,
+      "http_status": 200,
+      "headers": {
+        "Date": "Thu, 03 Dec 2026 18:19:13 GMT",
+        "Content-Type": "application/json",
+        "Transfer-Encoding": "chunked",
+        "Connection": "close",
+        "Server-Timing": "cfEdge;dur=3,cfOrigin;dur=0,cfWorker;dur=3032",
+        "Access-Control-Allow-Origin": "*",
+        "X-Generation-Id": "gen-1796321950-OwX0WSIdSiNwnHA76kWe",
+        "access-control-expose-headers": "WWW-Authenticate,PAYMENT-REQUIRED,Payment-Receipt,PAYMENT-RESPONSE,Location,X-Generation-Id,x-openrouter-error-origin,x-openrouter-error-tool,X-Provider-Name,request-id,x-openrouter-subscription-passthrough,anthropic-ratelimit-unified-status,Retry-After,cf-ray",
+        "x-openrouter-release": "api;1aae4060-8f98-4152-98fc-4b133a48acc6",
+        "set-cookie": "__cf_bm=pyIOt20wUOsvNy_GTwko2P335IGYOBikrS2hOrjmjCI-1796321950.2954805-1.0.1.1-ns6NSU1ORiPV1_mGyi9eRXwzDZcCIihhwz3P3nSB_y8DHEmQTnlCnGuWRuUX.mc3s1nPIQjaN73qJ5ac0eROgHb8wRFBUMpJSH6E_pm6aYgYHK4HiZaCY_kyNvusGcA4; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=openrouter.ai; Expires=Thu, 03 Dec 2026 18:49:13 GMT",
+        "Permissions-Policy": "payment=(self \"https://checkout.stripe.com\" \"https://connect-js.stripe.com\" \"https://js.stripe.com\" \"https://*.js.stripe.com\" \"https://hooks.stripe.com\")",
+        "Referrer-Policy": "no-referrer, strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff",
+        "Server": "cloudflare",
+        "CF-RAY": "a64493fd5f57fd7a-EZE",
+        "alt-svc": "h3=\":443\"; ma=86400"
+      },
+      "body": {
+        "id": "gen-1796321950-OwX0WSIdSiNwnHA76kWe",
+        "object": "chat.completion",
+        "created": 1796321950,
+        "model": "openai/gpt-oss-120b",
+        "provider": "BaseTen",
+        "system_fingerprint": null,
+        "service_tier": null,
+        "choices": [
+          {
+            "index": 0,
+            "logprobs": null,
+            "finish_reason": "stop",
+            "native_finish_reason": "stop",
+            "message": {
+              "role": "assistant",
+              "content": "## TL;DR\n\n| Situation | Should you call `ConfigureAwait(false)`? |\n|-----------|-------------------------------------------|\n| **ASP.NET Core (any version, including .NET 8)** request‑handling code (e.g. controller actions, Razor pages, Minimal API handlers) | **Usually not needed** – there is no ASP.NET Core `SynchronizationContext`, so the continuation will already run on a thread‑pool thread. |\n| **Library code** that might be consumed by UI frameworks (WinForms, WPF, MAUI, Xamarin), classic ASP.NET, or any synchronisation‑context‑aware host | **Yes – use `ConfigureAwait(false)` on every `await` unless you deliberately need the original context**. |\n| **Performance‑critical code** where you want to avoid any unnecessary context capture (even on the thread‑pool) | **Optional** – you can add it for a small micro‑optimization, but the gain is usually negligible. |\n| **Code that must resume on the original context** (e.g. you need `HttpContext.Current` in classic ASP.NET, or you need UI thread access) | **Do *not* use `ConfigureAwait(false)`** (or use `ConfigureAwait(true)`). |\n\n---\n\n## 1. What does `ConfigureAwait` actually do?\n\n```csharp\nawait SomeTask.ConfigureAwait(false);\n```\n\n* **`ConfigureAwait(true)` (the default)** – captures the current **`SynchronizationContext`** (or `TaskScheduler.Current` if no context exists) before awaiting. When the task completes, the continuation is posted back to that captured context.\n* **`ConfigureAwait(false)`** – tells the awaiter **not to capture** the context. The continuation runs on whatever thread the task uses to finish, typically a **thread‑pool thread** (or the `TaskScheduler` that completed the task).\n\nWhy does this matter?\n* Capturing a context incurs a *small* allocation and a post‑back operation.\n* On UI frameworks (WinForms, WPF, MAUI, etc.) you **must** resume on the UI thread to interact with UI objects, so you *can't* use `false`.\n* On server‑side frameworks that *don’t* have a synchronization context (ASP.NET Core, Azure Functions v4+, generic hosted services), there is nothing to capture, so `false` provides no functional benefit.\n\n---\n\n## 2. The ASP.NET Core execution model\n\n### No `SynchronizationContext`\n\nASP.NET Core deliberately **does not install a `SynchronizationContext`** for each request. The request pipeline runs on a thread‑pool thread, and after an `await` the continuation also runs on a thread‑pool thread (or the thread that completed the awaited task). This design was chosen to avoid the unnecessary context‑capture overhead that existed in classic ASP.NET.\n\n### What you *do* have\n\n* **`HttpContext`** – stored in an `AsyncLocal<HttpContext>` (i.e., logical call context). It flows across `await`s automatically, regardless of `ConfigureAwait`.\n* **`IServiceProvider`**, `ILogger`, etc. – also flow via `AsyncLocal` or the DI scope attached to the request.\n\nBecause there is no context to capture, `ConfigureAwait(false)` does **nothing** functionally in a typical ASP.NET Core controller/action/minimal‑API handler.\n\n### Does it still matter for **performance**?\n\n* The cost of capturing a non‑existent context is essentially a **no‑op**; the runtime checks “is there a `SynchronizationContext`?” and finds none, so it skips the capture/post step.\n* Adding `ConfigureAwait(false)` therefore adds a **tiny** method call and a couple of extra IL instructions, which can *slightly* increase JIT time but will not affect the runtime latency of the request.\n* In practice, the performance difference is **negligible** (often measured in micro‑seconds per request) and is usually drowned out by I/O, serialization, DB access, etc.\n\n**Bottom line:** In ASP.NET Core you can safely omit `ConfigureAwait(false)`; it won’t hurt, but it also won’t give you a meaningful win.\n\n---\n\n## 3. When you *should* still use `ConfigureAwait(false)`\n\n| Context | Reason |\n|---------|--------|\n| **Reusable library code** (e.g., NuGet packages, shared utilities) | You can’t assume the consumer has a context‑less environment. If the library captures the context unnecessarily, it may cause deadlocks or UI‑thread marshaling when the library is used from WinForms/WPF/MAUI or classic ASP.NET. |\n| **Background services / hosted services** that may be started from various hosts (e.g., a console app that also runs under a UI framework) | Using `false` guarantees you won’t accidentally depend on a context that might not exist. |\n| **Unit tests** that set up a custom `SynchronizationContext` (rare) | Avoid test‑flakiness caused by context capture. |\n| **Performance‑critical low‑level code** where you want to be explicit about “no context needed” | The gain is tiny, but the explicitness can serve as documentation for future readers. |\n\n**Best practice for libraries**:  \n```csharp\npublic async Task<T> DoSomethingAsync()\n{\n    // Every await uses false unless you really need the context.\n    var result = await _someDependency.GetAsync().ConfigureAwait(false);\n    // ... more awaits ...\n    return result;\n}\n```\n\nThat way the library works efficiently in all hosts, and you avoid accidental deadlocks like the classic “`.Result`/`.Wait()` on an async method in a UI app”.\n\n---\n\n## 4. When you *must not* use `ConfigureAwait(false)`\n\n| Scenario | Why you need the original context |\n|----------|-----------------------------------|\n| **UI code** (WinForms, WPF, MAUI, Xamarin) | UI elements can only be accessed on the UI thread. |\n| **ASP.NET (Full .NET Framework) *classic* pipeline** | `HttpContext.Current` lives on the request’s `SynchronizationContext`. If you need that property after an await, you must resume on the request context. |\n| **Any code that explicitly relies on `SynchronizationContext.Current`** (e.g., custom `AsyncLocal` propagation that expects the context) | Skipping the capture would break the contract. |\n| **Legacy SignalR / OWIN components** that still use a context | They expect the continuation to be on the same context for correct ordering. |\n\nIn those cases you either omit `ConfigureAwait` (default `true`) or explicitly call `.ConfigureAwait(true)` to make your intent clear.\n\n---\n\n## 5. Quick checklist for a .NET 8 ASP.NET Core project\n\n| ✅ | Checklist item |\n|----|-----------------|\n| **1** | Do you **need** to touch `HttpContext` after an `await`? → No extra `ConfigureAwait` needed; `HttpContext` flows automatically. |\n| **2** | Is the code **inside** a controller, Razor page, Minimal API handler, or any request‑handling component? → `ConfigureAwait(false)` not required. |\n| **3** | Are you writing **library code** that could be used elsewhere (UI, classic ASP.NET, console)? → Add `ConfigureAwait(false)` to all `await`s unless you deliberately need the context. |\n| **4** | Does the method **already** accept a `CancellationToken` and return a `Task`? → Good practice; `ConfigureAwait` does not replace cancellation handling. |\n| **5** | Is the method **public** and part of a NuGet package? → Prefer `ConfigureAwait(false)`. |\n| **6** | Are you **debugging** and want the continuation to stay on the same thread for easier stepping? → You can temporarily drop `false`, but remember to restore it before committing. |\n| **7** | Do you have a **custom `SynchronizationContext`** registered (rare, e.g., in a test harness)? → Then you need to know whether you want the context captured. |\n\n---\n\n## 6. Example: ASP.NET Core controller vs. library\n\n```csharp\n// -----------------------\n// Controller (ASP.NET Core)\n// -----------------------\n[ApiController]\npublic class WeatherController : ControllerBase\n{\n    private readonly IWeatherService _service;\n    public WeatherController(IWeatherService service) => _service = service;\n\n    [HttpGet(\"forecast\")]\n    public async Task<ActionResult<Forecast>> Get()\n    {\n        // No ConfigureAwait needed – there is no context to capture.\n        var forecast = await _service.GetForecastAsync();   // <-- fine\n        return Ok(forecast);\n    }\n}\n```\n\n```csharp\n// -----------------------\n// Library – reusable service\n// -----------------------\npublic class WeatherService : IWeatherService\n{\n    private readonly HttpClient _http;\n\n    public WeatherService(HttpClient http) => _http = http;\n\n    public async Task<Forecast> GetForecastAsync()\n    {\n        // Capture‑free awaits – works everywhere (UI, ASP.NET, console)\n        var response = await _http.GetAsync(\"https://api.weather.com/...\", \n                                            HttpCompletionOption.ResponseHeadersRead)\n                                .ConfigureAwait(false);\n        response.EnsureSuccessStatusCode();\n\n        var stream = await response.Content.ReadAsStreamAsync()\n                                             .ConfigureAwait(false);\n        // Deserialize without blocking a UI thread\n        var forecast = await JsonSerializer.DeserializeAsync<Forecast>(stream)\n                                             .ConfigureAwait(false);\n        return forecast;\n    }\n}\n```\n\n*In the controller we simply `await` the service method. The service itself uses `ConfigureAwait(false)` because it might be called from UI code where you **don’t** want the continuation posted back to the UI thread.*  \n\n---\n\n## 7. TL;DR for .NET 8 ASP.NET Core\n\n* **You *can* add `ConfigureAwait(false)` everywhere, but it provides no functional benefit** because ASP.NET Core already runs without a synchronization context.\n* **The only real reason to keep it** is to make your code *future‑proof* when the same library is used in a context‑aware host (UI, classic ASP.NET, etc.).\n* If you own the whole codebase and are certain it will **only ever run** inside ASP.NET Core, you may omit it for readability.  \n* **Never omit it in shared libraries** unless you are certain the library will never be consumed by a context‑aware environment.\n\n---\n\n### Bottom line\n\n- **ASP.NET Core request pipeline:** `ConfigureAwait(false)` is a *no‑op*; you can safely leave it out.\n- **Reusable libraries:** Always use `ConfigureAwait(false)` (or explicitly document when you need the context) to avoid hidden context captures and to keep the library lightweight and deadlock‑free.\n- **UI or classic ASP.NET code:** Keep the default (or `ConfigureAwait(true)`) when you need the original context.  \n\nThat’s the complete picture for .NET 8 and beyond. Happy async‑awaiting!",
+              "refusal": null,
+              "reasoning": " to answer about ConfigureAwait false usage, sync context, ASP.NET Core no context, still matters for library code, etc.",
+              "reasoning_details": [
+                {
+                  "type": "reasoning.text",
+                  "text": " to answer about ConfigureAwait false usage, sync context, ASP.NET Core no context, still matters for library code, etc.",
+                  "index": 0
+                }
+              ]
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 107,
+          "completion_tokens": 2361,
+          "total_tokens": 2468,
+          "cost": 0.0011912,
+          "is_byok": false,
+          "prompt_tokens_details": {
+            "cached_tokens": 64,
+            "cache_write_tokens": 0,
+            "audio_tokens": 0,
+            "video_tokens": 0
+          },
+          "cost_details": {
+            "upstream_inference_cost": 0.0011912,
+            "upstream_inference_prompt_cost": 1.07e-05,
+            "upstream_inference_completions_cost": 0.0011805
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 0,
+            "image_tokens": 0,
+            "audio_tokens": 0
+          }
+        }
+      },
+      "error": null
+    }
+  ],
+  "generation_stats": {
+    "data": {
+      "created_at": "2026-12-03T18:19:10.299Z",
+      "model": "openai/gpt-oss-120b",
+      "app_id": null,
+      "external_user": null,
+      "streamed": true,
+      "cancelled": false,
+      "latency": 329,
+      "moderation_latency": null,
+      "generation_time": 12145,
+      "tokens_prompt": 27,
+      "tokens_completion": 2712,
+      "native_tokens_prompt": 107,
+      "native_tokens_completion": 2361,
+      "native_tokens_completion_images": null,
+      "native_tokens_reasoning": 0,
+      "native_tokens_cached": 64,
+      "num_media_prompt": null,
+      "num_input_audio_prompt": null,
+      "num_media_completion": 0,
+      "num_search_results": null,
+      "num_fetches": null,
+      "web_search_engine": null,
+      "origin": "",
+      "is_byok": false,
+      "finish_reason": "stop",
+      "native_finish_reason": "stop",
+      "service_tier": null,
+      "usage": 0.0011912,
+      "router": null,
+      "user_agent": "Python-urllib/3.13",
+      "http_referer": null,
+      "request_id": "req-1796321950-5RMtdPzpAmZHSJM3rBKa",
+      "session_id": null,
+      "preset_id": null,
+      "api_type": "completions",
+      "id": "gen-1796321950-OwX0WSIdSiNwnHA76kWe",
+      "upstream_id": "chatcmpl-bc246e5de81140c98063981fbb28b030",
+      "provider_responses": [
+        {
+          "endpoint_id": "000e507a-4d52-4dee-927a-8ece3a7b0c28",
+          "id": "chatcmpl-bc246e5de81140c98063981fbb28b030",
+          "is_byok": false,
+          "latency": 321,
+          "model_permaslug": "openai/gpt-oss-120b",
+          "provider_name": "BaseTen",
+          "status": 200
+        }
+      ],
+      "total_cost": 0.0011912,
+      "cache_discount": null,
+      "upstream_inference_cost": 0,
+      "provider_name": "BaseTen",
+      "response_cache_source_id": null,
+      "data_region": "global",
+      "workspace_id": "40fb4e98-362a-5547-b8aa-eaee0ca5b828",
+      "billed_duration_ms": null
+    }
+  }
+}
